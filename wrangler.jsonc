@@ -9,5 +9,15 @@
       "database_name": "kaldreth-preview-db",
       "database_id": "232b757d-29bd-4c8c-9081-3d9c589e2513"
     }
-  ]
+  ],
+  "vars": {
+    "OAUTH_GOOGLE_ISSUER": "https://accounts.google.com",
+    "OAUTH_GITHUB_AUTH_URL": "https://github.com/login/oauth/authorize",
+    "OAUTH_GITHUB_TOKEN_URL": "https://github.com/login/oauth/access_token",
+    "OAUTH_GITHUB_USER_URL": "https://api.github.com/user",
+    "OAUTH_DISCORD_AUTH_URL": "https://discord.com/oauth2/authorize",
+    "OAUTH_DISCORD_TOKEN_URL": "https://discord.com/api/oauth2/token",
+    "OAUTH_DISCORD_USER_URL": "https://discord.com/api/users/@me",
+    "OAUTH_DISCORD_AVATAR_BASE_URL": "https://cdn.discordapp.com"
+  }
 }

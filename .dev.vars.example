@@ -1,0 +1,22 @@
+# Copy to .dev.vars for local development (never commit .dev.vars).
+# For Cloudflare Pages, set secrets via `wrangler pages secret put <NAME> --project-name=kaldreth-preview`
+# and non-secret config vars in the Pages project environment variables.
+
+# Required for signing HMAC hashes of provider subject IDs (generate 32+ random bytes, e.g. openssl rand -hex 32)
+SESSION_SECRET=replace-with-64-hex-chars
+
+# Google OpenID Connect (uses OIDC Discovery at ${OAUTH_GOOGLE_ISSUER}/.well-known/openid-configuration)
+# Authorized redirect URI to register in Google Cloud Console:
+#   https://<your-pages-domain>/api/auth/callback/google
+OAUTH_GOOGLE_ISSUER=https://accounts.google.com
+OAUTH_GOOGLE_CLIENT_ID=
+OAUTH_GOOGLE_CLIENT_SECRET=
+
+# GitHub OAuth 2.0 (Authorization Code + PKCE)
+# Authorization callback URL to register in GitHub Developer Settings:
+#   https://<your-pages-domain>/api/auth/callback/github
+OAUTH_GITHUB_AUTH_URL=https://github.com/login/oauth/authorize
+OAUTH_GITHUB_TOKEN_URL=https://github.com/login/oauth/access_token
+OAUTH_GITHUB_USER_URL=https://api.github.com/user
+OAUTH_GITHUB_CLIENT_ID=
+OAUTH_GITHUB_CLIENT_SECRET=

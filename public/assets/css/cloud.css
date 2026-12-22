@@ -1,0 +1,75 @@
+/* Cloud account, save/resume, and leaderboard UI — styled to match Sigil / Hive Ward */
+#accountBtn{
+  position:absolute;left:var(--left);top:var(--top);z-index:2;
+  min-height:clamp(40px,5.2vmin,54px);padding:6px 14px;gap:8px;
+  font-size:clamp(14px,1.7vmin,18px);color:var(--pale);
+  background:#111624e8;
+  box-shadow:inset 0 0 0 2px #080914,inset 0 0 0 4px #a97b47,inset 0 6px #4e4034,inset 0 -7px #090914;
+  --cut:4px;
+  clip-path:polygon(0 var(--cut),var(--cut) var(--cut),var(--cut) 0,calc(100% - var(--cut)) 0,calc(100% - var(--cut)) var(--cut),100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,var(--cut) calc(100% - var(--cut)),0 calc(100% - var(--cut)));
+}
+#accountBtn.signed-in{color:var(--gold)}
+#game:not(.title) #accountBtn{display:none}
+@media (hover:hover){#accountBtn:hover{background:#2f3043;filter:brightness(1.2)}}
+
+.avatar,.avatar-sm,.avatar-lg{border-radius:2px;object-fit:cover;border:2px solid #a97b47;background:#080914}
+.avatar{width:24px;height:24px}
+.avatar-sm{width:22px;height:22px;flex:0 0 22px}
+.avatar-lg{width:48px;height:48px;flex:0 0 48px}
+
+.title-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(6px,1.4vmin,18px)}
+#resumeBtn{
+  margin-top:calc(.7 * var(--unit));
+  font-size:calc(1.28 * var(--unit));min-height:0;padding:.45em 1.15em .55em;
+  display:inline-flex;flex-direction:column;gap:2px;
+  color:var(--pale);background:#172034e8;
+  border:2px solid #130d11;
+  box-shadow:inset 0 0 0 2px #a97b47,inset 0 4px #4e4034,inset 0 -5px #090914;
+  --cut:5px;
+  clip-path:polygon(0 var(--cut),var(--cut) var(--cut),var(--cut) 0,calc(100% - var(--cut)) 0,calc(100% - var(--cut)) var(--cut),100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,var(--cut) calc(100% - var(--cut)),0 calc(100% - var(--cut)));
+}
+#resumeBtn small{font-size:.72em;color:var(--gold);letter-spacing:.03em}
+@media (hover:hover){#resumeBtn:hover{background:#23314d;color:var(--gold)}}
+
+#authNotice{
+  margin-top:.6em;max-width:460px;padding:8px 14px;font-size:15px;
+  background:#1c1420ee;border:2px solid #a97b47;color:#ffd89b;text-align:center;
+}
+
+.cloud-note{margin:0 0 14px;font-size:17px;color:#eadcc0;line-height:1.45}
+.cloud-privacy{margin:14px 0 0;font-size:14px;color:#b8ab95;line-height:1.4}
+.cloud-status{margin:10px 0 14px;padding:10px 12px;font-size:15px;background:#1a1e2e;border:2px solid #6b5842;color:#f5e5c4}
+.cloud-status.warn{border-color:#c47a35;color:#ffd89b}
+
+.profile-card{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:14px;background:#0c101c;border:2px solid #6b5842;text-align:left}
+.profile-card strong{display:block;font-size:20px;color:var(--gold)}
+.profile-card small{display:block;font-size:14px;color:#b8ab95}
+
+.oauth-list{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.cloud-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:10px 16px;font:inherit;font-size:17px;text-decoration:none;
+  color:var(--pale);background:#1b2336;border:2px solid #090a14;
+  box-shadow:inset 0 0 0 2px #a97b47,inset 0 4px #453a30,inset 0 -4px #0b0e18;
+  cursor:pointer;
+}
+.cloud-btn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.35)}
+.cloud-btn.danger{box-shadow:inset 0 0 0 2px #b04646,inset 0 4px #522424,inset 0 -4px #180909;color:#ffd0ce}
+@media (hover:hover){.cloud-btn:not(:disabled):hover{background:#293450;color:var(--gold)}}
+
+#saveRow{margin:12px 0 4px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#saveStatus,#scoreStatus{font-size:15px;color:#ffd89b;margin:8px 0 0;min-height:1.2em}
+
+.board-table{width:100%;border-collapse:collapse;font-size:15px;margin:4px 0 12px;text-align:left}
+.board-table th{color:#b8ab95;font-weight:700;padding:6px 6px;border-bottom:2px solid #5c4b39;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.board-table td{padding:7px 6px;border-bottom:1px solid #262c3f;vertical-align:middle}
+.board-table tr.won-row td{color:#fff3d6}
+.board-table .gold-cell{color:var(--gold);font-weight:700}
+.board-table .player-cell{display:flex;align-items:center;gap:7px;max-width:170px}
+.board-table .player-cell span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media (max-width: 520px){
+  #accountBtn{padding:5px 10px;font-size:14px}
+  .board-table{font-size:13px}
+  .board-table th,.board-table td{padding:5px 4px}
+}

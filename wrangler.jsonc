@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kaldreth-preview",
+  "compatibility_date": "2026-05-03",
+  "pages_build_output_dir": "public",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kaldreth-preview-db",
+      "database_id": "232b757d-29bd-4c8c-9081-3d9c589e2513"
+    }
+  ]
+}

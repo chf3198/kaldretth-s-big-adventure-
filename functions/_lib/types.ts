@@ -1,0 +1,63 @@
+export interface Env {
+  DB: D1Database;
+  SESSION_SECRET?: string;
+
+  // Google OIDC (configured via Pages env vars / secrets — never hardcoded)
+  OAUTH_GOOGLE_ISSUER?: string;
+  OAUTH_GOOGLE_CLIENT_ID?: string;
+  OAUTH_GOOGLE_CLIENT_SECRET?: string;
+
+  // GitHub OAuth 2.0 (configured via Pages env vars / secrets — never hardcoded)
+  OAUTH_GITHUB_AUTH_URL?: string;
+  OAUTH_GITHUB_TOKEN_URL?: string;
+  OAUTH_GITHUB_USER_URL?: string;
+  OAUTH_GITHUB_CLIENT_ID?: string;
+  OAUTH_GITHUB_CLIENT_SECRET?: string;
+}
+
+export type ProviderId = "google" | "github";
+
+export interface PublicUser {
+  id: string;
+  displayName: string;
+  avatarUrl: string | null;
+  provider: ProviderId;
+}
+
+export interface ScoreSubmission {
+  outcome: "won" | "lost";
+  gold: number;
+  kills: number;
+  looted: number;
+  hpRemaining: number;
+  durationSec: number;
+}
+
+export interface SaveSnapshot {
+  version: 1;
+  t: number;
+  active: boolean;
+  low: boolean;
+  p: {
+    x: number;
+    y: number;
+    hp: number;
+    cloth: number;
+    gold: number;
+    kills: number;
+    looted: number;
+    angle: number;
+    face: number;
+  };
+  enemies: Array<{
+    id: number;
+    type: "tough" | "rat" | "imp";
+    x: number;
+    y: number;
+    hp: number;
+    wake: boolean;
+    face: number;
+  }>;
+  boxes: Array<{ opened: boolean }>;
+  supply: Array<{ used: boolean }>;
+}

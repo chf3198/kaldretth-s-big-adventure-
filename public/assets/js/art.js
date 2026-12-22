@@ -168,6 +168,44 @@ const Art=(()=>{
     let source=pics[name],a=mk(source.width,source.height);a.getContext('2d').drawImage(source,0,0);
     el.replaceChildren(a);el.dataset.drawn=name;
   }
+  // Extra icons for XP and Tavern
+  makePic('xp',[
+    '................',
+    '.......kk.......',
+    '......kyyk......',
+    '......kwwk......',
+    '.....kGyyGk.....',
+    '..kkkGyyyyGkkk..',
+    '.kyyyywwwwyyyyk.',
+    'kGyywwwwwwwwyyGk',
+    '.kGyywwwwwwyyGk.',
+    '..kkkGyyyyGkkk..',
+    '.....kGyyGk.....',
+    '....kGykkyGk....',
+    '....kyk..kyk....',
+    '...kkk....kkk...',
+    '................',
+    '................'
+  ],{...colors,y:'#72f3ff',G:'#2ea8d4',w:'#ffffff'});
+  makePic('tavern',[
+    '................',
+    '....kkkkkkkk....',
+    '...kwwwwwwwwk...',
+    '..kwwyyyyyywwk..',
+    '..kGGGGGGGGGGkk.',
+    '..kGggyyyyggGkGk',
+    '..kGggyyyyggGkGk',
+    '..kGggyyyyggGkGk',
+    '..kGggyyyyggGkGk',
+    '..kGggyyyyggGkk.',
+    '..kGggyyyyggGk..',
+    '..kGggggggggGk..',
+    '..kGGGGGGGGGGk..',
+    '...kkkkkkkkkk...',
+    '................',
+    '................'
+  ],colors);
+
   document.querySelectorAll('[data-art]').forEach(el=>set(el,el.dataset.art));
   let hp=document.getElementById('hp');
   for(let j=0;j<6;j++)hp.appendChild(mk(14));
@@ -419,43 +457,6 @@ const Art=(()=>{
     ...edge.slice(7)
   ],{...pal,y:'#b48a48',G:'#aa703c',g:'#73422a',w:'#d59149'});
 
-  // Extra icons for XP and Tavern
-  makePic('xp',[
-    '................',
-    '.......kk.......',
-    '......kyyk......',
-    '......kwwk......',
-    '.....kGyyGk.....',
-    '..kkkGyyyyGkkk..',
-    '.kyyyywwwwyyyyk.',
-    'kGyywwwwwwwwyyGk',
-    '.kGyywwwwwwyyGk.',
-    '..kkkGyyyyGkkk..',
-    '.....kGyyGk.....',
-    '....kGykkyGk....',
-    '....kyk..kyk....',
-    '...kkk....kkk...',
-    '................',
-    '................'
-  ],{...colors,y:'#72f3ff',G:'#2ea8d4',w:'#ffffff'});
-  makePic('tavern',[
-    '................',
-    '....kkkkkkkk....',
-    '...kwwwwwwwwk...',
-    '..kwwyyyyyywwk..',
-    '..kGGGGGGGGGGkk.',
-    '..kGggyyyyggGkGk',
-    '..kGggyyyyggGkGk',
-    '..kGggyyyyggGkGk',
-    '..kGggyyyyggGkGk',
-    '..kGggyyyyggGkk.',
-    '..kGggyyyyggGk..',
-    '..kGggggggggGk..',
-    '..kGGGGGGGGGGk..',
-    '...kkkkkkkkkk...',
-    '................',
-    '................'
-  ],colors);
 
   // Palette-tinted 16-bit variants for Levels 2-4 enemy archetypes
   function tintCopy(srcName, dstName, tintHex, alpha){

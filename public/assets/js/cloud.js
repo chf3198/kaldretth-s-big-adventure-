@@ -160,19 +160,13 @@ const Cloud = (() => {
         ];
 
     for (const p of providers) {
-      if (p.configured) {
-        const a = document.createElement('a');
-        a.className = 'cloud-btn oauth-btn';
-        a.href = '/api/auth/login?provider=' + encodeURIComponent(p.id);
-        a.textContent = 'Continue with ' + p.name;
-        list.appendChild(a);
-      } else {
-        const b = document.createElement('button');
-        b.className = 'cloud-btn oauth-btn';
-        b.disabled = true;
-        b.textContent = 'Continue with ' + p.name + ' (Not configured)';
-        list.appendChild(b);
-      }
+      // Hide a provider until its OAuth app is registered and working.
+      if (!p.configured) continue;
+      const a = document.createElement('a');
+      a.className = 'cloud-btn oauth-btn';
+      a.href = '/api/auth/login?provider=' + encodeURIComponent(p.id);
+      a.textContent = 'Continue with ' + p.name;
+      list.appendChild(a);
     }
     body.appendChild(list);
 

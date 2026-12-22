@@ -1,0 +1,287 @@
+{
+  "id": "04-sigil-sewers",
+  "order": 4,
+  "region": "UNDERSIGIL · SEWERS",
+  "title": "Sigil Sewers & Warehouse",
+  "subtitle": "Dabus pipeworks and the warehouse ooze ambush",
+  "introText": "Beneath the streets, wererats, planar imps, and a sprawling warehouse ooze block the Dabus sewer pipes where Cog & SecUnit are working.",
+  "winTitle": "Sewers secured",
+  "winStory": "Cog tightens the final Dabus valve while SecUnit powers down its arc-coil. Reunited at last, the party gathers at the Smoldering Corpse Bar to toast their next planar expedition.",
+  "loseTitle": "Swallowed by Undersigil",
+  "loseStory": "The ooze and wererats overwhelmed the party. Visit Cinder & Cask to stock bandages or unlock a second companion slot!",
+  "clearBonusXp": 150,
+  "recruitsCompanion": "cog",
+  "tavern": {
+    "id": "smoldering-corpse",
+    "name": "Smoldering Corpse Bar",
+    "keeper": "Barkis",
+    "flavor": "The floating embers of Ignus light every mug in this famous Hive bar. Planar merchants trade Mechanus gears and rare charters.",
+    "stock": [
+      "bandage",
+      "whetstone",
+      "planar_ward",
+      "kaedryn_manual",
+      "dargath_manual",
+      "thorne_manual",
+      "cog_manual",
+      "extra_slot"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "sewers",
+    "bgColor": "#061012",
+    "floorBase": "#17292a",
+    "floorAlt": "#1e3434",
+    "floorAccent": "#0e1d1e",
+    "wallTop": "#2f4a48",
+    "wallFace": "#1c3030",
+    "wallTrim": "#6b8f7a",
+    "ambientTint": "#081c1a40",
+    "rain": true,
+    "rainColor": "#8be0c8",
+    "lanternColor": "#ffb84d",
+    "lanternSecondary": "#4fd6a7",
+    "lanterns": [
+      [
+        180,
+        190
+      ],
+      [
+        600,
+        190
+      ],
+      [
+        936,
+        190
+      ],
+      [
+        1356,
+        190
+      ],
+      [
+        380,
+        512
+      ],
+      [
+        768,
+        512
+      ],
+      [
+        1156,
+        512
+      ],
+      [
+        180,
+        834
+      ],
+      [
+        600,
+        834
+      ],
+      [
+        936,
+        834
+      ],
+      [
+        1356,
+        834
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 185,
+      "y": 512
+    },
+    "circles": [
+      {
+        "x": 560,
+        "y": 512,
+        "rx": 38,
+        "ry": 34,
+        "kind": "cistern"
+      },
+      {
+        "x": 976,
+        "y": 512,
+        "rx": 38,
+        "ry": 34,
+        "kind": "cistern"
+      }
+    ],
+    "walls": [
+      [
+        290,
+        220,
+        490,
+        340
+      ],
+      [
+        290,
+        684,
+        490,
+        804
+      ],
+      [
+        680,
+        250,
+        856,
+        415
+      ],
+      [
+        680,
+        609,
+        856,
+        774
+      ],
+      [
+        1046,
+        220,
+        1246,
+        340
+      ],
+      [
+        1046,
+        684,
+        1246,
+        804
+      ]
+    ]
+  },
+  "enemies": [
+    {
+      "type": "wererat",
+      "x": 380,
+      "y": 420
+    },
+    {
+      "type": "wererat",
+      "x": 380,
+      "y": 610
+    },
+    {
+      "type": "ooze",
+      "x": 620,
+      "y": 310
+    },
+    {
+      "type": "planar_imp",
+      "x": 580,
+      "y": 740
+    },
+    {
+      "type": "ooze",
+      "x": 768,
+      "y": 512
+    },
+    {
+      "type": "wererat",
+      "x": 950,
+      "y": 270
+    },
+    {
+      "type": "planar_imp",
+      "x": 950,
+      "y": 760
+    },
+    {
+      "type": "ooze",
+      "x": 1180,
+      "y": 512
+    },
+    {
+      "type": "wererat",
+      "x": 1320,
+      "y": 390
+    },
+    {
+      "type": "planar_imp",
+      "x": 1320,
+      "y": 630
+    },
+    {
+      "type": "wererat",
+      "x": 1150,
+      "y": 180
+    },
+    {
+      "type": "planar_imp",
+      "x": 1150,
+      "y": 845
+    }
+  ],
+  "chests": [
+    {
+      "x": 160,
+      "y": 185,
+      "gold": 32,
+      "xp": 28,
+      "trinket": "silverite_shard"
+    },
+    {
+      "x": 768,
+      "y": 175,
+      "gold": 36,
+      "xp": 30,
+      "trinket": "modron_cog"
+    },
+    {
+      "x": 1375,
+      "y": 185,
+      "gold": 40,
+      "xp": 32,
+      "trinket": "modron_cog"
+    },
+    {
+      "x": 1375,
+      "y": 835,
+      "gold": 42,
+      "xp": 32,
+      "trinket": "modron_cog"
+    },
+    {
+      "x": 768,
+      "y": 845,
+      "gold": 34,
+      "xp": 28,
+      "trinket": "silverite_shard"
+    },
+    {
+      "x": 160,
+      "y": 835,
+      "gold": 30,
+      "xp": 28
+    }
+  ],
+  "supplies": [
+    {
+      "x": 260,
+      "y": 512
+    },
+    {
+      "x": 560,
+      "y": 185
+    },
+    {
+      "x": 976,
+      "y": 845
+    },
+    {
+      "x": 1370,
+      "y": 512
+    },
+    {
+      "x": 560,
+      "y": 845
+    }
+  ]
+}

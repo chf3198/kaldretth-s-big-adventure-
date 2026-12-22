@@ -1,32 +1,11 @@
-import type { SaveSnapshot, ScoreSubmission } from "./types";
+import type { SaveSnapshot, SaveSnapshotV2, ScoreSubmission } from "./types";
 
-// Exact game constants from ward.js (Kaldreth's Big Adventure)
-const ENEMY_WORTHS_ASC = [3, 3, 3, 4, 4, 4, 6, 6, 6]; // 3 rats, 3 toughs, 3 imps = 39 max
-const CHEST_GOLD_ASC = [13, 18, 19, 23, 26]; // 5 chests = 99 max
-export const MAX_GOLD = 138;
-export const MAX_KILLS = 9;
-export const MAX_LOOTED = 5;
-export const MAX_HP = 12;
-export const MAX_BANDAGES = 10;
-
-function sumFirst(arr: number[], n: number): number {
-  let s = 0;
-  for (let i = 0; i < n; i++) s += arr[i];
-  return s;
-}
-
-function sumLast(arr: number[], n: number): number {
-  let s = 0;
-  for (let i = arr.length - n; i < arr.length; i++) s += arr[i];
-  return s;
-}
-
-export function goldBounds(kills: number, looted: number): { min: number; max: number } {
-  return {
-    min: sumFirst(ENEMY_WORTHS_ASC, kills) + sumFirst(CHEST_GOLD_ASC, looted),
-    max: sumLast(ENEMY_WORTHS_ASC, kills) + sumLast(CHEST_GOLD_ASC, looted),
-  };
-}
+export const MAX_XP = 100_000;
+export const MAX_GOLD = 50_000;
+export const MAX_KILLS = 500;
+export const MAX_LOOTED = 200;
+export const MAX_HP = 40;
+export const MAX_LEVELS = 50;
 
 export function validateScoreSubmission(
   raw: unknown,
@@ -47,56 +26,44 @@ export function validateScoreSubmission(
   const durationSec = obj.durationSec;
 
   if (typeof kills !== "number" || !Number.isInteger(kills) || kills < 0 || kills > MAX_KILLS) {
-    return { ok: false, error: "kills must be an integer between 0 and 9" };
+    return { ok: false, error: "kills must be a valid integer" };
   }
   if (typeof looted !== "number" || !Number.isInteger(looted) || looted < 0 || looted > MAX_LOOTED) {
-    return { ok: false, error: "looted must be an integer between 0 and 5" };
+    return { ok: false, error: "looted must be a valid integer" };
   }
   if (typeof gold !== "number" || !Number.isInteger(gold) || gold < 0 || gold > MAX_GOLD) {
-    return { ok: false, error: "gold must be an integer between 0 and 138" };
+    return { ok: false, error: "gold must be a valid integer" };
   }
-  if (
-    typeof hpRemaining !== "number" ||
-    !Number.isInteger(hpRemaining) ||
-    hpRemaining < 0 ||
-    hpRemaining > MAX_HP
-  ) {
-    return { ok: false, error: "hpRemaining must be an integer between 0 and 12" };
+  if (typeof hpRemaining !== "number" || !Number.isInteger(hpRemaining) || hpRemaining < 0 || hpRemaining > MAX_HP) {
+    return { ok: false, error: "hpRemaining must be a valid integer" };
   }
-  if (
-    typeof durationSec !== "number" ||
-    !Number.isFinite(durationSec) ||
-    durationSec < 5 ||
-    durationSec > 7200
-  ) {
-    return { ok: false, error: "durationSec must be between 5 and 7200 seconds" };
+  if (typeof durationSec !== "number" || !Number.isFinite(durationSec) || durationSec < 5 || durationSec > 86400) {
+    return { ok: false, error: "durationSec must be between 5 and 86400 seconds" };
   }
 
-  if (outcome === "won") {
-    if (kills !== MAX_KILLS || looted !== MAX_LOOTED || gold !== MAX_GOLD) {
-      return { ok: false, error: "A victory requires all 9 enemies defeated, all 5 chests opened, and 138 gold" };
-    }
-    if (hpRemaining <= 0) {
-      return { ok: false, error: "A victory requires positive remaining health" };
-    }
-  } else {
-    if (hpRemaining !== 0) {
-      return { ok: false, error: "A defeat must have 0 remaining health" };
-    }
+  const rawXp = obj.xp !== undefined ? obj.xp : kills * 18 + looted * 15 + (outcome === "won" ? 50 : 0);
+  if (typeof rawXp !== "number" || !Number.isInteger(rawXp) || rawXp < 0 || rawXp > MAX_XP) {
+    return { ok: false, error: "xp must be a valid integer" };
   }
 
-  const bounds = goldBounds(kills, looted);
-  if (gold < bounds.min || gold > bounds.max) {
-    return {
-      ok: false,
-      error: `gold (${gold}) is outside the valid range [${bounds.min}, ${bounds.max}] for ${kills} kills and ${looted} chests`,
-    };
+  const rawLevel = obj.levelReached !== undefined ? obj.levelReached : 1;
+  if (typeof rawLevel !== "number" || !Number.isInteger(rawLevel) || rawLevel < 1 || rawLevel > MAX_LEVELS) {
+    return { ok: false, error: "levelReached must be a valid integer" };
+  }
+
+  if (outcome === "won" && hpRemaining <= 0) {
+    return { ok: false, error: "A victory requires positive remaining health" };
+  }
+  if (outcome === "lost" && hpRemaining !== 0) {
+    return { ok: false, error: "A defeat must have 0 remaining health" };
   }
 
   return {
     ok: true,
     data: {
       outcome,
+      xp: rawXp,
+      levelReached: rawLevel,
       gold,
       kills,
       looted,
@@ -106,20 +73,22 @@ export function validateScoreSubmission(
   };
 }
 
-const EXPECTED_ENEMY_TYPES: Array<"tough" | "rat" | "imp"> = [
-  "tough",
-  "rat",
-  "imp",
-  "tough",
-  "rat",
-  "imp",
-  "rat",
-  "tough",
-  "imp",
-];
-const ENEMY_MAX_HP: Record<"tough" | "rat" | "imp", number> = { tough: 3, rat: 2, imp: 3 };
-const ENEMY_WORTH: Record<"tough" | "rat" | "imp", number> = { tough: 4, rat: 3, imp: 6 };
-const BOX_GOLD = [13, 26, 19, 23, 18];
+function cleanStrArr(v: unknown, maxLen: number): string[] {
+  if (!Array.isArray(v)) return [];
+  return v.filter((x): x is string => typeof x === "string" && x.length > 0 && x.length <= 64).slice(0, maxLen);
+}
+
+function cleanNumMap(v: unknown, maxKeys: number): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!v || typeof v !== "object") return out;
+  const entries = Object.entries(v as Record<string, unknown>).slice(0, maxKeys);
+  for (const [k, val] of entries) {
+    if (k.length <= 64 && typeof val === "number" && Number.isInteger(val) && val >= 0 && val <= 999) {
+      out[k] = val;
+    }
+  }
+  return out;
+}
 
 export function validateSaveSnapshot(
   raw: unknown,
@@ -128,10 +97,10 @@ export function validateSaveSnapshot(
     return { ok: false, error: "Invalid save payload" };
   }
   const s = raw as Record<string, unknown>;
-  if (s.version !== 1) {
+  if (s.version !== 1 && s.version !== 2) {
     return { ok: false, error: "Unsupported save version" };
   }
-  if (typeof s.t !== "number" || !Number.isFinite(s.t) || s.t < 0 || s.t > 7200) {
+  if (typeof s.t !== "number" || !Number.isFinite(s.t) || s.t < 0 || s.t > 86400) {
     return { ok: false, error: "Invalid elapsed time" };
   }
   if (typeof s.active !== "boolean" || typeof s.low !== "boolean") {
@@ -140,62 +109,50 @@ export function validateSaveSnapshot(
 
   const p = s.p as Record<string, unknown> | undefined;
   if (!p || typeof p !== "object") return { ok: false, error: "Missing player state" };
-
   if (
-    typeof p.x !== "number" || !Number.isFinite(p.x) || p.x < 93 || p.x > 1441 ||
-    typeof p.y !== "number" || !Number.isFinite(p.y) || p.y < 137 || p.y > 866
+    typeof p.x !== "number" || !Number.isFinite(p.x) || p.x < 0 || p.x > 2048 ||
+    typeof p.y !== "number" || !Number.isFinite(p.y) || p.y < 0 || p.y > 2048
   ) {
-    return { ok: false, error: "Player position out of bounds" };
+    return { ok: false, error: "Invalid player position" };
   }
-  if (typeof p.hp !== "number" || !Number.isInteger(p.hp) || p.hp < 1 || p.hp > MAX_HP) {
+  if (typeof p.hp !== "number" || !Number.isInteger(p.hp) || p.hp < 0 || p.hp > MAX_HP) {
     return { ok: false, error: "Invalid player HP" };
   }
-  if (typeof p.cloth !== "number" || !Number.isInteger(p.cloth) || p.cloth < 0 || p.cloth > MAX_BANDAGES) {
+  if (typeof p.cloth !== "number" || !Number.isInteger(p.cloth) || p.cloth < 0 || p.cloth > 99) {
     return { ok: false, error: "Invalid bandage count" };
   }
   if (typeof p.gold !== "number" || !Number.isInteger(p.gold) || p.gold < 0 || p.gold > MAX_GOLD) {
-    return { ok: false, error: "Invalid gold" };
+    return { ok: false, error: "Invalid coin count" };
   }
   if (typeof p.kills !== "number" || !Number.isInteger(p.kills) || p.kills < 0 || p.kills > MAX_KILLS) {
-    return { ok: false, error: "Invalid kills" };
+    return { ok: false, error: "Invalid kill count" };
   }
   if (typeof p.looted !== "number" || !Number.isInteger(p.looted) || p.looted < 0 || p.looted > MAX_LOOTED) {
-    return { ok: false, error: "Invalid looted count" };
+    return { ok: false, error: "Invalid chest count" };
   }
   if (typeof p.angle !== "number" || !Number.isFinite(p.angle)) {
-    return { ok: false, error: "Invalid player angle" };
+    return { ok: false, error: "Invalid player facing" };
   }
   const face = p.face === -1 ? -1 : 1;
 
-  if (!Array.isArray(s.enemies) || s.enemies.length !== 9) {
-    return { ok: false, error: "Save must contain 9 enemies" };
+  if (!Array.isArray(s.enemies) || s.enemies.length > 60) {
+    return { ok: false, error: "Invalid enemies array" };
   }
-  let deadCount = 0;
-  let expectedGold = 0;
   const cleanEnemies: SaveSnapshot["enemies"] = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < s.enemies.length; i++) {
     const e = s.enemies[i] as Record<string, unknown>;
-    const expectedType = EXPECTED_ENEMY_TYPES[i];
-    if (!e || typeof e !== "object" || e.id !== i || e.type !== expectedType) {
-      return { ok: false, error: `Invalid enemy at index ${i}` };
-    }
     if (
-      typeof e.x !== "number" || !Number.isFinite(e.x) || e.x < 93 || e.x > 1441 ||
-      typeof e.y !== "number" || !Number.isFinite(e.y) || e.y < 137 || e.y > 866
+      !e || typeof e !== "object" ||
+      typeof e.type !== "string" || e.type.length === 0 || e.type.length > 40 ||
+      typeof e.x !== "number" || !Number.isFinite(e.x) ||
+      typeof e.y !== "number" || !Number.isFinite(e.y) ||
+      typeof e.hp !== "number" || !Number.isInteger(e.hp) || e.hp < 0 || e.hp > 50
     ) {
-      return { ok: false, error: `Enemy ${i} position out of bounds` };
-    }
-    const maxHp = ENEMY_MAX_HP[expectedType];
-    if (typeof e.hp !== "number" || !Number.isInteger(e.hp) || e.hp < 0 || e.hp > maxHp) {
-      return { ok: false, error: `Enemy ${i} HP invalid` };
-    }
-    if (e.hp === 0) {
-      deadCount++;
-      expectedGold += ENEMY_WORTH[expectedType];
+      return { ok: false, error: `Invalid enemy at index ${i}` };
     }
     cleanEnemies.push({
       id: i,
-      type: expectedType,
+      type: e.type,
       x: Math.round(e.x * 100) / 100,
       y: Math.round(e.y * 100) / 100,
       hp: e.hp,
@@ -204,52 +161,104 @@ export function validateSaveSnapshot(
     });
   }
 
-  if (!Array.isArray(s.boxes) || s.boxes.length !== 5) {
-    return { ok: false, error: "Save must contain 5 chests" };
+  if (!Array.isArray(s.boxes) || s.boxes.length > 40) {
+    return { ok: false, error: "Invalid boxes array" };
   }
-  let openedCount = 0;
-  const cleanBoxes: SaveSnapshot["boxes"] = [];
-  for (let i = 0; i < 5; i++) {
-    const b = s.boxes[i] as Record<string, unknown>;
-    if (!b || typeof b !== "object" || typeof b.opened !== "boolean") {
-      return { ok: false, error: `Invalid chest at index ${i}` };
-    }
-    if (b.opened) {
-      openedCount++;
-      expectedGold += BOX_GOLD[i];
-    }
-    cleanBoxes.push({ opened: b.opened });
+  const cleanBoxes = s.boxes.map((b) => ({ opened: Boolean((b as Record<string, unknown>)?.opened) }));
+
+  if (!Array.isArray(s.supply) || s.supply.length > 40) {
+    return { ok: false, error: "Invalid supply array" };
+  }
+  const cleanSupply = s.supply.map((sup) => ({ used: Boolean((sup as Record<string, unknown>)?.used) }));
+
+  if (s.version === 1) {
+    return {
+      ok: true,
+      data: {
+        version: 1,
+        t: Math.round(s.t * 100) / 100,
+        active: s.active,
+        low: s.low,
+        p: {
+          x: Math.round(p.x * 100) / 100,
+          y: Math.round(p.y * 100) / 100,
+          hp: p.hp,
+          cloth: p.cloth,
+          gold: p.gold,
+          kills: p.kills,
+          looted: p.looted,
+          angle: Math.round(p.angle * 1000) / 1000,
+          face,
+        },
+        enemies: cleanEnemies,
+        boxes: cleanBoxes,
+        supply: cleanSupply,
+      },
+    };
   }
 
-  if (!Array.isArray(s.supply) || s.supply.length !== 4) {
-    return { ok: false, error: "Save must contain 4 supply bandages" };
-  }
-  const cleanSupply: SaveSnapshot["supply"] = [];
-  for (let i = 0; i < 4; i++) {
-    const sup = s.supply[i] as Record<string, unknown>;
-    if (!sup || typeof sup !== "object" || typeof sup.used !== "boolean") {
-      return { ok: false, error: `Invalid supply at index ${i}` };
-    }
-    cleanSupply.push({ used: sup.used });
-  }
+  // Version 2: modular campaign save
+  const levelId = typeof s.levelId === "string" && s.levelId.length > 0 && s.levelId.length <= 64 ? s.levelId : "01-hive-ward";
+  const levelIndex = typeof s.levelIndex === "number" && Number.isInteger(s.levelIndex) && s.levelIndex >= 0 && s.levelIndex < MAX_LEVELS ? s.levelIndex : 0;
+  const xp = typeof p.xp === "number" && Number.isInteger(p.xp) && p.xp >= 0 && p.xp <= MAX_XP ? p.xp : 0;
+  const maxHp = typeof p.maxHp === "number" && Number.isInteger(p.maxHp) && p.maxHp >= 6 && p.maxHp <= MAX_HP ? p.maxHp : 12;
 
-  if (p.kills !== deadCount || p.looted !== openedCount || p.gold !== expectedGold) {
-    return { ok: false, error: "Save totals do not match defeated enemies and opened chests" };
-  }
+  const rawCamp = (s.campaign && typeof s.campaign === "object" ? s.campaign : {}) as Record<string, unknown>;
+  const cleanTavern = (t: unknown) => {
+    if (!t || typeof t !== "object") return null;
+    const o = t as Record<string, unknown>;
+    if (typeof o.id !== "string" || typeof o.name !== "string") return null;
+    return {
+      id: o.id.slice(0, 64),
+      name: o.name.slice(0, 80),
+      keeper: typeof o.keeper === "string" ? o.keeper.slice(0, 64) : "Keeper",
+      flavor: typeof o.flavor === "string" ? o.flavor.slice(0, 240) : "",
+      stock: cleanStrArr(o.stock, 20),
+    };
+  };
+  const unlockedTaverns = Array.isArray(rawCamp.unlockedTaverns)
+    ? rawCamp.unlockedTaverns.map(cleanTavern).filter((x): x is NonNullable<typeof x> => x !== null).slice(0, 20)
+    : [];
+
+  const cleanCampaign: SaveSnapshotV2["campaign"] = {
+    version: 2,
+    xp: typeof rawCamp.xp === "number" && Number.isInteger(rawCamp.xp) && rawCamp.xp >= 0 && rawCamp.xp <= MAX_XP ? rawCamp.xp : xp,
+    partyLevel: typeof rawCamp.partyLevel === "number" && Number.isInteger(rawCamp.partyLevel) && rawCamp.partyLevel >= 1 && rawCamp.partyLevel <= 50 ? rawCamp.partyLevel : 1,
+    coins: typeof rawCamp.coins === "number" && Number.isInteger(rawCamp.coins) && rawCamp.coins >= 0 && rawCamp.coins <= MAX_GOLD ? rawCamp.coins : p.gold,
+    cloth: typeof rawCamp.cloth === "number" && Number.isInteger(rawCamp.cloth) && rawCamp.cloth >= 0 && rawCamp.cloth <= 99 ? rawCamp.cloth : p.cloth,
+    currentLevelIndex: levelIndex,
+    unlockedLevels: typeof rawCamp.unlockedLevels === "number" && Number.isInteger(rawCamp.unlockedLevels) && rawCamp.unlockedLevels >= 1 && rawCamp.unlockedLevels <= MAX_LEVELS ? rawCamp.unlockedLevels : 1,
+    recruitedCompanions: cleanStrArr(rawCamp.recruitedCompanions, 16),
+    activeCompanions: cleanStrArr(rawCamp.activeCompanions, 4),
+    maxCompanionSlots: typeof rawCamp.maxCompanionSlots === "number" && Number.isInteger(rawCamp.maxCompanionSlots) && rawCamp.maxCompanionSlots >= 1 && rawCamp.maxCompanionSlots <= 3 ? rawCamp.maxCompanionSlots : 1,
+    upgrades: cleanNumMap(rawCamp.upgrades, 30),
+    trinkets: cleanNumMap(rawCamp.trinkets, 30),
+    unlockedTaverns,
+    latestTavern: cleanTavern(rawCamp.latestTavern) || (unlockedTaverns.length ? unlockedTaverns[unlockedTaverns.length - 1] : null),
+    totalKills: typeof rawCamp.totalKills === "number" && Number.isInteger(rawCamp.totalKills) && rawCamp.totalKills >= 0 ? rawCamp.totalKills : p.kills,
+    totalLooted: typeof rawCamp.totalLooted === "number" && Number.isInteger(rawCamp.totalLooted) && rawCamp.totalLooted >= 0 ? rawCamp.totalLooted : p.looted,
+    totalTime: typeof rawCamp.totalTime === "number" && Number.isFinite(rawCamp.totalTime) && rawCamp.totalTime >= 0 ? Math.round(rawCamp.totalTime * 100) / 100 : Math.round(s.t * 100) / 100,
+    completedLevels: cleanStrArr(rawCamp.completedLevels, 50),
+  };
 
   return {
     ok: true,
     data: {
-      version: 1,
+      version: 2,
+      levelId,
+      levelIndex,
       t: Math.round(s.t * 100) / 100,
       active: s.active,
       low: s.low,
+      campaign: cleanCampaign,
       p: {
         x: Math.round(p.x * 100) / 100,
         y: Math.round(p.y * 100) / 100,
         hp: p.hp,
+        maxHp,
         cloth: p.cloth,
         gold: p.gold,
+        xp,
         kills: p.kills,
         looted: p.looted,
         angle: Math.round(p.angle * 1000) / 1000,

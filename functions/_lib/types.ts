@@ -35,6 +35,8 @@ export interface PublicUser {
 
 export interface ScoreSubmission {
   outcome: "won" | "lost";
+  xp: number;
+  levelReached: number;
   gold: number;
   kills: number;
   looted: number;
@@ -42,7 +44,7 @@ export interface ScoreSubmission {
   durationSec: number;
 }
 
-export interface SaveSnapshot {
+export interface SaveSnapshotV1 {
   version: 1;
   t: number;
   active: boolean;
@@ -60,7 +62,7 @@ export interface SaveSnapshot {
   };
   enemies: Array<{
     id: number;
-    type: "tough" | "rat" | "imp";
+    type: string;
     x: number;
     y: number;
     hp: number;
@@ -70,3 +72,58 @@ export interface SaveSnapshot {
   boxes: Array<{ opened: boolean }>;
   supply: Array<{ used: boolean }>;
 }
+
+export interface SaveSnapshotV2 {
+  version: 2;
+  levelId: string;
+  levelIndex: number;
+  t: number;
+  active: boolean;
+  low: boolean;
+  campaign: {
+    version: number;
+    xp: number;
+    partyLevel: number;
+    coins: number;
+    cloth: number;
+    currentLevelIndex: number;
+    unlockedLevels: number;
+    recruitedCompanions: string[];
+    activeCompanions: string[];
+    maxCompanionSlots: number;
+    upgrades: Record<string, number>;
+    trinkets: Record<string, number>;
+    unlockedTaverns: Array<{ id: string; name: string; keeper: string; flavor: string; stock: string[] }>;
+    latestTavern: { id: string; name: string; keeper: string; flavor: string; stock: string[] } | null;
+    totalKills: number;
+    totalLooted: number;
+    totalTime: number;
+    completedLevels: string[];
+  };
+  p: {
+    x: number;
+    y: number;
+    hp: number;
+    maxHp: number;
+    cloth: number;
+    gold: number;
+    xp: number;
+    kills: number;
+    looted: number;
+    angle: number;
+    face: number;
+  };
+  enemies: Array<{
+    id: number;
+    type: string;
+    x: number;
+    y: number;
+    hp: number;
+    wake: boolean;
+    face: number;
+  }>;
+  boxes: Array<{ opened: boolean }>;
+  supply: Array<{ used: boolean }>;
+}
+
+export type SaveSnapshot = SaveSnapshotV1 | SaveSnapshotV2;

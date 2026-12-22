@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "title": "Kaldreth's Big Adventure",
+  "levelThresholds": [
+    0,
+    120,
+    280,
+    500,
+    780,
+    1120,
+    1520,
+    2000
+  ],
+  "autoSecondSlotPartyLevel": 4,
+  "levels": [
+    {
+      "id": "01-hive-ward",
+      "order": 1,
+      "title": "The Hive Ward",
+      "file": "/assets/levels/01-hive-ward.json"
+    },
+    {
+      "id": "02-belgroth-tombs",
+      "order": 2,
+      "title": "The Belgroth Tombs",
+      "file": "/assets/levels/02-belgroth-tombs.json"
+    },
+    {
+      "id": "03-the-mortuary",
+      "order": 3,
+      "title": "The Mortuary",
+      "file": "/assets/levels/03-the-mortuary.json"
+    },
+    {
+      "id": "04-sigil-sewers",
+      "order": 4,
+      "title": "Sigil Sewers & Warehouse",
+      "file": "/assets/levels/04-sigil-sewers.json"
+    }
+  ],
+  "companions": [
+    {
+      "id": "kaedryn",
+      "name": "Kaedryn",
+      "title": "Shadar-kai Shadowblade",
+      "sprite": "comp_kaedryn",
+      "color": "#b48cff",
+      "abilityName": "Shadow Bolt",
+      "abilityDesc": "Fires a shadow bolt that damages and slows foes. Damage & slow grow with Party Level.",
+      "upgradeId": "kaedryn_manual",
+      "upgradeName": "Umbral Codex",
+      "role": "ranged",
+      "range": 195,
+      "preferredDist": 92,
+      "speed": 144,
+      "baseCooldown": 2.3,
+      "minCooldown": 1.25,
+      "baseDamage": 1,
+      "boltColor": "#a46bff"
+    },
+    {
+      "id": "dargath",
+      "name": "Dar'gath",
+      "title": "Gith Monk",
+      "sprite": "comp_dargath",
+      "color": "#ffd166",
+      "abilityName": "Flurry of Blows",
+      "abilityDesc": "Dashes in with rapid monk strikes that stun and knock back enemies. Scales with Party Level.",
+      "upgradeId": "dargath_manual",
+      "upgradeName": "Githzerai Kata Scroll",
+      "role": "melee",
+      "range": 62,
+      "preferredDist": 44,
+      "speed": 162,
+      "baseCooldown": 2,
+      "minCooldown": 1.05,
+      "baseDamage": 1,
+      "boltColor": "#ffd166"
+    },
+    {
+      "id": "thorne",
+      "name": "Thorne Thunderhoof",
+      "title": "Bariaur Bard",
+      "sprite": "comp_thorne",
+      "color": "#7ae582",
+      "abilityName": "Inspiring Chord",
+      "abilityDesc": "Plays a thunderwave that knocks back nearby foes and mends Kaldreth's spirit. Scales with Party Level.",
+      "upgradeId": "thorne_manual",
+      "upgradeName": "Bariaur Songbook",
+      "role": "support",
+      "range": 112,
+      "preferredDist": 64,
+      "speed": 148,
+      "baseCooldown": 3.1,
+      "minCooldown": 1.8,
+      "baseDamage": 1,
+      "boltColor": "#ffe066"
+    },
+    {
+      "id": "cog",
+      "name": "Cog & SecUnit",
+      "title": "Modron Fixer & Steel Defender",
+      "sprite": "comp_cog",
+      "color": "#5ce1e6",
+      "abilityName": "Arcane Mend & Shock",
+      "abilityDesc": "SecUnit zaps foes with lightning while Cog patches Kaldreth's wounds. Scales with Party Level.",
+      "upgradeId": "cog_manual",
+      "upgradeName": "Mechanus Gear Manual",
+      "role": "fixer",
+      "range": 175,
+      "preferredDist": 72,
+      "speed": 146,
+      "baseCooldown": 2.6,
+      "minCooldown": 1.4,
+      "baseDamage": 1,
+      "boltColor": "#5ce1e6"
+    }
+  ],
+  "enemyArchetypes": {
+    "tough": {
+      "name": "City Tough",
+      "sprite": "tough",
+      "style": "melee",
+      "hp": 3,
+      "range": 49,
+      "aggro": 196,
+      "spd": 57,
+      "reload": 1.24,
+      "cast": 0.53,
+      "power": 2,
+      "r": 12,
+      "worth": 4,
+      "xp": 18
+    },
+    "rat": {
+      "name": "Cranium Rat Swarm",
+      "sprite": "rat",
+      "style": "swarm",
+      "hp": 2,
+      "range": 54,
+      "aggro": 200,
+      "spd": 88,
+      "reload": 1.06,
+      "cast": 0.32,
+      "power": 1,
+      "r": 13,
+      "worth": 3,
+      "xp": 14
+    },
+    "imp": {
+      "name": "Imp",
+      "sprite": "imp",
+      "style": "ranged",
+      "hp": 3,
+      "range": 184,
+      "aggro": 222,
+      "spd": 51,
+      "reload": 1.78,
+      "cast": 0.61,
+      "power": 2,
+      "r": 11,
+      "worth": 6,
+      "xp": 24
+    },
+    "shadow": {
+      "name": "Tomb Shadow",
+      "sprite": "shadow",
+      "style": "swarm",
+      "hp": 3,
+      "range": 56,
+      "aggro": 215,
+      "spd": 92,
+      "reload": 1.08,
+      "cast": 0.36,
+      "power": 2,
+      "r": 12,
+      "worth": 5,
+      "xp": 24
+    },
+    "vargouille": {
+      "name": "Vargouille",
+      "sprite": "vargouille",
+      "style": "ranged",
+      "hp": 3,
+      "range": 190,
+      "aggro": 230,
+      "spd": 58,
+      "reload": 1.72,
+      "cast": 0.58,
+      "power": 2,
+      "r": 11,
+      "worth": 7,
+      "xp": 28
+    },
+    "cultist": {
+      "name": "Gristral's Cultist",
+      "sprite": "cultist",
+      "style": "melee",
+      "hp": 4,
+      "range": 52,
+      "aggro": 205,
+      "spd": 62,
+      "reload": 1.22,
+      "cast": 0.5,
+      "power": 2,
+      "r": 12,
+      "worth": 6,
+      "xp": 26
+    },
+    "dustman": {
+      "name": "Dustman Guardian",
+      "sprite": "dustman",
+      "style": "melee",
+      "hp": 4,
+      "range": 54,
+      "aggro": 206,
+      "spd": 60,
+      "reload": 1.2,
+      "cast": 0.48,
+      "power": 2,
+      "r": 12,
+      "worth": 7,
+      "xp": 30
+    },
+    "bone": {
+      "name": "Bone Construct",
+      "sprite": "bone",
+      "style": "melee",
+      "hp": 5,
+      "range": 52,
+      "aggro": 196,
+      "spd": 54,
+      "reload": 1.32,
+      "cast": 0.54,
+      "power": 3,
+      "r": 13,
+      "worth": 9,
+      "xp": 36
+    },
+    "fiend": {
+      "name": "Shadow Fiend",
+      "sprite": "fiend",
+      "style": "ranged",
+      "hp": 4,
+      "range": 196,
+      "aggro": 234,
+      "spd": 58,
+      "reload": 1.68,
+      "cast": 0.56,
+      "power": 2,
+      "r": 11,
+      "worth": 8,
+      "xp": 34
+    },
+    "ooze": {
+      "name": "Warehouse Ooze",
+      "sprite": "ooze",
+      "style": "melee",
+      "hp": 6,
+      "range": 54,
+      "aggro": 195,
+      "spd": 48,
+      "reload": 1.38,
+      "cast": 0.55,
+      "power": 3,
+      "r": 14,
+      "worth": 10,
+      "xp": 40
+    },
+    "wererat": {
+      "name": "Wererat Scout",
+      "sprite": "wererat",
+      "style": "swarm",
+      "hp": 4,
+      "range": 56,
+      "aggro": 220,
+      "spd": 94,
+      "reload": 1.02,
+      "cast": 0.34,
+      "power": 2,
+      "r": 12,
+      "worth": 7,
+      "xp": 32
+    },
+    "planar_imp": {
+      "name": "Planar Imp",
+      "sprite": "planar_imp",
+      "style": "ranged",
+      "hp": 4,
+      "range": 202,
+      "aggro": 238,
+      "spd": 60,
+      "reload": 1.62,
+      "cast": 0.55,
+      "power": 3,
+      "r": 11,
+      "worth": 9,
+      "xp": 38
+    }
+  },
+  "trinkets": {
+    "sigil_token": {
+      "id": "sigil_token",
+      "name": "Hive Brass Token",
+      "value": 12,
+      "desc": "Stamped coin of the Hive Ward."
+    },
+    "tomb_seal": {
+      "id": "tomb_seal",
+      "name": "Belgroth Wax Seal",
+      "value": 18,
+      "desc": "Ancient family signet from the sealed tombs."
+    },
+    "dustman_badge": {
+      "id": "dustman_badge",
+      "name": "Dustman Ledger Pin",
+      "value": 22,
+      "desc": "Ashen iron pin worn by Mortuary clerks."
+    },
+    "silverite_shard": {
+      "id": "silverite_shard",
+      "name": "Silverite Shard",
+      "value": 26,
+      "desc": "Glinting planar ore prized by Sigil smiths."
+    },
+    "modron_cog": {
+      "id": "modron_cog",
+      "name": "Mechanus Brass Cog",
+      "value": 30,
+      "desc": "Precisely machined gear from the clockwork plane."
+    }
+  },
+  "shopCatalog": {
+    "bandage": {
+      "id": "bandage",
+      "name": "Fresh Bandage",
+      "kind": "consumable",
+      "price": 12,
+      "desc": "Restores 2 hearts when used in battle."
+    },
+    "whetstone": {
+      "id": "whetstone",
+      "name": "Godblade Whetstone",
+      "kind": "upgrade",
+      "maxRank": 3,
+      "price": 45,
+      "priceStep": 35,
+      "desc": "+1 sword damage per rank."
+    },
+    "planar_ward": {
+      "id": "planar_ward",
+      "name": "Planar Ward Charm",
+      "kind": "upgrade",
+      "maxRank": 3,
+      "price": 40,
+      "priceStep": 30,
+      "desc": "+1 max heart (+2 HP) and heals you."
+    },
+    "kaedryn_manual": {
+      "id": "kaedryn_manual",
+      "name": "Umbral Codex",
+      "kind": "companion_upgrade",
+      "companionId": "kaedryn",
+      "maxRank": 2,
+      "price": 38,
+      "priceStep": 32,
+      "desc": "Boosts Kaedryn's Shadow Bolt damage & speed."
+    },
+    "dargath_manual": {
+      "id": "dargath_manual",
+      "name": "Githzerai Kata Scroll",
+      "kind": "companion_upgrade",
+      "companionId": "dargath",
+      "maxRank": 2,
+      "price": 42,
+      "priceStep": 34,
+      "desc": "Boosts Dar'gath's Flurry power & stun."
+    },
+    "thorne_manual": {
+      "id": "thorne_manual",
+      "name": "Bariaur Songbook",
+      "kind": "companion_upgrade",
+      "companionId": "thorne",
+      "maxRank": 2,
+      "price": 48,
+      "priceStep": 36,
+      "desc": "Boosts Thorne's Inspiring Chord heal & wave."
+    },
+    "cog_manual": {
+      "id": "cog_manual",
+      "name": "Mechanus Gear Manual",
+      "kind": "companion_upgrade",
+      "companionId": "cog",
+      "maxRank": 2,
+      "price": 52,
+      "priceStep": 38,
+      "desc": "Boosts Cog & SecUnit's repair & shock bolt."
+    },
+    "extra_slot": {
+      "id": "extra_slot",
+      "name": "Party Charter (2nd Slot)",
+      "kind": "slot",
+      "maxRank": 1,
+      "price": 75,
+      "priceStep": 0,
+      "desc": "Bring a 2nd active companion into every level."
+    }
+  }
+}

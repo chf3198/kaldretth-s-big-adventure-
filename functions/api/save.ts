@@ -9,12 +9,14 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request }) => {
   if (!user) return errorJson("Sign in required to load saved games", 401);
 
   const row = await env.DB.prepare(
-    `SELECT snapshot_json, gold, kills, looted, hp, duration_sec, updated_at
+    `SELECT snapshot_json, xp, level_reached, gold, kills, looted, hp, duration_sec, updated_at
      FROM saved_games WHERE user_id = ?1`,
   )
     .bind(user.id)
     .first<{
       snapshot_json: string;
+      xp: number;
+      level_reached: number;
       gold: number;
       kills: number;
       looted: number;
@@ -29,6 +31,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request }) => {
     save: {
       snapshot: JSON.parse(row.snapshot_json),
       summary: {
+        xp: row.xp,
+        levelReached: row.level_reached,
         gold: row.gold,
         kills: row.kills,
         looted: row.looted,
@@ -54,7 +58,7 @@ export const onRequestPut: PagesFunction<Env> = async ({ env, request }) => {
   }
 
   const rawText = await request.text();
-  if (rawText.length > 16_384) {
+  if (rawText.length > 32_768) {
     return errorJson("Save payload too large", 413);
   }
 
@@ -71,12 +75,16 @@ export const onRequestPut: PagesFunction<Env> = async ({ env, request }) => {
   }
 
   const snap = checked.data;
+  const xp = snap.version === 2 ? snap.campaign.xp : snap.p.kills * 18 + snap.p.looted * 15;
+  const levelReached = snap.version === 2 ? snap.levelIndex + 1 : 1;
   const now = Math.floor(Date.now() / 1000);
   await env.DB.prepare(
-    `INSERT INTO saved_games (user_id, snapshot_json, gold, kills, looted, hp, duration_sec, updated_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+    `INSERT INTO saved_games (user_id, snapshot_json, xp, level_reached, gold, kills, looted, hp, duration_sec, updated_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
      ON CONFLICT(user_id) DO UPDATE SET
        snapshot_json = excluded.snapshot_json,
+       xp = excluded.xp,
+       level_reached = excluded.level_reached,
        gold = excluded.gold,
        kills = excluded.kills,
        looted = excluded.looted,
@@ -87,6 +95,8 @@ export const onRequestPut: PagesFunction<Env> = async ({ env, request }) => {
     .bind(
       user.id,
       JSON.stringify(snap),
+      xp,
+      levelReached,
       snap.p.gold,
       snap.p.kills,
       snap.p.looted,
@@ -100,6 +110,8 @@ export const onRequestPut: PagesFunction<Env> = async ({ env, request }) => {
     ok: true,
     updatedAt: now,
     summary: {
+      xp,
+      levelReached,
       gold: snap.p.gold,
       kills: snap.p.kills,
       looted: snap.p.looted,

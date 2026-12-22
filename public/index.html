@@ -5,15 +5,15 @@
 <link rel="icon" type="image/png" href="/assets/img/favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#080b17">
-<meta name="description" content="An original 16-bit adventure in the Hive Ward of Sigil. Draw your sword, hunt for treasure, and find your companions.">
+<meta name="description" content="An original 16-bit Planescape adventure in Sigil. Draw your sword, recruit companions, trade in taverns, and explore modular levels.">
 <title>Kaldreth's Big Adventure</title>
-<link rel="stylesheet" href="/assets/css/game.css">
-<link rel="stylesheet" href="/assets/css/cloud.css?v=pw1">
+<link rel="stylesheet" href="/assets/css/game.css?v=mod1">
+<link rel="stylesheet" href="/assets/css/cloud.css?v=mod1">
 </head>
 <body>
 <main id="game" class="title">
   <div id="backdrop"><img alt="" id="cover" src="/assets/img/cover.png" fetchpriority="high"></div>
-  <canvas id="screen" aria-label="The streets of the Hive Ward, Sigil"></canvas>
+  <canvas id="screen" aria-label="The streets of Sigil"></canvas>
   <button id="accountBtn" type="button" aria-label="Account and sign in"><span>Sign in</span></button>
   <div id="home">
     <h1><canvas id="logo" aria-label="Kaldreth's Big Adventure">Kaldreth's Big Adventure</canvas></h1>
@@ -22,14 +22,20 @@
     <button id="resumeBtn" type="button" hidden><span>Continue Adventure</span><small id="resumeMeta"></small></button>
     <div class="title-actions">
       <button id="help" class="plain"><i data-art="pad"></i>Controls</button>
-      <button id="boardBtn" class="plain" type="button"><i data-art="coin"></i>High Scores</button>
+      <button id="tavernTitleBtn" class="plain" type="button" hidden><i data-art="tavern"></i>Tavern</button>
+      <button id="boardBtn" class="plain" type="button"><i data-art="xp"></i>High Scores</button>
     </div>
     <p id="authNotice" role="status" hidden></p>
   </div>
   <section id="hud" hidden aria-label="Game status">
     <div id="status">
       <div id="hp" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="12"></div>
-      <div class="resources"><span title="Gold"><i data-art="coin"></i><b id="gold">0</b></span><button id="healHud" title="Use bandage (H)" aria-label="Use bandage"><i data-art="wrap"></i><b id="cloth">1</b></button></div>
+      <div class="resources">
+        <span title="Party Level &amp; XP" class="xp-res"><i data-art="xp"></i><b id="xpHud">Lv1 · 0</b></span>
+        <span title="Coins"><i data-art="coin"></i><b id="gold">0</b></span>
+        <button id="healHud" title="Use bandage (H)" aria-label="Use bandage"><i data-art="wrap"></i><b id="cloth">1</b></button>
+      </div>
+      <div id="partyHud" hidden></div>
     </div>
     <button id="progress" title="View map and objectives (M)" aria-label="View map and objectives">
       <span><i data-art="skull"></i><b id="kills">0/9</b></span>
@@ -61,10 +67,10 @@
         <div class="row"><kbd>M</kbd> or <kbd>Esc</kbd><span>Map &amp; pause</span></div>
         <div class="guideTouch"><p>Drag the left stick to move. Hold the sword to attack a nearby enemy. Tap it beside a chest to open it.</p><p>Tap a bandage to heal. Pause to check the map.</p></div>
         <button id="switch">Use touch controls</button>
-        <p class="tip">Defeat all 9 enemies and open 5 chests to find your companions.</p>
+        <p class="tip">Defeat all enemies and open every chest in each area to recruit companions and unlock Sigil's taverns.</p>
       </div>
       <div id="mapblock" hidden>
-        <canvas id="map" width="384" height="256" aria-label="Ward map"></canvas>
+        <canvas id="map" width="384" height="256" aria-label="Area map"></canvas>
         <div class="legend"><span><i></i>You</span><span><i></i>Enemy</span><span><i></i>Chest</span><span><i></i>Bandage</span></div>
         <p class="mission"></p>
         <div id="saveRow" hidden>
@@ -74,8 +80,17 @@
       </div>
       <div id="result" hidden>
         <p id="story"></p>
-        <div class="totals"><span><i data-art="skull"></i><b></b></span><span><i data-art="chest"></i><b></b></span><span><i data-art="coin"></i><b></b></span></div>
+        <div id="unlockNotices" hidden></div>
+        <div class="totals">
+          <span><i data-art="skull"></i><b></b></span>
+          <span><i data-art="chest"></i><b></b></span>
+          <span><i data-art="xp"></i><b></b></span>
+          <span><i data-art="coin"></i><b></b></span>
+        </div>
         <p id="scoreStatus" aria-live="polite"></p>
+      </div>
+      <div id="tavernBlock" hidden>
+        <div id="tavernBody"></div>
       </div>
       <div id="accountBlock" hidden>
         <div id="accountBody"></div>
@@ -83,17 +98,25 @@
       <div id="boardBlock" hidden>
         <div id="boardBody"></div>
       </div>
-      <button class="gold" id="primary">Resume</button>
-      <div id="secondary"><button id="how">Controls</button><button id="endBoardBtn" type="button" hidden>High Scores</button><button id="quit">Title screen</button></div>
+      <div id="panelFooter">
+        <button class="gold" id="primary">Resume</button>
+        <div id="secondary">
+          <button id="how">Controls</button>
+          <button id="endTavernBtn" type="button" hidden>Visit Tavern</button>
+          <button id="endBoardBtn" type="button" hidden>High Scores</button>
+          <button id="quit">Title screen</button>
+        </div>
+      </div>
     </section>
   </div>
 </main>
-<script src="/assets/js/logo.js"></script>
-<script src="/assets/js/art.js"></script>
-<script src="/assets/js/audio.js"></script>
-<script src="/assets/js/ward.js"></script>
-<script src="/assets/js/scene.js"></script>
-<script src="/assets/js/cloud.js?v=pw1"></script>
-<script src="/assets/js/main.js"></script>
+<script src="/assets/js/logo.js?v=mod1"></script>
+<script src="/assets/js/art.js?v=mod1"></script>
+<script src="/assets/js/audio.js?v=mod1"></script>
+<script src="/assets/js/levels.js?v=mod1"></script>
+<script src="/assets/js/ward.js?v=mod1"></script>
+<script src="/assets/js/scene.js?v=mod1"></script>
+<script src="/assets/js/cloud.js?v=mod1"></script>
+<script src="/assets/js/main.js?v=mod1"></script>
 </body>
 </html>

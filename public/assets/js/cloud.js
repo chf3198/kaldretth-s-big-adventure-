@@ -9,6 +9,7 @@ const Cloud = (() => {
     save: null,
     resumeHandler: null,
     openDialogHandler: null,
+    onSaveLoaded: null,
   };
 
   function fmtTime(sec) {
@@ -22,6 +23,19 @@ const Cloud = (() => {
     const res = await fetch(path, Object.assign({ credentials: 'same-origin' }, opts));
     const data = await res.json().catch(() => ({}));
     return { ok: res.ok, status: res.status, data };
+  }
+
+  function formatSaveSummary(saveObj) {
+    if (!saveObj) return '';
+    const snap = saveObj.snapshot;
+    const s = saveObj.summary || {};
+    if (snap && snap.version === 2 && snap.campaign) {
+      const lv = (snap.levelIndex || 0) + 1;
+      const xp = snap.campaign.xp ?? s.xp ?? 0;
+      const coins = snap.campaign.coins ?? s.gold ?? 0;
+      return 'Area ' + lv + ' · ' + xp + ' XP · ' + coins + 'c';
+    }
+    return (s.kills || 0) + ' foes · ' + (s.looted || 0) + ' chests · ' + (s.gold || 0) + 'c';
   }
 
   function renderAccountBar() {
@@ -55,15 +69,35 @@ const Cloud = (() => {
 
     if (resumeBtn) {
       if (state.authenticated && state.save && state.save.snapshot) {
-        const s = state.save.summary;
         resumeBtn.hidden = false;
-        if (resumeMeta) {
-          resumeMeta.textContent = s.kills + '/9 · ' + s.looted + '/5 · ' + s.gold + 'g';
-        }
+        if (resumeMeta) resumeMeta.textContent = formatSaveSummary(state.save);
       } else {
-        resumeBtn.hidden = true;
+        const local = typeof Levels !== 'undefined' ? Levels.loadLocalCampaign() : null;
+        if (local && local.campaign && (local.campaign.xp > 0 || local.campaign.unlockedLevels > 1 || local.snapshot)) {
+          resumeBtn.hidden = false;
+          if (resumeMeta) {
+            const c = local.campaign;
+            resumeMeta.textContent = 'Area ' + ((c.currentLevelIndex || 0) + 1) + ' · ' + c.xp + ' XP · ' + c.coins + 'c';
+          }
+        } else {
+          resumeBtn.hidden = true;
+        }
       }
     }
+  }
+
+  function buildDynamicPrivacyText() {
+    const activeOauth = state.providers.filter((p) => p.configured).map((p) => p.name);
+    let oauthSentence = '';
+    if (activeOauth.length === 1) {
+      oauthSentence = 'Signing in with ' + activeOauth[0] + ' never requests your email. ';
+    } else if (activeOauth.length > 1) {
+      const joined = activeOauth.slice(0, -1).join(', ') + ' or ' + activeOauth[activeOauth.length - 1];
+      oauthSentence = 'Signing in with ' + joined + ' never requests your email. ';
+    }
+    return 'Only your display name and profile picture appear on the leaderboard. ' +
+      oauthSentence +
+      'Email accounts store your email and a password hash. ';
   }
 
   function renderAccountModal() {
@@ -96,8 +130,8 @@ const Cloud = (() => {
       const note = document.createElement('p');
       note.className = 'cloud-note';
       note.textContent = state.save
-        ? 'Cloud save ready (' + state.save.summary.kills + '/9 enemies, ' + state.save.summary.looted + '/5 chests, ' + state.save.summary.gold + ' gold).'
-        : 'Pause during a run to save your progress to the cloud. Completed runs post to the leaderboard automatically.';
+        ? 'Cloud save ready (' + formatSaveSummary(state.save) + ').'
+        : 'Pause during a run to save your campaign to the cloud. Completed runs post your XP to the leaderboard.';
       body.appendChild(note);
 
       const actions = document.createElement('div');
@@ -136,10 +170,16 @@ const Cloud = (() => {
       return;
     }
 
+    const layout = document.createElement('div');
+    layout.className = 'acct-grid';
+
+    const leftCol = document.createElement('div');
+    leftCol.className = 'acct-col';
+
     const intro = document.createElement('p');
     intro.className = 'cloud-note';
-    intro.textContent = 'Sign in to save your adventure in the cloud and post your best runs to the Hive Ward leaderboard. Guest play always works without signing in.';
-    body.appendChild(intro);
+    intro.textContent = 'Sign in for cloud saves and the XP leaderboard. Guest play works offline too.';
+    leftCol.appendChild(intro);
 
     const list = document.createElement('div');
     list.className = 'oauth-list';
@@ -151,28 +191,34 @@ const Cloud = (() => {
           { id: 'discord', name: 'Discord', configured: false },
         ];
 
+    let hasOauth = false;
     for (const p of providers) {
-      // Hide a provider until its OAuth app is registered and working.
       if (!p.configured) continue;
+      hasOauth = true;
       const a = document.createElement('a');
       a.className = 'cloud-btn oauth-btn';
       a.href = '/api/auth/login?provider=' + encodeURIComponent(p.id);
       a.textContent = 'Continue with ' + p.name;
       list.appendChild(a);
     }
-    body.appendChild(list);
-
-    // Email + password fallback: always shown, does not depend on any OAuth app.
-    body.appendChild(buildPasswordForms());
+    if (hasOauth) leftCol.appendChild(list);
 
     const priv = document.createElement('p');
     priv.className = 'cloud-privacy';
-    priv.appendChild(document.createTextNode('Only your display name and profile picture are shown on the leaderboard. Signing in with Google, GitHub, or Discord never requests your email. Email accounts store your email and a password hash. '));
+    priv.appendChild(document.createTextNode(buildDynamicPrivacyText()));
     const pl = document.createElement('a');
     pl.href = '/privacy.html';
     pl.textContent = 'Privacy';
     priv.appendChild(pl);
-    body.appendChild(priv);
+    leftCol.appendChild(priv);
+
+    const rightCol = document.createElement('div');
+    rightCol.className = 'acct-col';
+    rightCol.appendChild(buildPasswordForms());
+
+    layout.appendChild(leftCol);
+    layout.appendChild(rightCol);
+    body.appendChild(layout);
   }
 
   let passwordMode = 'login';
@@ -200,7 +246,7 @@ const Cloud = (() => {
 
     const divider = document.createElement('p');
     divider.className = 'pw-divider';
-    divider.textContent = hasOauth ? 'or use email and password' : 'Sign in with email and password';
+    divider.textContent = hasOauth ? 'or email & password' : 'Sign in with email & password';
     wrap.appendChild(divider);
 
     const isRegister = passwordMode === 'register';
@@ -210,11 +256,11 @@ const Cloud = (() => {
 
     let nameField = null;
     if (isRegister) {
-      nameField = field('Display name (shown on the leaderboard)', 'text', 'displayName', 'nickname', { maxLength: 32 });
+      nameField = field('Display name', 'text', 'displayName', 'nickname', { maxLength: 32 });
       form.appendChild(nameField.label);
     }
     const emailField = field('Email', 'email', 'email', 'email', { maxLength: 254 });
-    const pwField = field(isRegister ? 'Password (at least 8 characters)' : 'Password', 'password', 'password',
+    const pwField = field(isRegister ? 'Password (8+ chars)' : 'Password', 'password', 'password',
       isRegister ? 'new-password' : 'current-password', { maxLength: 128 });
     if (isRegister) pwField.input.minLength = 8;
     form.appendChild(emailField.label);
@@ -269,7 +315,7 @@ const Cloud = (() => {
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'pw-toggle';
-    toggle.textContent = isRegister ? 'Already have an email account? Sign in' : 'New here? Create an email account';
+    toggle.textContent = isRegister ? 'Have an email account? Sign in' : 'New here? Create an email account';
     toggle.onclick = () => {
       passwordMode = isRegister ? 'login' : 'register';
       renderAccountModal();
@@ -293,7 +339,7 @@ const Cloud = (() => {
       if (!entries.length) {
         const empty = document.createElement('p');
         empty.className = 'cloud-note';
-        empty.textContent = 'No scores recorded yet. Sign in and brave the Hive Ward to claim the top spot!';
+        empty.textContent = 'No scores recorded yet. Sign in and brave Sigil to claim the top XP rank!';
         body.appendChild(empty);
         return;
       }
@@ -301,7 +347,7 @@ const Cloud = (() => {
       const table = document.createElement('table');
       table.className = 'board-table';
       const thead = document.createElement('thead');
-      thead.innerHTML = '<tr><th>#</th><th>Adventurer</th><th>Run</th><th>Gold</th><th>Time</th></tr>';
+      thead.innerHTML = '<tr><th>#</th><th>Adventurer</th><th>Area</th><th>XP</th><th>Time</th></tr>';
       table.appendChild(thead);
 
       const tbody = document.createElement('tbody');
@@ -326,17 +372,18 @@ const Cloud = (() => {
         nameSpan.textContent = e.displayName;
         tdName.appendChild(nameSpan);
 
-        const tdRun = document.createElement('td');
-        tdRun.textContent = e.outcome === 'won' ? 'Survived' : e.kills + '/9 · ' + e.looted + '/5';
+        const tdArea = document.createElement('td');
+        const lvReached = e.levelReached || 1;
+        tdArea.textContent = (e.outcome === 'won' ? '★ ' : '') + 'Lv' + lvReached;
 
-        const tdGold = document.createElement('td');
-        tdGold.className = 'gold-cell';
-        tdGold.textContent = String(e.gold);
+        const tdXp = document.createElement('td');
+        tdXp.className = 'gold-cell';
+        tdXp.textContent = String(e.xp ?? e.gold ?? 0);
 
         const tdTime = document.createElement('td');
         tdTime.textContent = fmtTime(e.durationSec);
 
-        tr.append(tdRank, tdName, tdRun, tdGold, tdTime);
+        tr.append(tdRank, tdName, tdArea, tdXp, tdTime);
         tbody.appendChild(tr);
       }
       table.appendChild(tbody);
@@ -367,6 +414,24 @@ const Cloud = (() => {
     }
     state.loaded = true;
     renderAccountBar();
+    if (state.onSaveLoaded) state.onSaveLoaded(state.save);
+  }
+
+  async function saveCampaignSnapshot(snap) {
+    if (typeof Levels !== 'undefined' && snap && snap.campaign) {
+      Levels.saveLocalCampaign(snap.campaign, snap);
+    }
+    if (!state.authenticated) return { ok: true, localOnly: true };
+    const r = await api('/api/save', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(snap),
+    });
+    if (r.ok) {
+      state.save = { snapshot: snap, summary: r.data.summary };
+      renderAccountBar();
+    }
+    return r;
   }
 
   function updatePauseSaveUI(ward) {
@@ -380,68 +445,59 @@ const Cloud = (() => {
       return;
     }
     wrap.hidden = false;
-    if (state.authenticated) {
-      btn.hidden = false;
-      btn.disabled = false;
-      btn.textContent = 'Save progress';
-      btn.onclick = async () => {
-        btn.disabled = true;
-        msg.textContent = 'Saving...';
-        try {
-          const snap = ward.serialize();
-          const r = await api('/api/save', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(snap),
-          });
-          if (r.ok) {
-            state.save = { snapshot: snap, summary: r.data.summary };
-            msg.textContent = 'Saved to cloud!';
-            renderAccountBar();
-          } else {
-            msg.textContent = r.data.error || 'Could not save.';
-          }
-        } catch {
-          msg.textContent = 'Offline — could not save.';
-        } finally {
-          btn.disabled = false;
+    btn.hidden = false;
+    btn.disabled = false;
+    btn.textContent = state.authenticated ? 'Save to cloud' : 'Save locally';
+    btn.onclick = async () => {
+      btn.disabled = true;
+      msg.textContent = 'Saving...';
+      try {
+        const snap = ward.serialize();
+        const r = await saveCampaignSnapshot(snap);
+        if (r.ok) {
+          msg.textContent = r.localOnly ? 'Saved on this device!' : 'Saved to cloud!';
+          renderAccountBar();
+        } else {
+          msg.textContent = r.data.error || 'Could not save.';
         }
-      };
-    } else {
-      btn.hidden = true;
-      msg.textContent = 'Playing as guest — sign in on the title screen to save progress.';
-    }
+      } catch {
+        msg.textContent = 'Offline — saved locally.';
+      } finally {
+        btn.disabled = false;
+      }
+    };
   }
 
   async function onRunEnd(ward) {
     const status = $('scoreStatus');
     if (!status) return;
     if (!state.authenticated) {
-      status.textContent = 'Playing as guest — sign in to record your score on the leaderboard.';
+      status.textContent = 'Playing as guest — sign in to post your XP to the leaderboard.';
       return;
     }
-    if (ward.t < 5) {
+    const dur = Math.max(ward.t, ward.campaign.totalTime || 0);
+    if (dur < 5) {
       status.textContent = 'Run was too short to post to the leaderboard.';
       return;
     }
-    status.textContent = 'Recording score...';
+    status.textContent = 'Recording XP score...';
     try {
       const r = await api('/api/leaderboard', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           outcome: ward.finish === 'won' ? 'won' : 'lost',
+          xp: ward.p.xp,
+          levelReached: (ward.level && ward.level.order) || 1,
           gold: ward.p.gold,
-          kills: ward.p.kills,
-          looted: ward.p.looted,
+          kills: Math.max(ward.p.kills, ward.campaign.totalKills || 0),
+          looted: Math.max(ward.p.looted, ward.campaign.totalLooted || 0),
           hpRemaining: ward.p.hp,
-          durationSec: Math.round(ward.t * 100) / 100,
+          durationSec: Math.round(dur * 100) / 100,
         }),
       });
       if (r.ok) {
-        state.save = null;
-        renderAccountBar();
-        status.textContent = 'Score recorded on the Hive Ward leaderboard!';
+        status.textContent = 'XP score recorded on the Sigil leaderboard!';
       } else {
         status.textContent = r.data.error || 'Score could not be recorded.';
       }
@@ -468,12 +524,18 @@ const Cloud = (() => {
   function init(opts) {
     state.resumeHandler = opts.onResume;
     state.openDialogHandler = opts.onOpenDialog;
+    state.onSaveLoaded = opts.onSaveLoaded || null;
 
     const resumeBtn = $('resumeBtn');
     if (resumeBtn) {
       resumeBtn.onclick = () => {
-        if (state.save && state.save.snapshot && state.resumeHandler) {
+        if (state.authenticated && state.save && state.save.snapshot && state.resumeHandler) {
           state.resumeHandler(state.save.snapshot);
+        } else {
+          const local = typeof Levels !== 'undefined' ? Levels.loadLocalCampaign() : null;
+          if (local && state.resumeHandler) {
+            state.resumeHandler(local.snapshot || { version: 2, campaign: local.campaign, levelIndex: local.campaign.currentLevelIndex || 0, campaignOnly: true });
+          }
         }
       };
     }
@@ -500,9 +562,11 @@ const Cloud = (() => {
   return {
     init,
     refreshSession,
+    renderAccountBar,
     renderAccountModal,
     renderLeaderboard,
     updatePauseSaveUI,
+    saveCampaignSnapshot,
     onRunEnd,
   };
 })();

@@ -1,0 +1,133 @@
+{
+  "_comment": "Copy this file to add a new level (e.g. 05-dead-nations.json) and add it to manifest.json. No JavaScript edits needed!",
+  "id": "05-example-level",
+  "order": 5,
+  "region": "SIGIL · EXAMPLE WARD",
+  "title": "Example Level Title",
+  "subtitle": "Short one-line description shown on menus",
+  "introText": "One or two sentences setting the scene from your D&D session.",
+  "winTitle": "Area cleared",
+  "winStory": "Victory story text shown when all enemies are defeated and all chests are opened.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Defeat tip or story text.",
+  "clearBonusXp": 160,
+  "recruitsCompanion": null,
+  "_recruitsCompanionHelp": "Optional companion id from manifest.json (e.g. 'kaedryn', 'dargath', 'thorne', 'cog', or a new one you add to manifest.json).",
+  "tavern": {
+    "id": "example-tavern",
+    "name": "Example Tavern Name",
+    "keeper": "Innkeeper Name",
+    "flavor": "Short atmospheric description of the tavern.",
+    "stock": [
+      "bandage",
+      "whetstone",
+      "planar_ward",
+      "extra_slot"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "tombs",
+    "_styleOptions": "tombs | mortuary | sewers (used when backdrop is null to draw 16-bit tiled floors & walls)",
+    "bgColor": "#090812",
+    "floorBase": "#1e1a28",
+    "floorAlt": "#262134",
+    "floorAccent": "#14111c",
+    "wallTop": "#3a334a",
+    "wallFace": "#241f31",
+    "wallTrim": "#6b5d80",
+    "ambientTint": "#120c2240",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#ff9234",
+    "lanternSecondary": "#d95b26",
+    "lanterns": [
+      [
+        250,
+        250
+      ],
+      [
+        768,
+        512
+      ],
+      [
+        1280,
+        770
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 200,
+      "y": 512
+    },
+    "circles": [
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 45,
+        "ry": 40,
+        "kind": "pillar"
+      }
+    ],
+    "walls": [
+      [
+        350,
+        240,
+        520,
+        380
+      ],
+      [
+        1016,
+        644,
+        1186,
+        784
+      ]
+    ]
+  },
+  "enemies": [
+    {
+      "type": "tough",
+      "x": 560,
+      "y": 480
+    },
+    {
+      "type": "imp",
+      "x": 980,
+      "y": 340
+    }
+  ],
+  "chests": [
+    {
+      "x": 220,
+      "y": 220,
+      "gold": 25,
+      "xp": 20,
+      "trinket": "silverite_shard"
+    },
+    {
+      "x": 1320,
+      "y": 800,
+      "gold": 30,
+      "xp": 20
+    }
+  ],
+  "supplies": [
+    {
+      "x": 450,
+      "y": 520
+    },
+    {
+      "x": 1100,
+      "y": 520
+    }
+  ]
+}

@@ -10,6 +10,8 @@ interface LeaderboardRow {
   avatar_url: string | null;
   provider: string;
   outcome: "won" | "lost";
+  xp: number;
+  level_reached: number;
   gold: number;
   kills: number;
   looted: number;
@@ -19,13 +21,15 @@ interface LeaderboardRow {
 }
 
 export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
-  // Best run per player, ranked by victory -> gold -> kills -> chests -> fastest time -> HP left.
+  // Best run per player, ranked by XP -> coins -> fastest time.
   // Never selects or exposes email or provider_sub_hash.
   const result = await env.DB.prepare(
     `WITH ranked AS (
        SELECT
          s.user_id,
          s.outcome,
+         s.xp,
+         s.level_reached,
          s.gold,
          s.kills,
          s.looted,
@@ -35,12 +39,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
          ROW_NUMBER() OVER (
            PARTITION BY s.user_id
            ORDER BY
-             CASE WHEN s.outcome = 'won' THEN 1 ELSE 0 END DESC,
+             s.xp DESC,
              s.gold DESC,
-             s.kills DESC,
-             s.looted DESC,
              s.duration_sec ASC,
-             s.hp_remaining DESC,
              s.created_at ASC
          ) AS rn
        FROM scores s
@@ -50,6 +51,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
        u.avatar_url,
        u.provider,
        r.outcome,
+       r.xp,
+       r.level_reached,
        r.gold,
        r.kills,
        r.looted,
@@ -60,12 +63,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
      JOIN users u ON u.id = r.user_id
      WHERE r.rn = 1
      ORDER BY
-       CASE WHEN r.outcome = 'won' THEN 1 ELSE 0 END DESC,
+       r.xp DESC,
        r.gold DESC,
-       r.kills DESC,
-       r.looted DESC,
        r.duration_sec ASC,
-       r.hp_remaining DESC,
        r.created_at ASC
      LIMIT 20`,
   ).all<LeaderboardRow>();
@@ -76,6 +76,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
     avatarUrl: row.avatar_url,
     provider: row.provider,
     outcome: row.outcome,
+    xp: row.xp,
+    levelReached: row.level_reached,
     gold: row.gold,
     kills: row.kills,
     looted: row.looted,
@@ -122,14 +124,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
   const id = crypto.randomUUID();
 
   await env.DB.prepare(
-    `INSERT INTO scores (id, user_id, outcome, gold, kills, looted, hp_remaining, duration_sec, created_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
+    `INSERT INTO scores (id, user_id, outcome, xp, level_reached, gold, kills, looted, hp_remaining, duration_sec, created_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`,
   )
-    .bind(id, user.id, s.outcome, s.gold, s.kills, s.looted, s.hpRemaining, s.durationSec, now)
+    .bind(id, user.id, s.outcome, s.xp, s.levelReached, s.gold, s.kills, s.looted, s.hpRemaining, s.durationSec, now)
     .run();
-
-  // Clear any in-progress saved game since the run ended
-  await env.DB.prepare("DELETE FROM saved_games WHERE user_id = ?1").bind(user.id).run();
 
   return json({ accepted: true, id, score: s }, 201);
 };

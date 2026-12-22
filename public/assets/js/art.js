@@ -171,8 +171,12 @@ const Art=(()=>{
   document.querySelectorAll('[data-art]').forEach(el=>set(el,el.dataset.art));
   let hp=document.getElementById('hp');
   for(let j=0;j<6;j++)hp.appendChild(mk(14));
-  function hearts(value){
+  function hearts(value,maxHp=12){
+    const slots=Math.max(1,Math.ceil(maxHp/2));
+    hp.setAttribute('aria-valuemax',maxHp);
     hp.setAttribute('aria-valuenow',value);
+    while(hp.children.length<slots)hp.appendChild(mk(14));
+    while(hp.children.length>slots)hp.lastChild.remove();
     [...hp.children].forEach((el,j)=>{let g=el.getContext('2d');g.clearRect(0,0,14,14);g.drawImage(value>j*2+1?pics.heart:value===j*2+1?pics.half:pics.empty,0,0)})
   }
   const pal={...colors, __:null,
@@ -414,5 +418,166 @@ const Art=(()=>{
     'kBBBBBBBBBBBBBBBBBBBBBBk',
     ...edge.slice(7)
   ],{...pal,y:'#b48a48',G:'#aa703c',g:'#73422a',w:'#d59149'});
+
+  // Extra icons for XP and Tavern
+  makePic('xp',[
+    '................',
+    '.......kk.......',
+    '......kyyk......',
+    '......kwwk......',
+    '.....kGyyGk.....',
+    '..kkkGyyyyGkkk..',
+    '.kyyyywwwwyyyyk.',
+    'kGyywwwwwwwwyyGk',
+    '.kGyywwwwwwyyGk.',
+    '..kkkGyyyyGkkk..',
+    '.....kGyyGk.....',
+    '....kGykkyGk....',
+    '....kyk..kyk....',
+    '...kkk....kkk...',
+    '................',
+    '................'
+  ],{...colors,y:'#72f3ff',G:'#2ea8d4',w:'#ffffff'});
+  makePic('tavern',[
+    '................',
+    '....kkkkkkkk....',
+    '...kwwwwwwwwk...',
+    '..kwwyyyyyywwk..',
+    '..kGGGGGGGGGGkk.',
+    '..kGggyyyyggGkGk',
+    '..kGggyyyyggGkGk',
+    '..kGggyyyyggGkGk',
+    '..kGggyyyyggGkGk',
+    '..kGggyyyyggGkk.',
+    '..kGggyyyyggGk..',
+    '..kGggggggggGk..',
+    '..kGGGGGGGGGGk..',
+    '...kkkkkkkkkk...',
+    '................',
+    '................'
+  ],colors);
+
+  // Palette-tinted 16-bit variants for Levels 2-4 enemy archetypes
+  function tintCopy(srcName, dstName, tintHex, alpha){
+    const src=pics[srcName];if(!src)return;
+    const a=mk(src.width,src.height),g=a.getContext('2d');
+    g.drawImage(src,0,0);
+    g.globalCompositeOperation='source-atop';
+    g.fillStyle=tintHex;g.globalAlpha=alpha;
+    g.fillRect(0,0,a.width,a.height);
+    pics[dstName]=a;
+  }
+  const toughVariants=[['cultist','#6b1f4a',0.46],['dustman','#5c6270',0.52],['bone','#e6dcc6',0.58]];
+  for(const [vName,hex,al] of toughVariants){
+    for(let s=0;s<4;s++)for(let act of [0,1])tintCopy('toughfront'+s+act,vName+'front'+s+act,hex,al);
+  }
+  const impVariants=[['vargouille','#4d8f5b',0.46],['fiend','#3a246b',0.52],['planar_imp','#26a69a',0.44]];
+  for(const [vName,hex,al] of impVariants){
+    for(let f=0;f<4;f++)tintCopy('imp'+f,vName+f,hex,al);
+  }
+  const ratVariants=[['shadow','#1e1538',0.64],['wererat','#8c5d3c',0.46]];
+  for(const [vName,hex,al] of ratVariants){
+    for(let f=0;f<2;f++)tintCopy('rat'+f,vName+f,hex,al);
+  }
+
+  // Warehouse Ooze 2-frame 16-bit pixel sprite
+  const oozePal={k:'#0d1c16',d:'#1b5e3c',m:'#34a862',l:'#77e68c',w:'#d7ffcf'};
+  const ooze0=[
+    '......kkkkkkkk......',
+    '....kkmmmmmmmmkk....',
+    '...kmmllllllmmmmk...',
+    '..kmllwwllwlllmmmk..',
+    '.kmllwllllllmmmmddk.',
+    '.kmmllllmmmmmmddddk.',
+    'kmmmmmmmmmmmdddddddk',
+    'kmmdddmmmmmddmdddddk',
+    'kddddddddddddddddddk',
+    '.kdddddkddddkdddddk.',
+    '..kkkkkkkkkkkkkkkk..'
+  ];
+  const ooze1=[
+    '.....kkkkkkkkkk.....',
+    '...kkmmmmmmmmmmkk...',
+    '..kmmllllllmmmmmmk..',
+    '.kmllwwllwllllmmmmk.',
+    'kmllwlllllllmmmmdddk',
+    'kmmllllmmmmmmmdddddk',
+    'kmmmmmmmmmmddddddddk',
+    'kmmdddmmmmddmmdddddk',
+    'kddddddddddddddddddk',
+    '.kkkkkkkkkkkkkkkkkk.',
+    '....................'
+  ];
+  makePic('ooze0',ooze0,oozePal);
+  makePic('ooze1',ooze1,oozePal);
+
+  // 16-bit Companion pixel sprites (2-frame walk/idle each)
+  function makeCompanion(prefix, cPal, crestRows){
+    const body0=[
+      '....kkkkkk....',
+      '...kHHHHHHk...',
+      '..kHHSSSSHHk..',
+      '..kHSkSSkSHk..',
+      '..kHSSSSSSHk..',
+      '...kkSSSSkk...',
+      '..kkAAAAAAkk..',
+      '.kAAABBBBAAAk.',
+      '.kAAABBBBAAAk.',
+      '.kSSABBBBASSk.',
+      '..kkBBBBBBkk..',
+      '...kBBkkBBk...',
+      '...kLLkkLLk...',
+      '...kLL..LLk...',
+      '...kkk..kkk...'
+    ];
+    const body1=[
+      '....kkkkkk....',
+      '...kHHHHHHk...',
+      '..kHHSSSSHHk..',
+      '..kHSkSSkSHk..',
+      '..kHSSSSSSHk..',
+      '...kkSSSSkk...',
+      '..kkAAAAAAkk..',
+      '.kAAABBBBAAAk.',
+      '.kAAABBBBAAAk.',
+      '.kSSABBBBASSk.',
+      '..kkBBBBBBkk..',
+      '...kBBkkBBk...',
+      '..kLLk..kLLk..',
+      '..kLL....LLk..',
+      '..kkk....kkk..'
+    ];
+    for(const [idx,rows] of [[0,body0],[1,body1]]){
+      const a=mk(16,18),g=a.getContext('2d');
+      if(crestRows)stamp(g,crestRows,cPal,1,0);
+      stamp(g,rows,cPal,1,3);
+      pics[prefix+idx]=a;
+    }
+  }
+  // Kaedryn: Shadar-kai Shadowblade (ashen skin, violet-black cloak, silver hair)
+  makeCompanion('comp_kaedryn',{k:'#0a0814',H:'#cfd4e6',S:'#b7b4c9',A:'#362552',B:'#6b42a8',L:'#241a33',C:'#b48cff'},[
+    '.....kkkk.....',
+    '....kCCCCk....',
+    '.....kkkk.....'
+  ]);
+  // Dar'gath: Gith Monk (ochre-olive skin, saffron-gold monk robes)
+  makeCompanion('comp_dargath',{k:'#120d0a',H:'#2d251e',S:'#b4b06b',A:'#8a4b1f',B:'#e3a63b',L:'#4d2c15',C:'#ffe07d'},[
+    '....kkkkkk....',
+    '...kCCCCCCk...',
+    '....kkkkkk....'
+  ]);
+  // Thorne Thunderhoof: Bariaur Bard (ram horns, emerald-gold bard cloak)
+  makeCompanion('comp_thorne',{k:'#0f120d',H:'#7a4827',S:'#e6b383',A:'#225c3c',B:'#4ab86b',L:'#4d311c',C:'#d9b26f'},[
+    '..kk......kk..',
+    '.kCCk....kCCk.',
+    '..kkk....kkk..'
+  ]);
+  // Cog & SecUnit: Modron Fixer (brass/bronze geometry, glowing cyan eye/core)
+  makeCompanion('comp_cog',{k:'#091118',H:'#c98f3a',S:'#e3ba68',A:'#39546b',B:'#5ce1e6',L:'#5e472a',C:'#8bf5ff'},[
+    '.....kkkk.....',
+    '....kCHHCk....',
+    '.....kkkk.....'
+  ]);
+
   return {pics,hearts,set,mk,colors}
 })();

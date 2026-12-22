@@ -1,0 +1,249 @@
+'use strict';
+const Levels = (() => {
+  const ASSET_V = 'mod1';
+  const LOCAL_KEY = 'kaldreth_campaign_v2';
+  let manifest = null;
+  const levelCache = new Map();
+
+  async function loadManifest() {
+    if (manifest) return manifest;
+    const res = await fetch('/assets/levels/manifest.json?v=' + ASSET_V, { credentials: 'same-origin' });
+    if (!res.ok) throw new Error('Could not load level manifest (' + res.status + ')');
+    manifest = await res.json();
+    return manifest;
+  }
+
+  async function loadLevel(indexOrId) {
+    const m = await loadManifest();
+    let entry = null;
+    if (typeof indexOrId === 'number') {
+      entry = m.levels[Math.max(0, Math.min(m.levels.length - 1, indexOrId))];
+    } else {
+      entry = m.levels.find((l) => l.id === indexOrId) || m.levels[0];
+    }
+    if (!entry) throw new Error('Unknown level: ' + indexOrId);
+    if (levelCache.has(entry.id)) return levelCache.get(entry.id);
+    const res = await fetch(entry.file + '?v=' + ASSET_V, { credentials: 'same-origin' });
+    if (!res.ok) throw new Error('Could not load level ' + entry.id);
+    const data = await res.json();
+    levelCache.set(entry.id, data);
+    return data;
+  }
+
+  function getManifest() {
+    return manifest;
+  }
+
+  function getPartyLevel(xp) {
+    const thresholds = (manifest && manifest.levelThresholds) || [0, 120, 280, 500, 780, 1120, 1520, 2000];
+    let lv = 1;
+    for (let i = 1; i < thresholds.length; i++) {
+      if (xp >= thresholds[i]) lv = i + 1;
+    }
+    return lv;
+  }
+
+  function getNextLevelXp(xp) {
+    const thresholds = (manifest && manifest.levelThresholds) || [0, 120, 280, 500, 780, 1120, 1520, 2000];
+    for (let i = 1; i < thresholds.length; i++) {
+      if (xp < thresholds[i]) return thresholds[i];
+    }
+    return null;
+  }
+
+  function getCompanionDef(id) {
+    if (!manifest || !manifest.companions) return null;
+    return manifest.companions.find((c) => c.id === id) || null;
+  }
+
+  function getEnemyDef(levelData, type) {
+    const base = (manifest && manifest.enemyArchetypes && manifest.enemyArchetypes[type]) ||
+      (manifest && manifest.enemyArchetypes && manifest.enemyArchetypes.tough) ||
+      { name: 'Foe', sprite: 'tough', style: 'melee', hp: 3, range: 49, aggro: 196, spd: 57, reload: 1.24, cast: 0.53, power: 2, r: 12, worth: 4, xp: 18 };
+    const override = levelData && levelData.enemyTypes && levelData.enemyTypes[type];
+    return override ? Object.assign({}, base, override) : Object.assign({}, base);
+  }
+
+  function createFreshCampaign() {
+    return {
+      version: 2,
+      xp: 0,
+      partyLevel: 1,
+      coins: 0,
+      cloth: 1,
+      currentLevelIndex: 0,
+      unlockedLevels: 1,
+      recruitedCompanions: [],
+      activeCompanions: [],
+      maxCompanionSlots: 1,
+      upgrades: {},
+      trinkets: {},
+      unlockedTaverns: [],
+      latestTavern: null,
+      totalKills: 0,
+      totalLooted: 0,
+      totalTime: 0,
+      completedLevels: []
+    };
+  }
+
+  function normalizeCampaign(raw) {
+    const c = createFreshCampaign();
+    if (!raw || typeof raw !== 'object') return c;
+    c.xp = Math.max(0, Math.floor(Number(raw.xp) || 0));
+    c.partyLevel = getPartyLevel(c.xp);
+    c.coins = Math.max(0, Math.floor(Number(raw.coins) || 0));
+    c.cloth = Math.max(0, Math.floor(Number(raw.cloth ?? 1)));
+    c.currentLevelIndex = Math.max(0, Math.floor(Number(raw.currentLevelIndex) || 0));
+    c.unlockedLevels = Math.max(1, Math.floor(Number(raw.unlockedLevels) || 1));
+    c.recruitedCompanions = Array.isArray(raw.recruitedCompanions) ? [...new Set(raw.recruitedCompanions.filter(Boolean))] : [];
+    c.maxCompanionSlots = Math.max(1, Math.min(3, Math.floor(Number(raw.maxCompanionSlots) || 1)));
+    if (manifest && c.partyLevel >= (manifest.autoSecondSlotPartyLevel || 4) && c.maxCompanionSlots < 2) {
+      c.maxCompanionSlots = 2;
+    }
+    const active = Array.isArray(raw.activeCompanions)
+      ? raw.activeCompanions.filter((id) => c.recruitedCompanions.includes(id))
+      : [];
+    c.activeCompanions = [...new Set(active)].slice(0, c.maxCompanionSlots);
+    if (!c.activeCompanions.length && c.recruitedCompanions.length) {
+      c.activeCompanions.push(c.recruitedCompanions[0]);
+    }
+    c.upgrades = raw.upgrades && typeof raw.upgrades === 'object' ? Object.assign({}, raw.upgrades) : {};
+    c.trinkets = raw.trinkets && typeof raw.trinkets === 'object' ? Object.assign({}, raw.trinkets) : {};
+    c.unlockedTaverns = Array.isArray(raw.unlockedTaverns) ? raw.unlockedTaverns.slice() : [];
+    c.latestTavern = raw.latestTavern || (c.unlockedTaverns.length ? c.unlockedTaverns[c.unlockedTaverns.length - 1] : null);
+    c.totalKills = Math.max(0, Math.floor(Number(raw.totalKills) || 0));
+    c.totalLooted = Math.max(0, Math.floor(Number(raw.totalLooted) || 0));
+    c.totalTime = Math.max(0, Number(raw.totalTime) || 0);
+    c.completedLevels = Array.isArray(raw.completedLevels) ? [...new Set(raw.completedLevels)] : [];
+    return c;
+  }
+
+  function getItemPrice(itemId, campaign) {
+    const item = manifest && manifest.shopCatalog && manifest.shopCatalog[itemId];
+    if (!item) return null;
+    if (item.kind === 'consumable') return item.price;
+    if (item.kind === 'slot') return item.price;
+    const rank = (campaign.upgrades && campaign.upgrades[itemId]) || 0;
+    return item.price + rank * (item.priceStep || 0);
+  }
+
+  function canBuyItem(itemId, campaign) {
+    const item = manifest && manifest.shopCatalog && manifest.shopCatalog[itemId];
+    if (!item) return { ok: false, reason: 'Unknown item' };
+    if (item.kind === 'slot') {
+      if (campaign.maxCompanionSlots >= 2) return { ok: false, reason: 'Already unlocked' };
+    } else if (item.kind === 'upgrade' || item.kind === 'companion_upgrade') {
+      const rank = (campaign.upgrades && campaign.upgrades[itemId]) || 0;
+      if (rank >= (item.maxRank || 1)) return { ok: false, reason: 'Maxed' };
+      if (item.kind === 'companion_upgrade' && !campaign.recruitedCompanions.includes(item.companionId)) {
+        return { ok: false, reason: 'Recruit companion first' };
+      }
+    }
+    const price = getItemPrice(itemId, campaign);
+    if (campaign.coins < price) return { ok: false, reason: 'Need ' + price + ' coins' };
+    return { ok: true, price };
+  }
+
+  function buyItem(itemId, campaign) {
+    const check = canBuyItem(itemId, campaign);
+    if (!check.ok) return check;
+    const item = manifest.shopCatalog[itemId];
+    campaign.coins -= check.price;
+    if (item.kind === 'consumable' && itemId === 'bandage') {
+      campaign.cloth = (campaign.cloth || 0) + 1;
+    } else if (item.kind === 'slot') {
+      campaign.maxCompanionSlots = Math.max(campaign.maxCompanionSlots, 2);
+      campaign.upgrades[itemId] = 1;
+    } else {
+      campaign.upgrades[itemId] = ((campaign.upgrades && campaign.upgrades[itemId]) || 0) + 1;
+    }
+    saveLocalCampaign(campaign);
+    return { ok: true, item, price: check.price };
+  }
+
+  function sellTrinket(trinketId, campaign, sellAll = false) {
+    const def = manifest && manifest.trinkets && manifest.trinkets[trinketId];
+    const qty = (campaign.trinkets && campaign.trinkets[trinketId]) || 0;
+    if (!def || qty <= 0) return { ok: false, reason: 'None to sell' };
+    const count = sellAll ? qty : 1;
+    const earned = count * def.value;
+    campaign.coins += earned;
+    campaign.trinkets[trinketId] = qty - count;
+    if (campaign.trinkets[trinketId] <= 0) delete campaign.trinkets[trinketId];
+    saveLocalCampaign(campaign);
+    return { ok: true, earned, count, def };
+  }
+
+  function toggleCompanion(compId, campaign) {
+    if (!campaign.recruitedCompanions.includes(compId)) return { ok: false, reason: 'Not recruited' };
+    const idx = campaign.activeCompanions.indexOf(compId);
+    if (idx >= 0) {
+      if (campaign.activeCompanions.length <= 1) {
+        return { ok: false, reason: 'Keep at least 1 companion active' };
+      }
+      campaign.activeCompanions.splice(idx, 1);
+      saveLocalCampaign(campaign);
+      return { ok: true, active: false };
+    }
+    if (campaign.activeCompanions.length >= campaign.maxCompanionSlots) {
+      if (campaign.maxCompanionSlots === 1) {
+        campaign.activeCompanions = [compId];
+      } else {
+        campaign.activeCompanions.shift();
+        campaign.activeCompanions.push(compId);
+      }
+    } else {
+      campaign.activeCompanions.push(compId);
+    }
+    saveLocalCampaign(campaign);
+    return { ok: true, active: true };
+  }
+
+  function saveLocalCampaign(campaign, snapshot = null) {
+    try {
+      const payload = { campaign, snapshot, savedAt: Date.now() };
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(payload));
+    } catch {}
+  }
+
+  function loadLocalCampaign() {
+    try {
+      const raw = localStorage.getItem(LOCAL_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.campaign) return null;
+      return {
+        campaign: normalizeCampaign(parsed.campaign),
+        snapshot: parsed.snapshot || null,
+        savedAt: parsed.savedAt || 0
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function clearLocalCampaign() {
+    try { localStorage.removeItem(LOCAL_KEY); } catch {}
+  }
+
+  return {
+    loadManifest,
+    loadLevel,
+    getManifest,
+    getPartyLevel,
+    getNextLevelXp,
+    getCompanionDef,
+    getEnemyDef,
+    createFreshCampaign,
+    normalizeCampaign,
+    getItemPrice,
+    canBuyItem,
+    buyItem,
+    sellTrinket,
+    toggleCompanion,
+    saveLocalCampaign,
+    loadLocalCampaign,
+    clearLocalCampaign
+  };
+})();

@@ -1,7 +1,7 @@
 {
-  "_comment": "Copy this file to add a new level (e.g. 05-dead-nations.json) and add it to manifest.json. No JavaScript edits needed!",
-  "id": "05-example-level",
-  "order": 5,
+  "_comment": "Copy this file to add a new level (e.g. 29-new-area.json) and add it to manifest.json. No JavaScript edits needed!",
+  "id": "29-example-level",
+  "order": 29,
   "region": "SIGIL · EXAMPLE WARD",
   "title": "Example Level Title",
   "subtitle": "Short one-line description shown on menus",
@@ -12,23 +12,31 @@
   "loseStory": "Defeat tip or story text.",
   "clearBonusXp": 160,
   "recruitsCompanion": null,
-  "_recruitsCompanionHelp": "Optional companion id from manifest.json (e.g. 'kaedryn', 'dargath', 'thorne', 'cog', or a new one you add to manifest.json).",
+  "_recruitsCompanionHelp": "Optional companion id from manifest.json ('kaedryn', 'dargath', 'thorne', 'cog', 'ocosc', 'one-of-many'), or null.",
+  "door": {
+    "x": 406,
+    "y": 558,
+    "kind": "camp",
+    "label": "Example Camp"
+  },
+  "_doorHelp": "In-map tavern/camp door (maps 3+). kind is 'tavern' or 'camp'. Must be walkable, reachable from spawn, and clear of walls. Use null for no door.",
   "tavern": {
-    "id": "example-tavern",
-    "name": "Example Tavern Name",
-    "keeper": "Innkeeper Name",
-    "flavor": "Short atmospheric description of the tavern.",
+    "id": "example-camp",
+    "name": "Example Camp",
+    "kind": "camp",
+    "keeper": "Camp Keeper Name",
+    "flavor": "Short atmospheric description of the tavern or camp.",
     "stock": [
       "bandage",
       "whetstone",
       "planar_ward",
-      "extra_slot"
+      "ocosc_manual"
     ]
   },
   "theme": {
     "backdrop": null,
     "style": "tombs",
-    "_styleOptions": "tombs | mortuary | sewers (used when backdrop is null to draw 16-bit tiled floors & walls)",
+    "_styleOptions": "hive | tombs | mortuary | sewers | rag | civic | buried | gith | cavern | mine | bridge | dead | ancient (used when backdrop is null)",
     "bgColor": "#090812",
     "floorBase": "#1e1a28",
     "floorAlt": "#262134",
@@ -66,7 +74,7 @@
       896
     ],
     "spawn": {
-      "x": 200,
+      "x": 180,
       "y": 512
     },
     "circles": [
@@ -101,6 +109,8 @@
     },
     {
       "type": "imp",
+      "name": "Example Named Foe",
+      "hp": 5,
       "x": 980,
       "y": 340
     }

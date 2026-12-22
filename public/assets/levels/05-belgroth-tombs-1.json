@@ -1,0 +1,300 @@
+{
+  "id": "05-belgroth-tombs-1",
+  "order": 5,
+  "region": "SIGIL · CATACOMBS",
+  "title": "Belgroth Tombs: Sealed Vaults",
+  "subtitle": "Krixx's missing-persons job beneath the Hive",
+  "introText": "Krixx of the Copper Ladle sent the party to find seven missing regulars, Needa among them, in the sealed Belgroth vaults.",
+  "winTitle": "Vaults searched",
+  "winStory": "The vaults are quiet, but something deeper in the tombs is trying to open a door.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 100,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 366,
+    "y": 358,
+    "kind": "camp",
+    "label": "Vault Keeper's Camp"
+  },
+  "tavern": {
+    "id": "vault-keepers-camp",
+    "name": "Vault Keeper's Camp",
+    "kind": "camp",
+    "keeper": "Old Vault Keeper",
+    "flavor": "A guttering campfire between sealed family vaults. Someone left supplies here long ago.",
+    "stock": [
+      "bandage",
+      "whetstone",
+      "planar_ward",
+      "thorne_manual",
+      "cog_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "tombs",
+    "bgColor": "#090812",
+    "floorBase": "#1e1a28",
+    "floorAlt": "#262134",
+    "floorAccent": "#14111c",
+    "wallTop": "#3a334a",
+    "wallFace": "#241f31",
+    "wallTrim": "#6b5d80",
+    "ambientTint": "#120c2240",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#ff9234",
+    "lanternSecondary": "#d95b26",
+    "lanterns": [
+      [
+        239,
+        176
+      ],
+      [
+        205,
+        532
+      ],
+      [
+        227,
+        801
+      ],
+      [
+        499,
+        209
+      ],
+      [
+        471,
+        523
+      ],
+      [
+        446,
+        857
+      ],
+      [
+        748,
+        167
+      ],
+      [
+        775,
+        512
+      ],
+      [
+        759,
+        824
+      ],
+      [
+        1089,
+        166
+      ],
+      [
+        1093,
+        497
+      ],
+      [
+        1021,
+        846
+      ],
+      [
+        1327,
+        186
+      ],
+      [
+        1335,
+        493
+      ],
+      [
+        1349,
+        810
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 170,
+      "y": 480
+    },
+    "walls": [
+      [
+        480,
+        128,
+        514,
+        430
+      ],
+      [
+        480,
+        590,
+        514,
+        896
+      ],
+      [
+        1000,
+        128,
+        1034,
+        180
+      ],
+      [
+        1000,
+        300,
+        1034,
+        720
+      ],
+      [
+        1000,
+        840,
+        1034,
+        896
+      ],
+      [
+        96,
+        500,
+        180,
+        532
+      ],
+      [
+        320,
+        500,
+        640,
+        532
+      ],
+      [
+        800,
+        500,
+        1120,
+        532
+      ],
+      [
+        1300,
+        500,
+        1440,
+        532
+      ]
+    ],
+    "circles": [
+      {
+        "x": 760,
+        "y": 300,
+        "rx": 26,
+        "ry": 24,
+        "kind": "pillar"
+      },
+      {
+        "x": 760,
+        "y": 730,
+        "rx": 26,
+        "ry": 24,
+        "kind": "pillar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "shadow",
+      "x": 866,
+      "y": 638
+    },
+    {
+      "type": "shadow",
+      "x": 326,
+      "y": 218
+    },
+    {
+      "type": "shadow",
+      "x": 1306,
+      "y": 438
+    },
+    {
+      "type": "vargouille",
+      "x": 146,
+      "y": 838
+    },
+    {
+      "type": "vargouille",
+      "x": 1406,
+      "y": 398
+    },
+    {
+      "type": "cultist",
+      "name": "Tomb Robber",
+      "x": 146,
+      "y": 658
+    },
+    {
+      "type": "cultist",
+      "name": "Tomb Robber",
+      "x": 766,
+      "y": 458
+    },
+    {
+      "type": "shadow",
+      "x": 786,
+      "y": 218
+    },
+    {
+      "type": "vargouille",
+      "x": 1206,
+      "y": 238
+    }
+  ],
+  "chests": [
+    {
+      "x": 1126,
+      "y": 598,
+      "gold": 19,
+      "xp": 17,
+      "trinket": "tomb_seal"
+    },
+    {
+      "x": 326,
+      "y": 658,
+      "gold": 21,
+      "xp": 17
+    },
+    {
+      "x": 686,
+      "y": 718,
+      "gold": 23,
+      "xp": 17,
+      "trinket": "tomb_seal"
+    },
+    {
+      "x": 866,
+      "y": 438,
+      "gold": 25,
+      "xp": 17
+    },
+    {
+      "x": 1406,
+      "y": 178,
+      "gold": 27,
+      "xp": 17,
+      "trinket": "tomb_seal"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 1326,
+      "y": 578
+    },
+    {
+      "x": 846,
+      "y": 858
+    },
+    {
+      "x": 986,
+      "y": 818
+    },
+    {
+      "x": 866,
+      "y": 318
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "id": "20-undersigil-4",
+  "order": 20,
+  "region": "UNDERSIGIL",
+  "title": "Undersigil: The Founder's Door",
+  "subtitle": "Unbound cultists and a Hezrou from the Abyss",
+  "introText": "At the Founder's door, the Unbound clash with the Finalists. The door opens onto the Abyss, and a Hezrou steps through.",
+  "winTitle": "Founder's door sealed",
+  "winStory": "The Hezrou falls. Sister Caldress buys the door's portal key, and the party takes a Staff of the Unbound.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 250,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 386,
+    "y": 618,
+    "kind": "camp",
+    "label": "Founder's Door Camp"
+  },
+  "tavern": {
+    "id": "founders-door-camp",
+    "name": "Founder's Door Camp",
+    "kind": "camp",
+    "keeper": "Sister Caldress",
+    "flavor": "A Finalist camp by the Founder's door, where the air smells of the Abyss.",
+    "stock": [
+      "bandage",
+      "planar_ward",
+      "whetstone",
+      "thorne_manual",
+      "cog_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "cavern",
+    "bgColor": "#0a0606",
+    "floorBase": "#241a1a",
+    "floorAlt": "#2d2020",
+    "floorAccent": "#170f0f",
+    "wallTop": "#4a3030",
+    "wallFace": "#301f1f",
+    "wallTrim": "#c0483a",
+    "ambientTint": "#2a080848",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#ff4a30",
+    "lanternSecondary": "#ff9a50",
+    "lanterns": [
+      [
+        179,
+        176
+      ],
+      [
+        172,
+        537
+      ],
+      [
+        201,
+        836
+      ],
+      [
+        461,
+        161
+      ],
+      [
+        492,
+        508
+      ],
+      [
+        449,
+        806
+      ],
+      [
+        744,
+        180
+      ],
+      [
+        788,
+        542
+      ],
+      [
+        802,
+        828
+      ],
+      [
+        1072,
+        173
+      ],
+      [
+        1045,
+        502
+      ],
+      [
+        1100,
+        858
+      ],
+      [
+        1342,
+        181
+      ],
+      [
+        1354,
+        487
+      ],
+      [
+        1380,
+        833
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        1180,
+        260,
+        1240,
+        760
+      ],
+      [
+        1240,
+        260,
+        1400,
+        300
+      ],
+      [
+        1240,
+        720,
+        1400,
+        760
+      ],
+      [
+        560,
+        300,
+        760,
+        340
+      ],
+      [
+        560,
+        690,
+        760,
+        730
+      ],
+      [
+        300,
+        470,
+        420,
+        560
+      ]
+    ],
+    "circles": [
+      {
+        "x": 900,
+        "y": 512,
+        "rx": 34,
+        "ry": 30,
+        "kind": "altar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "cultist",
+      "name": "Unbound Cultist",
+      "hp": 5,
+      "x": 1266,
+      "y": 378
+    },
+    {
+      "type": "cultist",
+      "name": "Unbound Cultist",
+      "hp": 5,
+      "x": 326,
+      "y": 258
+    },
+    {
+      "type": "cultist",
+      "name": "Unbound Cultist",
+      "x": 1266,
+      "y": 818
+    },
+    {
+      "type": "cultist",
+      "name": "Vero's Follower",
+      "x": 926,
+      "y": 418
+    },
+    {
+      "type": "fiend",
+      "name": "Hezrou",
+      "hp": 12,
+      "xp": 120,
+      "power": 3,
+      "r": 16,
+      "x": 846,
+      "y": 858
+    },
+    {
+      "type": "planar_imp",
+      "name": "Abyssal Imp",
+      "x": 526,
+      "y": 378
+    },
+    {
+      "type": "planar_imp",
+      "name": "Abyssal Imp",
+      "x": 346,
+      "y": 178
+    },
+    {
+      "type": "cultist",
+      "name": "Unbound Cultist",
+      "x": 486,
+      "y": 678
+    },
+    {
+      "type": "bone",
+      "x": 1386,
+      "y": 578
+    },
+    {
+      "type": "fiend",
+      "x": 126,
+      "y": 818
+    }
+  ],
+  "chests": [
+    {
+      "x": 1086,
+      "y": 318,
+      "gold": 34,
+      "xp": 25,
+      "trinket": "ledger_rubbing"
+    },
+    {
+      "x": 866,
+      "y": 318,
+      "gold": 36,
+      "xp": 25
+    },
+    {
+      "x": 1406,
+      "y": 178,
+      "gold": 38,
+      "xp": 25,
+      "trinket": "ledger_rubbing"
+    },
+    {
+      "x": 386,
+      "y": 858,
+      "gold": 40,
+      "xp": 25
+    },
+    {
+      "x": 866,
+      "y": 718,
+      "gold": 42,
+      "xp": 25,
+      "trinket": "ledger_rubbing"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 446,
+      "y": 378
+    },
+    {
+      "x": 746,
+      "y": 778
+    },
+    {
+      "x": 186,
+      "y": 238
+    },
+    {
+      "x": 1006,
+      "y": 538
+    }
+  ]
+}

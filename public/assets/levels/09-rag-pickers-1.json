@@ -1,0 +1,278 @@
+{
+  "id": "09-rag-pickers-1",
+  "order": 9,
+  "region": "SIGIL · RAG PICKER'S SQUARE",
+  "title": "Rag Picker's Square: Lennik's Trail",
+  "subtitle": "The Priest of Moander and his rot cultists",
+  "introText": "Following Lennik's trail through Rag Picker's Square, the party meets the Priest of Moander and his rot cultists.",
+  "winTitle": "Trail followed",
+  "winStory": "The Priest of Moander trades Lennik's bundle for a bottle of strange green goo.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 140,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 406,
+    "y": 558,
+    "kind": "tavern",
+    "label": "Murge's Apothecary"
+  },
+  "tavern": {
+    "id": "murges-apothecary",
+    "name": "Murge's Apothecary",
+    "kind": "tavern",
+    "keeper": "Murge",
+    "flavor": "Shelves of bottles and bitter smells. Murge wants Razorvine Sap, Refined Dustman Ash, Condensed Portal Soot and fresh Hive Sludge Culture.",
+    "stock": [
+      "bandage",
+      "planar_ward",
+      "whetstone",
+      "ocosc_manual",
+      "cog_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "rag",
+    "bgColor": "#0a0b0a",
+    "floorBase": "#23241c",
+    "floorAlt": "#2b2c22",
+    "floorAccent": "#171812",
+    "wallTop": "#454636",
+    "wallFace": "#2c2d22",
+    "wallTrim": "#8a8456",
+    "ambientTint": "#1a1c0c3c",
+    "rain": true,
+    "rainColor": "#cfe0b0",
+    "lanternColor": "#d8c25a",
+    "lanternSecondary": "#7a8f3a",
+    "lanterns": [
+      [
+        219,
+        199
+      ],
+      [
+        207,
+        499
+      ],
+      [
+        177,
+        811
+      ],
+      [
+        440,
+        181
+      ],
+      [
+        504,
+        511
+      ],
+      [
+        517,
+        805
+      ],
+      [
+        770,
+        195
+      ],
+      [
+        806,
+        526
+      ],
+      [
+        733,
+        846
+      ],
+      [
+        1068,
+        170
+      ],
+      [
+        1077,
+        542
+      ],
+      [
+        1074,
+        810
+      ],
+      [
+        1321,
+        175
+      ],
+      [
+        1306,
+        489
+      ],
+      [
+        1316,
+        832
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        260,
+        300,
+        520,
+        420
+      ],
+      [
+        640,
+        560,
+        900,
+        700
+      ],
+      [
+        1020,
+        260,
+        1300,
+        380
+      ],
+      [
+        1040,
+        640,
+        1120,
+        820
+      ],
+      [
+        300,
+        640,
+        420,
+        800
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 380,
+        "rx": 40,
+        "ry": 34,
+        "kind": "altar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "cultist",
+      "name": "Rot Cultist",
+      "x": 1366,
+      "y": 378
+    },
+    {
+      "type": "cultist",
+      "name": "Rot Cultist",
+      "x": 1286,
+      "y": 478
+    },
+    {
+      "type": "cultist",
+      "name": "Rot Cultist",
+      "x": 586,
+      "y": 698
+    },
+    {
+      "type": "ooze",
+      "name": "Rot Slime",
+      "hp": 5,
+      "x": 446,
+      "y": 438
+    },
+    {
+      "type": "ooze",
+      "name": "Rot Slime",
+      "hp": 5,
+      "x": 1026,
+      "y": 518
+    },
+    {
+      "type": "cultist",
+      "name": "Priest of Moander",
+      "hp": 8,
+      "xp": 70,
+      "x": 1186,
+      "y": 158
+    },
+    {
+      "type": "rat",
+      "x": 1246,
+      "y": 658
+    },
+    {
+      "type": "rat",
+      "x": 1026,
+      "y": 618
+    },
+    {
+      "type": "cultist",
+      "name": "Rot Cultist",
+      "x": 566,
+      "y": 318
+    }
+  ],
+  "chests": [
+    {
+      "x": 446,
+      "y": 698,
+      "gold": 23,
+      "xp": 19,
+      "trinket": "moander_idol"
+    },
+    {
+      "x": 1166,
+      "y": 718,
+      "gold": 25,
+      "xp": 19
+    },
+    {
+      "x": 226,
+      "y": 838,
+      "gold": 27,
+      "xp": 19,
+      "trinket": "moander_idol"
+    },
+    {
+      "x": 586,
+      "y": 538,
+      "gold": 29,
+      "xp": 19
+    },
+    {
+      "x": 806,
+      "y": 498,
+      "gold": 31,
+      "xp": 19,
+      "trinket": "moander_idol"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 246,
+      "y": 258
+    },
+    {
+      "x": 706,
+      "y": 478
+    },
+    {
+      "x": 806,
+      "y": 278
+    },
+    {
+      "x": 1366,
+      "y": 858
+    }
+  ]
+}

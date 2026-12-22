@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 3,
   "title": "Kaldreth's Big Adventure",
   "levelThresholds": [
     0,
@@ -9,33 +9,183 @@
     780,
     1120,
     1520,
-    2000
+    2000,
+    2560,
+    3200,
+    3920,
+    4720,
+    5600,
+    6560,
+    7600
   ],
-  "autoSecondSlotPartyLevel": 4,
   "levels": [
     {
       "id": "01-hive-ward",
       "order": 1,
       "title": "The Hive Ward",
-      "file": "/assets/levels/01-hive-ward.json"
+      "file": "/assets/levels/01-hive-ward-1.json"
     },
     {
-      "id": "02-belgroth-tombs",
+      "id": "02-hive-ward-2",
       "order": 2,
-      "title": "The Belgroth Tombs",
-      "file": "/assets/levels/02-belgroth-tombs.json"
+      "title": "Hive Ward: Grimblade Alley",
+      "file": "/assets/levels/02-hive-ward-2.json"
     },
     {
-      "id": "03-the-mortuary",
+      "id": "03-hive-ward-3",
       "order": 3,
-      "title": "The Mortuary",
-      "file": "/assets/levels/03-the-mortuary.json"
+      "title": "Hive Ward: Lantern Market",
+      "file": "/assets/levels/03-hive-ward-3.json"
     },
     {
-      "id": "04-sigil-sewers",
+      "id": "04-hive-ward-4",
       "order": 4,
-      "title": "Sigil Sewers & Warehouse",
-      "file": "/assets/levels/04-sigil-sewers.json"
+      "title": "Hive Ward: Dabus Conduits",
+      "file": "/assets/levels/04-hive-ward-4.json"
+    },
+    {
+      "id": "05-belgroth-tombs-1",
+      "order": 5,
+      "title": "Belgroth Tombs: Sealed Vaults",
+      "file": "/assets/levels/05-belgroth-tombs-1.json"
+    },
+    {
+      "id": "06-belgroth-tombs-2",
+      "order": 6,
+      "title": "Belgroth Tombs: The Portal Archway",
+      "file": "/assets/levels/06-belgroth-tombs-2.json"
+    },
+    {
+      "id": "07-mortuary-1",
+      "order": 7,
+      "title": "The Mortuary: Receiving Halls",
+      "file": "/assets/levels/07-mortuary-1.json"
+    },
+    {
+      "id": "08-mortuary-2",
+      "order": 8,
+      "title": "The Mortuary: Vesper's Ledger & Furnace",
+      "file": "/assets/levels/08-mortuary-2.json"
+    },
+    {
+      "id": "09-rag-pickers-1",
+      "order": 9,
+      "title": "Rag Picker's Square: Lennik's Trail",
+      "file": "/assets/levels/09-rag-pickers-1.json"
+    },
+    {
+      "id": "10-rag-pickers-2",
+      "order": 10,
+      "title": "Rag Picker's Square: The Warehouse",
+      "file": "/assets/levels/10-rag-pickers-2.json"
+    },
+    {
+      "id": "11-clerks-ward",
+      "order": 11,
+      "title": "Clerk's Ward: Broken Portal & Civic Lanes",
+      "file": "/assets/levels/11-clerks-ward.json"
+    },
+    {
+      "id": "12-sigil-sewers",
+      "order": 12,
+      "title": "Sigil Sewers: The Cleansifier",
+      "file": "/assets/levels/12-sigil-sewers.json"
+    },
+    {
+      "id": "13-buried-village-1",
+      "order": 13,
+      "title": "Buried Village: Sunken Lanes",
+      "file": "/assets/levels/13-buried-village-1.json"
+    },
+    {
+      "id": "14-buried-village-2",
+      "order": 14,
+      "title": "Buried Village: Granny's Quarter",
+      "file": "/assets/levels/14-buried-village-2.json"
+    },
+    {
+      "id": "15-githyanki-hideout-1",
+      "order": 15,
+      "title": "Githyanki Hideout: Astral Outpost",
+      "file": "/assets/levels/15-githyanki-hideout-1.json"
+    },
+    {
+      "id": "16-githyanki-hideout-2",
+      "order": 16,
+      "title": "Githyanki Hideout: Limbo Gate",
+      "file": "/assets/levels/16-githyanki-hideout-2.json"
+    },
+    {
+      "id": "17-undersigil-1",
+      "order": 17,
+      "title": "Undersigil: The Plea Statue",
+      "file": "/assets/levels/17-undersigil-1.json"
+    },
+    {
+      "id": "18-undersigil-2",
+      "order": 18,
+      "title": "Undersigil: Wererat Warren",
+      "file": "/assets/levels/18-undersigil-2.json"
+    },
+    {
+      "id": "19-undersigil-3",
+      "order": 19,
+      "title": "Undersigil: Two Great Stone Faces",
+      "file": "/assets/levels/19-undersigil-3.json"
+    },
+    {
+      "id": "20-undersigil-4",
+      "order": 20,
+      "title": "Undersigil: The Founder's Door",
+      "file": "/assets/levels/20-undersigil-4.json"
+    },
+    {
+      "id": "21-xorn-mine-1",
+      "order": 21,
+      "title": "Xorn Mine: Hacketh's Tunnels",
+      "file": "/assets/levels/21-xorn-mine-1.json"
+    },
+    {
+      "id": "22-xorn-mine-2",
+      "order": 22,
+      "title": "Xorn Mine: Silverite Veins",
+      "file": "/assets/levels/22-xorn-mine-2.json"
+    },
+    {
+      "id": "23-trapped-bridge-1",
+      "order": 23,
+      "title": "Undersigil Crossing: Lightning Bridge",
+      "file": "/assets/levels/23-trapped-bridge-1.json"
+    },
+    {
+      "id": "24-trapped-bridge-2",
+      "order": 24,
+      "title": "Gate of the Dead Nations",
+      "file": "/assets/levels/24-trapped-bridge-2.json"
+    },
+    {
+      "id": "25-dead-nations-1",
+      "order": 25,
+      "title": "Dead Nations: Ash Streets",
+      "file": "/assets/levels/25-dead-nations-1.json"
+    },
+    {
+      "id": "26-dead-nations-2",
+      "order": 26,
+      "title": "Dead Nations: Quiet Prince's Court",
+      "file": "/assets/levels/26-dead-nations-2.json"
+    },
+    {
+      "id": "27-ancient-tomb-1",
+      "order": 27,
+      "title": "Ancient Tomb: Star-and-Moon Coffins",
+      "file": "/assets/levels/27-ancient-tomb-1.json"
+    },
+    {
+      "id": "28-ancient-tomb-2",
+      "order": 28,
+      "title": "Ancient Tomb: The Crystalline Heart",
+      "file": "/assets/levels/28-ancient-tomb-2.json"
     }
   ],
   "companions": [
@@ -114,6 +264,48 @@
       "minCooldown": 1.4,
       "baseDamage": 1,
       "boltColor": "#5ce1e6"
+    },
+    {
+      "id": "ocosc",
+      "name": "Ocosc",
+      "title": "Earth Genasi",
+      "sprite": "comp_ocosc",
+      "color": "#d9a066",
+      "abilityName": "Earth Tremor",
+      "abilityDesc": "Stomps the ground, damaging and stunning nearby foes. Earth Tremor grows with Party Level.",
+      "secondAbilityName": "Stone Ward",
+      "secondAbilityDesc": "Periodically wraps Kaldreth in stone, reducing damage taken.",
+      "upgradeId": "ocosc_manual",
+      "upgradeName": "Tablet of the Stone Speaker",
+      "role": "earth",
+      "range": 120,
+      "preferredDist": 64,
+      "speed": 142,
+      "baseCooldown": 3.2,
+      "minCooldown": 1.9,
+      "baseDamage": 1,
+      "boltColor": "#d9a066"
+    },
+    {
+      "id": "one-of-many",
+      "name": "One of Many",
+      "title": "Myconid Druid",
+      "sprite": "comp_many",
+      "color": "#8fe3c0",
+      "abilityName": "Spore Cloud",
+      "abilityDesc": "Releases a spore cloud that damages and slows nearby foes. Grows with Party Level.",
+      "secondAbilityName": "Regenerative Spores",
+      "secondAbilityDesc": "Periodically releases healing spores that restore Kaldreth's health.",
+      "upgradeId": "many_manual",
+      "upgradeName": "Colony Spore Codex",
+      "role": "druid",
+      "range": 118,
+      "preferredDist": 66,
+      "speed": 140,
+      "baseCooldown": 3.0,
+      "minCooldown": 1.8,
+      "baseDamage": 1,
+      "boltColor": "#8fe3c0"
     }
   ],
   "enemyArchetypes": {
@@ -328,6 +520,36 @@
       "name": "Mechanus Brass Cog",
       "value": 30,
       "desc": "Precisely machined gear from the clockwork plane."
+    },
+    "moander_idol": {
+      "id": "moander_idol",
+      "name": "Moander Rot Idol",
+      "value": 24,
+      "desc": "A small idol from the rot cult in Rag Picker's Square."
+    },
+    "astral_shard": {
+      "id": "astral_shard",
+      "name": "Astral Silver Shard",
+      "value": 32,
+      "desc": "A sliver of astral silver from the githyanki hideout."
+    },
+    "ledger_rubbing": {
+      "id": "ledger_rubbing",
+      "name": "Ledger Stone Rubbing",
+      "value": 34,
+      "desc": "A rubbing of the Undersigil Ledger stone."
+    },
+    "nation_relic": {
+      "id": "nation_relic",
+      "name": "Dead Nations Relic",
+      "value": 38,
+      "desc": "A funerary relic from the Dead Nations."
+    },
+    "crystalline_shard": {
+      "id": "crystalline_shard",
+      "name": "Crystalline Shard",
+      "value": 44,
+      "desc": "A shard of crystal from the ancient tomb."
     }
   },
   "shopCatalog": {
@@ -396,14 +618,67 @@
       "priceStep": 38,
       "desc": "Boosts Cog & SecUnit's repair & shock bolt."
     },
-    "extra_slot": {
-      "id": "extra_slot",
-      "name": "Party Charter (2nd Slot)",
-      "kind": "slot",
-      "maxRank": 1,
-      "price": 75,
-      "priceStep": 0,
-      "desc": "Bring a 2nd active companion into every level."
+    "ocosc_manual": {
+      "id": "ocosc_manual",
+      "name": "Tablet of the Stone Speaker",
+      "kind": "companion_upgrade",
+      "companionId": "ocosc",
+      "maxRank": 2,
+      "price": 56,
+      "priceStep": 40,
+      "desc": "Boosts Ocosc's Earth Tremor and Stone Ward."
+    },
+    "many_manual": {
+      "id": "many_manual",
+      "name": "Colony Spore Codex",
+      "kind": "companion_upgrade",
+      "companionId": "one-of-many",
+      "maxRank": 2,
+      "price": 60,
+      "priceStep": 42,
+      "desc": "Boosts One of Many's Spore Cloud and Regenerative Spores."
     }
+  },
+  "combatRules": {
+    "recentDamageSeconds": 3.5,
+    "enemyCombatRange": 280,
+    "doorRange": 66
+  },
+  "slotChallenge": {
+    "firstMap": 17,
+    "delaySeconds": [
+      12,
+      28
+    ],
+    "opponentSeconds": 35,
+    "treasureSeconds": 40,
+    "opponentChance": 0.5,
+    "opponent": {
+      "type": "herald",
+      "name": "Gristral's Emissary",
+      "sprite": "fiend",
+      "style": "ranged",
+      "hp": 9,
+      "range": 200,
+      "aggro": 420,
+      "spd": 62,
+      "reload": 1.6,
+      "cast": 0.55,
+      "power": 3,
+      "r": 12,
+      "worth": 40,
+      "xp": 120
+    },
+    "treasure": {
+      "name": "Planar Reliquary",
+      "coins": 60,
+      "xp": 120
+    }
+  },
+  "legacyLevelIds": {
+    "01-hive-ward": "01-hive-ward-1",
+    "02-belgroth-tombs": "05-belgroth-tombs-1",
+    "03-the-mortuary": "07-mortuary-1",
+    "04-sigil-sewers": "12-sigil-sewers"
   }
 }

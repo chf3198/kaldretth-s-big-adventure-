@@ -1,0 +1,282 @@
+{
+  "id": "19-undersigil-3",
+  "order": 19,
+  "region": "UNDERSIGIL",
+  "title": "Undersigil: Two Great Stone Faces",
+  "subtitle": "Ledger stone guardians and Abyssal imps",
+  "introText": "Between two great stone faces rests the Ledger stone. Its guardians and Abyssal imps defend it.",
+  "winTitle": "Ledger stone claimed",
+  "winStory": "The Ledger stone whispers once a day: 'What have I overlooked?'",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 240,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 406,
+    "y": 558,
+    "kind": "camp",
+    "label": "Stone Face Camp"
+  },
+  "tavern": {
+    "id": "stone-face-camp",
+    "name": "Stone Face Camp",
+    "kind": "camp",
+    "keeper": "Stone Face Hermit",
+    "flavor": "A camp beneath the gaze of the two great stone faces.",
+    "stock": [
+      "bandage",
+      "whetstone",
+      "planar_ward",
+      "dargath_manual",
+      "ocosc_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "cavern",
+    "bgColor": "#080708",
+    "floorBase": "#201c1c",
+    "floorAlt": "#282323",
+    "floorAccent": "#151212",
+    "wallTop": "#403838",
+    "wallFace": "#2a2424",
+    "wallTrim": "#8a7060",
+    "ambientTint": "#100a0a44",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#ff9a50",
+    "lanternSecondary": "#b08cff",
+    "lanterns": [
+      [
+        165,
+        210
+      ],
+      [
+        226,
+        489
+      ],
+      [
+        225,
+        812
+      ],
+      [
+        490,
+        182
+      ],
+      [
+        507,
+        500
+      ],
+      [
+        514,
+        809
+      ],
+      [
+        804,
+        176
+      ],
+      [
+        741,
+        498
+      ],
+      [
+        780,
+        820
+      ],
+      [
+        1054,
+        213
+      ],
+      [
+        1033,
+        531
+      ],
+      [
+        1061,
+        857
+      ],
+      [
+        1339,
+        161
+      ],
+      [
+        1372,
+        521
+      ],
+      [
+        1325,
+        856
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        520,
+        300,
+        640,
+        720
+      ],
+      [
+        900,
+        300,
+        1020,
+        720
+      ],
+      [
+        700,
+        128,
+        840,
+        240
+      ],
+      [
+        700,
+        790,
+        840,
+        896
+      ],
+      [
+        220,
+        470,
+        340,
+        560
+      ],
+      [
+        1200,
+        470,
+        1320,
+        560
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 40,
+        "ry": 36,
+        "kind": "brazier"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "bone",
+      "name": "Ledger Stone Guardian",
+      "hp": 7,
+      "x": 306,
+      "y": 658
+    },
+    {
+      "type": "bone",
+      "name": "Ledger Stone Guardian",
+      "hp": 7,
+      "x": 966,
+      "y": 158
+    },
+    {
+      "type": "planar_imp",
+      "name": "Abyssal Imp",
+      "x": 246,
+      "y": 198
+    },
+    {
+      "type": "planar_imp",
+      "name": "Abyssal Imp",
+      "x": 1026,
+      "y": 238
+    },
+    {
+      "type": "planar_imp",
+      "name": "Abyssal Imp",
+      "x": 186,
+      "y": 718
+    },
+    {
+      "type": "fiend",
+      "x": 1046,
+      "y": 818
+    },
+    {
+      "type": "shadow",
+      "x": 646,
+      "y": 178
+    },
+    {
+      "type": "bone",
+      "x": 1366,
+      "y": 158
+    },
+    {
+      "type": "planar_imp",
+      "name": "Abyssal Imp",
+      "x": 426,
+      "y": 818
+    }
+  ],
+  "chests": [
+    {
+      "x": 186,
+      "y": 278,
+      "gold": 33,
+      "xp": 24,
+      "trinket": "ledger_rubbing"
+    },
+    {
+      "x": 446,
+      "y": 378,
+      "gold": 35,
+      "xp": 24
+    },
+    {
+      "x": 686,
+      "y": 418,
+      "gold": 37,
+      "xp": 24,
+      "trinket": "ledger_rubbing"
+    },
+    {
+      "x": 1306,
+      "y": 358,
+      "gold": 39,
+      "xp": 24
+    },
+    {
+      "x": 846,
+      "y": 598,
+      "gold": 41,
+      "xp": 24,
+      "trinket": "ledger_rubbing"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 1286,
+      "y": 218
+    },
+    {
+      "x": 786,
+      "y": 338
+    },
+    {
+      "x": 166,
+      "y": 818
+    },
+    {
+      "x": 1406,
+      "y": 738
+    }
+  ]
+}

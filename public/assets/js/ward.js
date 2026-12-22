@@ -55,6 +55,7 @@ class Ward{
         reload:entry.reload??def.reload,
         cast:entry.cast??def.cast,
         power:entry.power??def.power,
+        temporary:Boolean(entry.temporary),
         r:entry.r??def.r??12,
         worth:entry.worth??def.worth??4,
         xp:entry.xp??def.xp??18,
@@ -88,6 +89,178 @@ class Ward{
 
     this.bolts=[];this.particles=[];this.words=[];this.waves=[];
     this.near=null;this.target=null;this.walkTimer=0;
+
+    // In-map tavern / camp door (maps 3-28)
+    this.door=levelData.door&&typeof levelData.door.x==='number'?levelData.door:null;
+    this.nearDoor=false;
+    this.lastCombatT=-999;
+    this.stoneWard=0;
+
+    // Map 17+ planar rift challenge for the 2nd companion slot
+    const man=Levels.getManifest()||{};
+    this.slotCfg=man.slotChallenge||null;
+    this.anomaly=null;
+    this.riftDone=false;
+    this.riftActiveTime=0;
+    this.riftSchedule=null;
+    if(this.slotCfg&&(levelData.order||1)>=(this.slotCfg.firstMap||17)&&!(this.campaign.maxCompanionSlots>=2)){
+      const d=this.slotCfg.delaySeconds||[12,28];
+      this.riftSchedule=rand(d[0],d[1]);
+      this.playTime=0;
+    }
+    this.playTime=0;
+  }
+
+  goalEnemies(){return this.enemies.filter(e=>!e.temporary);}
+  goalKills(){return this.enemies.filter(e=>!e.temporary&&e.hp<=0).length;}
+  goalEnemyCount(){return this.goalEnemies().length;}
+
+  // True while any living enemy is awake/attacking near Kaldreth, or damage was dealt/taken recently.
+  inCombat(){
+    const man=Levels.getManifest()||{};
+    const rules=man.combatRules||{};
+    const recent=rules.recentDamageSeconds??3.5;
+    const range=rules.enemyCombatRange??280;
+    if(this.t-this.lastCombatT<recent)return true;
+    for(const e of this.enemies){
+      if(e.hp<=0)continue;
+      if((e.wake||e.wind>0||e.atk>0)&&dist(e,this.p)<range)return true;
+    }
+    return false;
+  }
+
+  doorRange(){
+    const man=Levels.getManifest()||{};
+    return (man.combatRules&&man.combatRules.doorRange)||66;
+  }
+
+  // Returns 'entered', 'combat', or null (not near the door)
+  tryEnterDoor(){
+    if(!this.door||!this.nearDoor||this.ending)return null;
+    if(this.inCombat()){
+      this.note('Cannot enter while in combat!',2.2);
+      this.sound('warn');
+      return 'combat';
+    }
+    return 'entered';
+  }
+
+  // Rebuild the active companions after a tavern/camp switch without touching the live map.
+  syncCompanions(){
+    const want=(this.campaign.activeCompanions||[]).slice(0,this.campaign.maxCompanionSlots||1);
+    const have=this.companions.map(c=>c.id);
+    if(want.join('|')===have.join('|'))return;
+    const old=new Map(this.companions.map(c=>[c.id,c]));
+    this.companions=want.map((cid,idx)=>{
+      const prev=old.get(cid);
+      if(prev){prev.slotIdx=idx;return prev;}
+      const def=Levels.getCompanionDef(cid);
+      if(!def)return null;
+      let cx=this.p.x+(idx===0?-26:26),cy=this.p.y+(idx===0?16:-16);
+      if(this.blocked(cx,cy,9)){cx=this.p.x;cy=this.p.y;}
+      return {id:cid,def,slotIdx:idx,x:cx,y:cy,r:9,angle:0,face:1,step:0,moving:false,cd:.75+idx*.35,healCd:4.0,castFx:0,atk:0};
+    }).filter(Boolean);
+  }
+
+  // Pick a reachable, walkable spot away from Kaldreth for the rift event.
+  riftSpot(){
+    for(let i=0;i<400;i++){
+      const x=rand(this.bounds[0]+60,this.bounds[2]-60),y=rand(this.bounds[1]+60,this.bounds[3]-60);
+      if(this.blocked(x,y,20))continue;
+      const d=Math.hypot(x-this.p.x,y-this.p.y);
+      if(d<260||d>900)continue;
+      if(this.door&&Math.hypot(x-this.door.x,y-this.door.y)<90)continue;
+      if(this.enemies.some(e=>e.hp>0&&Math.hypot(x-e.x,y-e.y)<50))continue;
+      if(this.boxes.some(b=>Math.hypot(x-b.x,y-b.y)<120))continue;
+      if(this.supply.some(b=>Math.hypot(x-b.x,y-b.y)<70))continue;
+      return {x,y};
+    }
+    return null;
+  }
+
+  spawnRift(){
+    const spot=this.riftSpot();
+    if(!spot){this.riftSchedule=this.playTime+4;return;}
+    const cfg=this.slotCfg;
+    const kind=Math.random()<(cfg.opponentChance??0.5)?'opponent':'treasure';
+    if(kind==='opponent'){
+      const o=cfg.opponent||{};
+      const hp=o.hp||9;
+      const e={
+        type:o.type||'herald',id:this.enemies.length,name:o.name||"Gristral's Emissary",sprite:o.sprite||'fiend',style:o.style||'ranged',
+        hp,max:hp,range:o.range||200,aggro:o.aggro||420,spd:o.spd||62,reload:o.reload||1.6,cast:o.cast||0.55,power:o.power||3,r:o.r||12,
+        worth:o.worth||40,xp:o.xp||120,temporary:true,rift:true,
+        x:spot.x,y:spot.y,homeX:spot.x,homeY:spot.y,seed:rand(0,tau),angle:0,face:1,
+        step:0,moving:false,wake:true,atk:0,cd:.8,wind:0,stun:0,slow:0,flash:0,kx:0,ky:0,visible:3
+      };
+      this.enemies.push(e);
+      this.anomaly={kind,x:spot.x,y:spot.y,enemy:e,life:cfg.opponentSeconds||35,max:cfg.opponentSeconds||35};
+      this.sound('anomaly');
+      this.note('A fleeting figure steps through a portal...',3.2);
+    }else{
+      this.anomaly={kind,x:spot.x,y:spot.y,life:cfg.treasureSeconds||40,max:cfg.treasureSeconds||40,name:(cfg.treasure&&cfg.treasure.name)||'Planar Reliquary'};
+      this.sound('secret');
+      this.note('A planar rift chimes somewhere in the dark...',3.2);
+    }
+    this.scatter(spot,30,['#ffe179','#c9a0ff','#ffffff'],120,20);
+  }
+
+  unlockSlot2(){
+    const c=this.campaign;
+    if(c.maxCompanionSlots>=2)return;
+    c.maxCompanionSlots=2;c.slot2Unlocked=true;c.slot2Source='rift';
+    this.sound('slot');
+    this.note('2nd Companion Slot Unlocked! Visit a camp or tavern to bring two companions.',4.2);
+    this.word(this.p,'2ND SLOT!','#ffe179',2.2,80);
+    this.scatter(this.p,40,['#ffe179','#c9a0ff','#ffffff','#72f3ff'],140,26);
+    Levels.saveLocalCampaign(c,null);
+  }
+
+  openReliquary(){
+    const a=this.anomaly;
+    if(!a||a.kind!=='treasure')return false;
+    const cfg=(this.slotCfg&&this.slotCfg.treasure)||{};
+    const coins=cfg.coins||60;
+    this.p.gold+=coins;this.p.runGold+=coins;this.campaign.coins=this.p.gold;
+    this.awardXp(cfg.xp||120,a);
+    this.sound('chest');
+    this.word(a,'+'+coins+'c  +'+(cfg.xp||120)+' XP','#ffdb72',1.6,60);
+    this.scatter(a,26,['#ffe179','#c9a0ff','#fffdd6'],100,20);
+    this.anomaly=null;this.nearAnomaly=false;
+    this.unlockSlot2();
+    return true;
+  }
+
+  updateRift(dt){
+    if(this.campaign.maxCompanionSlots>=2&&!this.anomaly){this.riftSchedule=null;return;}
+    if(this.riftSchedule!==null&&!this.anomaly&&!this.riftDone){
+      this.playTime+=dt;
+      if(this.playTime>=this.riftSchedule){this.riftSchedule=null;this.spawnRift();}
+    }
+    const a=this.anomaly;
+    this.nearAnomaly=false;
+    if(!a)return;
+    a.life-=dt;
+    if(a.kind==='opponent'){
+      const e=a.enemy;
+      a.x=e.x;a.y=e.y;
+      if(e.hp<=0){
+        this.anomaly=null;this.riftDone=true;
+        this.enemies=this.enemies.filter(x=>x!==e);
+        this.unlockSlot2();
+        return;
+      }
+    }else{
+      if(dist(this.p,a)<=57&&this.clear(this.p,a))this.nearAnomaly=true;
+    }
+    if(a.life<=0){
+      // Missed: it vanishes cleanly; the next Map 17+ visit (or replay) rolls a new chance.
+      this.scatter(a,26,['#c9a0ff','#ffffff','#7a5cff'],110,18);
+      this.sound('vanish');
+      if(a.kind==='opponent')this.enemies=this.enemies.filter(x=>x!==a.enemy);
+      this.anomaly=null;this.riftDone=true;
+      this.note(a.kind==='opponent'?'The fleeting figure slips back through its portal...':'The hidden reliquary phases out of sight...',2.6);
+    }
   }
 
   blocked(x,y,r=0){
@@ -130,18 +303,12 @@ class Ward{
       this.sound('heal');
       this.word(this.p,'PARTY LV '+newLv+'!','#72f3ff',1.6,66);
       this.scatter(this.p,24,['#72f3ff','#ffe179','#ffffff'],105,24);
-      const m=Levels.getManifest();
-      const autoSlotLv=(m&&m.autoSecondSlotPartyLevel)||4;
-      if(newLv>=autoSlotLv&&this.campaign.maxCompanionSlots<2){
-        this.campaign.maxCompanionSlots=2;
-        this.note('Party Lv '+newLv+'! 2nd Companion Slot unlocked!',3.2);
-      }else{
-        this.note('Party Level '+newLv+'! Companion abilities enhanced!',2.6);
-      }
+      this.note('Party Level '+newLv+'! Companion abilities enhanced!',2.6);
     }
   }
 
   loot(){
+    if(this.nearAnomaly&&(!(this.near&&!this.near.opened)||dist(this.p,this.anomaly)<=dist(this.p,this.near)))return this.openReliquary();
     let b=this.near;if(!b||b.opened)return false;
     b.opened=true;this.near=null;
     this.p.looted++;this.p.gold+=b.gold;this.p.runGold+=b.gold;this.p.cloth++;
@@ -182,6 +349,11 @@ class Ward{
   damage(n,a){
     let p=this.p;
     if(p.inv>0||p.hp<=0||this.ending)return;
+    this.lastCombatT=this.t;
+    if(this.stoneWard>0&&n>1){
+      n=Math.max(1,n-1);
+      this.word(p,'Stone Ward','#d9a066',.8,70);
+    }
     p.hp=Math.max(0,p.hp-n);p.inv=1.06;p.kx=159*Math.cos(a);p.ky=159*Math.sin(a);this.shake=4;this.heat=.36;
     this.scatter(p,11,['#f46e5c','#ffdca0','#d03139'],69,21);this.sound('hurt');
     if(!p.hp){this.finish='lost';this.ending=.94;}
@@ -191,6 +363,7 @@ class Ward{
   hurtEnemy(e,dmg,dir,knock=123,stunExtra=0,slowExtra=0){
     if(e.hp<=0)return;
     e.hp-=dmg;e.flash=.128;
+    this.lastCombatT=this.t;
     const isHeavy=e.type==='tough'||e.type==='bone'||e.type==='ooze';
     e.stun=Math.max(e.stun,(isHeavy?.15:.25)+stunExtra);
     if(slowExtra>0)e.slow=Math.max(e.slow,slowExtra);
@@ -201,7 +374,8 @@ class Ward{
     this.scatter(e,10,['#ffffe4','#fac057','#eb782c'],105,24);
     if(e.hp<=0){
       e.hp=0;e.wind=0;
-      this.p.kills++;this.p.gold+=e.worth;this.p.runGold+=e.worth;
+      if(!e.temporary)this.p.kills++;
+      this.p.gold+=e.worth;this.p.runGold+=e.worth;
       this.campaign.coins=this.p.gold;
       this.awardXp(e.xp||18,e);
       this.scatter(e,22,['#655775','#272030','#efb547','#cc5d45'],81,20);
@@ -270,6 +444,8 @@ class Ward{
         moveGoal=target;
       }else if(def.role==='fixer'&&dTarget>def.range*.88){
         moveGoal=target;
+      }else if((def.role==='earth'||def.role==='druid')&&dTarget>def.range*.8){
+        moveGoal=target;
       }
     }
 
@@ -298,6 +474,30 @@ class Ward{
       if(other!==comp){
         const dc=dist(comp,other);
         if(dc<24&&dc>0.1)this.displace(comp,aim(other,comp),48*dt);
+      }
+    }
+
+    // Stone Ward (Ocosc): periodic damage reduction on Kaldreth
+    if(def.role==='earth'&&comp.healCd<=0&&p.hp>0&&!this.ending&&this.active){
+      this.stoneWard=Math.max(this.stoneWard,4+lv*.5+upgRank*1.5);
+      comp.healCd=Math.max(9,16-(lv-1)*.6-upgRank*1.2);
+      comp.castFx=.55;
+      this.sound('ward');
+      this.word(p,'Stone Ward','#d9a066',1.1,56);
+      this.scatter(p,14,[def.color,'#f0d0a0','#ffffff'],60,18);
+    }
+
+    // Regenerative Spores (One of Many): periodic heal
+    if(def.role==='druid'&&comp.healCd<=0&&p.hp>0&&p.hp<=p.maxHp-2&&!this.ending){
+      const mend=Math.min(p.maxHp-p.hp,1+(lv>=3?1:0)+upgRank);
+      if(mend>0){
+        p.hp+=mend;
+        comp.healCd=Math.max(5.5,10-(lv-1)*.6-upgRank*1.2);
+        comp.castFx=.55;
+        this.flare=.32;
+        this.sound('heal');
+        this.word(p,'Spores +'+(mend/2)+'h',def.color,1.15,56);
+        this.scatter(p,14,[def.color,'#96ffa5','#ffffff'],62,20);
       }
     }
 
@@ -355,6 +555,20 @@ class Ward{
         });
         this.sound('throw');
         this.scatter(comp,7,[def.color,'#ffe179'],55,18);
+      }else if((def.role==='earth'||def.role==='druid')&&dTarget<=def.range){
+        // Earth Tremor (stun AoE) / Spore Cloud (slow AoE)
+        comp.cd=abilityCd;comp.castFx=.5;comp.atk=.25;
+        const earth=def.role==='earth';
+        this.waves.push({x:comp.x,y:comp.y-8,r:14,maxR:def.range+10,color:def.boltColor,life:.4,max:.4});
+        let hitAny=false;
+        for(let e of this.enemies){
+          if(e.hp>0&&dist(comp,e)<=def.range+10&&this.clear(comp,e,3)){
+            if(earth)this.hurtEnemy(e,abilityDmg,aim(comp,e),70,.7+lv*.12+upgRank*.25,0);
+            else this.hurtEnemy(e,abilityDmg,aim(comp,e),30,0,2.2+lv*.3+upgRank*.6);
+            hitAny=true;
+          }
+        }
+        if(hitAny){this.word(comp,earth?'Earth Tremor!':'Spore Cloud!',def.color,.8,44);this.sound(earth?'tremor':'swing');}
       }
     }
   }
@@ -383,8 +597,12 @@ class Ward{
       this.word(p,'+1 bandage','#fcf2cf',1,57);
       this.scatter(b,9,['#e9ead2','#a0f492'],44,12);
     }
+    this.nearDoor=Boolean(this.door)&&dist(p,this.door)<=this.doorRange();
     if(input.use){
-      if(!this.loot())this.note('Move closer to a chest',1.2);
+      if(this.nearDoor&&!(this.near&&!this.target)&&!this.nearAnomaly){
+        this.doorRequest=this.tryEnterDoor();
+      }else if(!this.loot()&&!this.nearDoor)this.note('Move closer to a chest',1.2);
+      else if(!this.near)this.loot();
     }
     if(input.heal)this.heal();
     if(input.tap)p.buffer=.147;else p.buffer-=dt;
@@ -485,6 +703,7 @@ class Ward{
     this.particles=this.particles.filter(s=>s.life>0);
     for(let v of this.words){v.y-=dt*23;v.life-=dt;}this.words=this.words.filter(v=>v.life>0);
     for(let w of this.waves){w.life-=dt;w.r=w.maxR*(1-w.life/w.max);}this.waves=this.waves.filter(w=>w.life>0);
+    this.stoneWard=Math.max(0,(this.stoneWard||0)-dt);
     if(this.ending){
       this.ending-=dt;if(this.ending<=0)this.ready=true;
       return;
@@ -494,6 +713,7 @@ class Ward{
     const p=this.p;
     for(let comp of this.companions)this.updateCompanion(comp,dt);
     for(let e of this.enemies)if(e.hp>0)this.enemy(e,dt);
+    this.updateRift(dt);
     for(let f of this.bolts){
       f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt;
       if(this.blocked(f.x,f.y,2)){f.life=0;}
@@ -513,8 +733,8 @@ class Ward{
       }
     }
     this.bolts=this.bolts.filter(f=>f.life>0);
-    const totalGoal=this.enemies.length+this.boxes.length;
-    if(p.hp&&p.kills===this.enemies.length&&p.looted===this.boxes.length){
+    const totalGoal=this.goalEnemyCount()+this.boxes.length;
+    if(p.hp&&this.goalKills()===this.goalEnemyCount()&&p.looted===this.boxes.length){
       this.finish='won';this.ending=1.15;this.applyLevelVictoryRewards();
     }else if(!this.hinted&&p.looted+p.kills>=Math.max(3,totalGoal-3)){
       this.note('Check the map for what’s left',2.5);this.hinted=true;
@@ -547,7 +767,8 @@ class Ward{
         angle:Math.round(this.p.angle*1000)/1000,
         face:this.p.face===-1?-1:1
       },
-      enemies:this.enemies.map(e=>({
+      rift:{done:Boolean(this.riftDone),playTime:Math.round((this.playTime||0)*100)/100},
+      enemies:this.enemies.filter(e=>!e.temporary).map(e=>({
         id:e.id,type:e.type,
         x:Math.round(e.x*100)/100,y:Math.round(e.y*100)/100,
         hp:e.hp,wake:Boolean(e.wake),face:e.face===-1?-1:1
@@ -574,6 +795,11 @@ class Ward{
       angle:snap.p.angle,face:snap.p.face===-1?-1:1,
       step:0,moving:false,inv:.75,cd:0,atk:0,kx:0,ky:0,buffer:0
     });
+    this.enemies=this.enemies.filter(e=>!e.temporary);this.anomaly=null;
+    if(snap.rift&&typeof snap.rift==='object'){
+      this.riftDone=Boolean(snap.rift.done);
+      this.playTime=Math.max(0,Number(snap.rift.playTime)||0);
+    }
     if(Array.isArray(snap.enemies)&&snap.enemies.length===this.enemies.length){
       snap.enemies.forEach((se,i)=>{
         const e=this.enemies[i];

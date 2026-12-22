@@ -1,0 +1,285 @@
+{
+  "id": "21-xorn-mine-1",
+  "order": 21,
+  "region": "UNDERSIGIL · XORN MINE",
+  "title": "Xorn Mine: Hacketh's Tunnels",
+  "subtitle": "Carrion crawlers and tunnel stalkers",
+  "introText": "In the miner Hacketh's tunnels, carrion crawlers and tunnel stalkers hunt in the dark.",
+  "winTitle": "Tunnels cleared",
+  "winStory": "Hacketh points deeper into the mine, where a young xorn is trapped.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 260,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 406,
+    "y": 558,
+    "kind": "camp",
+    "label": "Hacketh's Mining Camp"
+  },
+  "tavern": {
+    "id": "hacketh-camp",
+    "name": "Hacketh's Mining Camp",
+    "kind": "camp",
+    "keeper": "Hacketh",
+    "flavor": "Hacketh's mining camp: lanterns, picks, and a kettle that never stops boiling.",
+    "stock": [
+      "bandage",
+      "whetstone",
+      "planar_ward",
+      "kaedryn_manual",
+      "ocosc_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "mine",
+    "bgColor": "#080706",
+    "floorBase": "#221e18",
+    "floorAlt": "#2a251e",
+    "floorAccent": "#16130f",
+    "wallTop": "#443c30",
+    "wallFace": "#2c261e",
+    "wallTrim": "#a08458",
+    "ambientTint": "#140e0840",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#ffc164",
+    "lanternSecondary": "#a08458",
+    "lanterns": [
+      [
+        181,
+        186
+      ],
+      [
+        213,
+        522
+      ],
+      [
+        196,
+        830
+      ],
+      [
+        467,
+        210
+      ],
+      [
+        500,
+        533
+      ],
+      [
+        505,
+        811
+      ],
+      [
+        792,
+        193
+      ],
+      [
+        758,
+        532
+      ],
+      [
+        728,
+        800
+      ],
+      [
+        1067,
+        219
+      ],
+      [
+        1094,
+        509
+      ],
+      [
+        1028,
+        809
+      ],
+      [
+        1329,
+        218
+      ],
+      [
+        1329,
+        526
+      ],
+      [
+        1305,
+        827
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        200,
+        330,
+        640,
+        370
+      ],
+      [
+        420,
+        640,
+        900,
+        680
+      ],
+      [
+        760,
+        128,
+        800,
+        420
+      ],
+      [
+        1060,
+        380,
+        1100,
+        896
+      ],
+      [
+        1100,
+        560,
+        1360,
+        600
+      ]
+    ],
+    "circles": [
+      {
+        "x": 560,
+        "y": 500,
+        "rx": 30,
+        "ry": 26,
+        "kind": "pillar"
+      },
+      {
+        "x": 900,
+        "y": 300,
+        "rx": 30,
+        "ry": 26,
+        "kind": "pillar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "wererat",
+      "name": "Carrion Crawler",
+      "hp": 5,
+      "x": 166,
+      "y": 318
+    },
+    {
+      "type": "wererat",
+      "name": "Carrion Crawler",
+      "hp": 5,
+      "x": 526,
+      "y": 838
+    },
+    {
+      "type": "ooze",
+      "name": "Carrion Crawler",
+      "hp": 6,
+      "x": 966,
+      "y": 538
+    },
+    {
+      "type": "shadow",
+      "name": "Tunnel Stalker",
+      "x": 766,
+      "y": 858
+    },
+    {
+      "type": "shadow",
+      "name": "Tunnel Stalker",
+      "x": 946,
+      "y": 798
+    },
+    {
+      "type": "shadow",
+      "name": "Tunnel Stalker",
+      "x": 846,
+      "y": 798
+    },
+    {
+      "type": "bone",
+      "x": 666,
+      "y": 198
+    },
+    {
+      "type": "wererat",
+      "name": "Carrion Crawler",
+      "x": 1086,
+      "y": 158
+    },
+    {
+      "type": "imp",
+      "x": 226,
+      "y": 698
+    }
+  ],
+  "chests": [
+    {
+      "x": 706,
+      "y": 518,
+      "gold": 35,
+      "xp": 25,
+      "trinket": "silverite_shard"
+    },
+    {
+      "x": 486,
+      "y": 478,
+      "gold": 37,
+      "xp": 25
+    },
+    {
+      "x": 946,
+      "y": 338,
+      "gold": 39,
+      "xp": 25,
+      "trinket": "silverite_shard"
+    },
+    {
+      "x": 826,
+      "y": 618,
+      "gold": 41,
+      "xp": 25
+    },
+    {
+      "x": 186,
+      "y": 158,
+      "gold": 43,
+      "xp": 25,
+      "trinket": "silverite_shard"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 1326,
+      "y": 758
+    },
+    {
+      "x": 1306,
+      "y": 518
+    },
+    {
+      "x": 386,
+      "y": 838
+    },
+    {
+      "x": 586,
+      "y": 718
+    }
+  ]
+}

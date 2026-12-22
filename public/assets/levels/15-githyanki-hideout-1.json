@@ -1,0 +1,292 @@
+{
+  "id": "15-githyanki-hideout-1",
+  "order": 15,
+  "region": "SIGIL · GITHYANKI HIDEOUT",
+  "title": "Githyanki Hideout: Astral Outpost",
+  "subtitle": "Githyanki raiders and a red slaad",
+  "introText": "Githyanki blood hunters hold an astral outpost. A red slaad lurks among them, carrying a curse.",
+  "winTitle": "Outpost taken",
+  "winStory": "The outpost falls. Somewhere ahead, Larthreel and her daughter Zoomria are held captive.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 200,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 386,
+    "y": 618,
+    "kind": "camp",
+    "label": "Astral Rift Camp"
+  },
+  "tavern": {
+    "id": "astral-rift-camp",
+    "name": "Astral Rift Camp",
+    "kind": "camp",
+    "keeper": "Nothum",
+    "flavor": "A camp beside a shimmering astral rift. Nothum studies his map of the Outlands.",
+    "stock": [
+      "bandage",
+      "whetstone",
+      "planar_ward",
+      "cog_manual",
+      "ocosc_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "gith",
+    "bgColor": "#0b0712",
+    "floorBase": "#241a2e",
+    "floorAlt": "#2c2138",
+    "floorAccent": "#170f20",
+    "wallTop": "#4a3658",
+    "wallFace": "#2f2238",
+    "wallTrim": "#c0504a",
+    "ambientTint": "#240a1c40",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#ff5a4a",
+    "lanternSecondary": "#c77dff",
+    "lanterns": [
+      [
+        186,
+        160
+      ],
+      [
+        226,
+        529
+      ],
+      [
+        164,
+        810
+      ],
+      [
+        470,
+        161
+      ],
+      [
+        447,
+        538
+      ],
+      [
+        458,
+        854
+      ],
+      [
+        775,
+        175
+      ],
+      [
+        742,
+        503
+      ],
+      [
+        787,
+        845
+      ],
+      [
+        1065,
+        177
+      ],
+      [
+        1070,
+        498
+      ],
+      [
+        1064,
+        814
+      ],
+      [
+        1326,
+        215
+      ],
+      [
+        1345,
+        533
+      ],
+      [
+        1340,
+        814
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        96,
+        360,
+        640,
+        392
+      ],
+      [
+        900,
+        360,
+        1440,
+        392
+      ],
+      [
+        96,
+        660,
+        240,
+        692
+      ],
+      [
+        420,
+        660,
+        1100,
+        692
+      ],
+      [
+        1300,
+        660,
+        1440,
+        692
+      ],
+      [
+        420,
+        460,
+        460,
+        580
+      ],
+      [
+        1080,
+        460,
+        1120,
+        580
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 44,
+        "ry": 38,
+        "kind": "brazier"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "cultist",
+      "name": "Githyanki Raider",
+      "hp": 5,
+      "x": 1246,
+      "y": 558
+    },
+    {
+      "type": "cultist",
+      "name": "Githyanki Raider",
+      "hp": 5,
+      "x": 1106,
+      "y": 758
+    },
+    {
+      "type": "cultist",
+      "name": "Githyanki Raider",
+      "x": 626,
+      "y": 818
+    },
+    {
+      "type": "tough",
+      "name": "Githyanki Knight",
+      "hp": 7,
+      "xp": 60,
+      "x": 866,
+      "y": 758
+    },
+    {
+      "type": "fiend",
+      "name": "Red Slaad",
+      "hp": 8,
+      "xp": 75,
+      "power": 3,
+      "x": 926,
+      "y": 518
+    },
+    {
+      "type": "planar_imp",
+      "x": 226,
+      "y": 158
+    },
+    {
+      "type": "planar_imp",
+      "x": 366,
+      "y": 718
+    },
+    {
+      "type": "cultist",
+      "name": "Githyanki Raider",
+      "x": 586,
+      "y": 298
+    },
+    {
+      "type": "imp",
+      "x": 646,
+      "y": 198
+    }
+  ],
+  "chests": [
+    {
+      "x": 226,
+      "y": 798,
+      "gold": 29,
+      "xp": 22,
+      "trinket": "astral_shard"
+    },
+    {
+      "x": 706,
+      "y": 618,
+      "gold": 31,
+      "xp": 22
+    },
+    {
+      "x": 1026,
+      "y": 418,
+      "gold": 33,
+      "xp": 22,
+      "trinket": "astral_shard"
+    },
+    {
+      "x": 1166,
+      "y": 638,
+      "gold": 35,
+      "xp": 22
+    },
+    {
+      "x": 1126,
+      "y": 238,
+      "gold": 37,
+      "xp": 22,
+      "trinket": "astral_shard"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 126,
+      "y": 798
+    },
+    {
+      "x": 426,
+      "y": 158
+    },
+    {
+      "x": 1286,
+      "y": 418
+    },
+    {
+      "x": 266,
+      "y": 698
+    }
+  ]
+}

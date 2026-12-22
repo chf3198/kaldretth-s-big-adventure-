@@ -1,0 +1,294 @@
+{
+  "id": "18-undersigil-2",
+  "order": 18,
+  "region": "UNDERSIGIL",
+  "title": "Undersigil: Wererat Warren",
+  "subtitle": "Wererats and Vex's lost crew",
+  "introText": "A trail of arrows leads to Vex Lemant's lost crew. Wererats killed them and took their bag of holding.",
+  "winTitle": "Warren cleared",
+  "winStory": "Vex's crew is avenged. The bag of holding is the party's payment.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 230,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 406,
+    "y": 558,
+    "kind": "camp",
+    "label": "Lost Crew's Camp"
+  },
+  "tavern": {
+    "id": "lost-crew-camp",
+    "name": "Lost Crew's Camp",
+    "kind": "camp",
+    "keeper": "Vex's Scout",
+    "flavor": "The abandoned camp of Vex's crew, arrows still scratched into the walls.",
+    "stock": [
+      "bandage",
+      "planar_ward",
+      "whetstone",
+      "kaedryn_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "cavern",
+    "bgColor": "#070806",
+    "floorBase": "#1c1e18",
+    "floorAlt": "#24261e",
+    "floorAccent": "#12140f",
+    "wallTop": "#383a30",
+    "wallFace": "#24261f",
+    "wallTrim": "#7a7450",
+    "ambientTint": "#0c0e0844",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#c8b060",
+    "lanternSecondary": "#6a7a40",
+    "lanterns": [
+      [
+        183,
+        167
+      ],
+      [
+        217,
+        503
+      ],
+      [
+        190,
+        812
+      ],
+      [
+        502,
+        200
+      ],
+      [
+        503,
+        493
+      ],
+      [
+        501,
+        818
+      ],
+      [
+        786,
+        216
+      ],
+      [
+        761,
+        494
+      ],
+      [
+        760,
+        857
+      ],
+      [
+        1035,
+        180
+      ],
+      [
+        1086,
+        525
+      ],
+      [
+        1042,
+        855
+      ],
+      [
+        1330,
+        170
+      ],
+      [
+        1330,
+        494
+      ],
+      [
+        1346,
+        836
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        260,
+        300,
+        520,
+        334
+      ],
+      [
+        260,
+        300,
+        294,
+        560
+      ],
+      [
+        520,
+        128,
+        554,
+        520
+      ],
+      [
+        740,
+        480,
+        774,
+        896
+      ],
+      [
+        980,
+        128,
+        1014,
+        560
+      ],
+      [
+        1180,
+        420,
+        1214,
+        896
+      ],
+      [
+        300,
+        720,
+        560,
+        754
+      ],
+      [
+        860,
+        720,
+        1100,
+        754
+      ]
+    ],
+    "circles": [
+      {
+        "x": 640,
+        "y": 300,
+        "rx": 30,
+        "ry": 26,
+        "kind": "pillar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "wererat",
+      "x": 346,
+      "y": 218
+    },
+    {
+      "type": "wererat",
+      "x": 866,
+      "y": 298
+    },
+    {
+      "type": "wererat",
+      "x": 1126,
+      "y": 418
+    },
+    {
+      "type": "wererat",
+      "name": "Wererat Brute",
+      "hp": 6,
+      "x": 1066,
+      "y": 478
+    },
+    {
+      "type": "wererat",
+      "name": "Wererat Brute",
+      "hp": 6,
+      "x": 466,
+      "y": 778
+    },
+    {
+      "type": "rat",
+      "x": 626,
+      "y": 618
+    },
+    {
+      "type": "rat",
+      "x": 586,
+      "y": 418
+    },
+    {
+      "type": "shadow",
+      "x": 946,
+      "y": 678
+    },
+    {
+      "type": "wererat",
+      "x": 506,
+      "y": 558
+    },
+    {
+      "type": "wererat",
+      "x": 1266,
+      "y": 658
+    }
+  ],
+  "chests": [
+    {
+      "x": 1106,
+      "y": 798,
+      "gold": 32,
+      "xp": 24,
+      "trinket": "ledger_rubbing"
+    },
+    {
+      "x": 1126,
+      "y": 258,
+      "gold": 34,
+      "xp": 24
+    },
+    {
+      "x": 826,
+      "y": 638,
+      "gold": 36,
+      "xp": 24,
+      "trinket": "ledger_rubbing"
+    },
+    {
+      "x": 766,
+      "y": 178,
+      "gold": 38,
+      "xp": 24
+    },
+    {
+      "x": 126,
+      "y": 698,
+      "gold": 40,
+      "xp": 24,
+      "trinket": "ledger_rubbing"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 1206,
+      "y": 218
+    },
+    {
+      "x": 326,
+      "y": 618
+    },
+    {
+      "x": 726,
+      "y": 378
+    },
+    {
+      "x": 1366,
+      "y": 738
+    }
+  ]
+}

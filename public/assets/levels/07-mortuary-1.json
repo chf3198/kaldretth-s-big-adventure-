@@ -1,0 +1,298 @@
+{
+  "id": "07-mortuary-1",
+  "order": 7,
+  "region": "SIGIL · MORTUARY",
+  "title": "The Mortuary: Receiving Halls",
+  "subtitle": "Disguised as Dustmen among the dead",
+  "introText": "Disguised as Dustmen, the party slips through the Mortuary receiving halls past silent guardians and bone constructs.",
+  "winTitle": "Receiving halls cleared",
+  "winStory": "The halls are clear. Factoral Vesper's ledger lies somewhere deeper inside.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 120,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 366,
+    "y": 438,
+    "kind": "tavern",
+    "label": "The Gathering Dust"
+  },
+  "tavern": {
+    "id": "gathering-dust",
+    "name": "The Gathering Dust",
+    "kind": "tavern",
+    "keeper": "Imerissa",
+    "flavor": "The Dustmen's quiet hall. Imerissa speaks softly of the Source, and a Limbo portal hides somewhere inside.",
+    "stock": [
+      "bandage",
+      "whetstone",
+      "planar_ward",
+      "thorne_manual",
+      "cog_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "mortuary",
+    "bgColor": "#0a0c12",
+    "floorBase": "#22262e",
+    "floorAlt": "#2b303a",
+    "floorAccent": "#171a21",
+    "wallTop": "#494f5c",
+    "wallFace": "#2d323d",
+    "wallTrim": "#8f8574",
+    "ambientTint": "#10162444",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#ffd27a",
+    "lanternSecondary": "#b88a44",
+    "lanterns": [
+      [
+        201,
+        220
+      ],
+      [
+        179,
+        507
+      ],
+      [
+        166,
+        804
+      ],
+      [
+        508,
+        166
+      ],
+      [
+        486,
+        519
+      ],
+      [
+        447,
+        858
+      ],
+      [
+        792,
+        173
+      ],
+      [
+        732,
+        487
+      ],
+      [
+        783,
+        826
+      ],
+      [
+        1028,
+        175
+      ],
+      [
+        1031,
+        517
+      ],
+      [
+        1074,
+        803
+      ],
+      [
+        1372,
+        167
+      ],
+      [
+        1328,
+        522
+      ],
+      [
+        1380,
+        837
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 170,
+      "y": 560
+    },
+    "walls": [
+      [
+        96,
+        470,
+        200,
+        502
+      ],
+      [
+        330,
+        470,
+        1180,
+        502
+      ],
+      [
+        1320,
+        470,
+        1440,
+        502
+      ],
+      [
+        300,
+        250,
+        520,
+        290
+      ],
+      [
+        700,
+        250,
+        900,
+        290
+      ],
+      [
+        1060,
+        250,
+        1260,
+        290
+      ],
+      [
+        300,
+        720,
+        520,
+        760
+      ],
+      [
+        700,
+        720,
+        900,
+        760
+      ],
+      [
+        1060,
+        720,
+        1260,
+        760
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 330,
+        "rx": 30,
+        "ry": 26,
+        "kind": "altar"
+      },
+      {
+        "x": 768,
+        "y": 690,
+        "rx": 30,
+        "ry": 26,
+        "kind": "altar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "dustman",
+      "x": 1086,
+      "y": 858
+    },
+    {
+      "type": "dustman",
+      "x": 266,
+      "y": 758
+    },
+    {
+      "type": "dustman",
+      "x": 1406,
+      "y": 298
+    },
+    {
+      "type": "bone",
+      "x": 1026,
+      "y": 738
+    },
+    {
+      "type": "bone",
+      "x": 946,
+      "y": 738
+    },
+    {
+      "type": "fiend",
+      "x": 1206,
+      "y": 698
+    },
+    {
+      "type": "dustman",
+      "x": 346,
+      "y": 538
+    },
+    {
+      "type": "bone",
+      "x": 446,
+      "y": 218
+    },
+    {
+      "type": "fiend",
+      "x": 666,
+      "y": 678
+    }
+  ],
+  "chests": [
+    {
+      "x": 526,
+      "y": 398,
+      "gold": 21,
+      "xp": 18,
+      "trinket": "dustman_badge"
+    },
+    {
+      "x": 766,
+      "y": 818,
+      "gold": 23,
+      "xp": 18
+    },
+    {
+      "x": 806,
+      "y": 438,
+      "gold": 25,
+      "xp": 18,
+      "trinket": "dustman_badge"
+    },
+    {
+      "x": 186,
+      "y": 818,
+      "gold": 27,
+      "xp": 18
+    },
+    {
+      "x": 826,
+      "y": 698,
+      "gold": 29,
+      "xp": 18,
+      "trinket": "dustman_badge"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 1126,
+      "y": 338
+    },
+    {
+      "x": 886,
+      "y": 538
+    },
+    {
+      "x": 1286,
+      "y": 358
+    },
+    {
+      "x": 266,
+      "y": 358
+    }
+  ]
+}

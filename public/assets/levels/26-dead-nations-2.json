@@ -1,0 +1,296 @@
+{
+  "id": "26-dead-nations-2",
+  "order": 26,
+  "region": "DEAD NATIONS · COURT",
+  "title": "Dead Nations: Quiet Prince's Court",
+  "subtitle": "Sir Kaldriss's duelists and skeletal knights",
+  "introText": "In the Quiet Prince's court, Sir Kaldriss and his skeletal knights test all who seek the Prince's favor.",
+  "winTitle": "Court honored",
+  "winStory": "The Quiet Prince asks for a crystalline heart from an ancient tomb full of guardians.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 310,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 406,
+    "y": 558,
+    "kind": "camp",
+    "label": "Quiet Prince's Guest Camp"
+  },
+  "tavern": {
+    "id": "quiet-prince-camp",
+    "name": "Quiet Prince's Guest Camp",
+    "kind": "camp",
+    "keeper": "Quiet Prince's Steward",
+    "flavor": "A guest camp in the Prince's court, silent but strangely courteous.",
+    "stock": [
+      "bandage",
+      "planar_ward",
+      "whetstone",
+      "thorne_manual",
+      "cog_manual",
+      "ocosc_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "dead",
+    "bgColor": "#08080c",
+    "floorBase": "#201f26",
+    "floorAlt": "#282730",
+    "floorAccent": "#141318",
+    "wallTop": "#403e4c",
+    "wallFace": "#292833",
+    "wallTrim": "#a89cc0",
+    "ambientTint": "#100e1c44",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#d8ccff",
+    "lanternSecondary": "#9fd0c0",
+    "lanterns": [
+      [
+        185,
+        202
+      ],
+      [
+        186,
+        509
+      ],
+      [
+        236,
+        834
+      ],
+      [
+        447,
+        168
+      ],
+      [
+        501,
+        484
+      ],
+      [
+        519,
+        832
+      ],
+      [
+        749,
+        200
+      ],
+      [
+        782,
+        497
+      ],
+      [
+        780,
+        845
+      ],
+      [
+        1045,
+        210
+      ],
+      [
+        1023,
+        524
+      ],
+      [
+        1048,
+        809
+      ],
+      [
+        1316,
+        173
+      ],
+      [
+        1376,
+        512
+      ],
+      [
+        1349,
+        823
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        600,
+        380,
+        940,
+        640
+      ],
+      [
+        300,
+        200,
+        460,
+        240
+      ],
+      [
+        1080,
+        790,
+        1240,
+        830
+      ],
+      [
+        300,
+        790,
+        460,
+        830
+      ],
+      [
+        1080,
+        200,
+        1240,
+        240
+      ],
+      [
+        200,
+        480,
+        240,
+        560
+      ],
+      [
+        1300,
+        480,
+        1340,
+        560
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 250,
+        "rx": 36,
+        "ry": 32,
+        "kind": "altar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "bone",
+      "name": "Skeletal Knight",
+      "hp": 7,
+      "x": 606,
+      "y": 698
+    },
+    {
+      "type": "bone",
+      "name": "Skeletal Knight",
+      "hp": 7,
+      "x": 1346,
+      "y": 178
+    },
+    {
+      "type": "bone",
+      "name": "Skeletal Knight",
+      "hp": 7,
+      "x": 1366,
+      "y": 758
+    },
+    {
+      "type": "dustman",
+      "name": "Sir Kaldriss's Duelist",
+      "hp": 6,
+      "x": 346,
+      "y": 178
+    },
+    {
+      "type": "dustman",
+      "name": "Sir Kaldriss's Duelist",
+      "hp": 6,
+      "x": 446,
+      "y": 638
+    },
+    {
+      "type": "shadow",
+      "name": "Court Wraith",
+      "x": 1186,
+      "y": 538
+    },
+    {
+      "type": "bone",
+      "name": "Sir Kaldriss",
+      "hp": 10,
+      "xp": 100,
+      "power": 3,
+      "x": 1026,
+      "y": 678
+    },
+    {
+      "type": "fiend",
+      "x": 1106,
+      "y": 178
+    },
+    {
+      "type": "bone",
+      "x": 726,
+      "y": 158
+    }
+  ],
+  "chests": [
+    {
+      "x": 286,
+      "y": 698,
+      "gold": 40,
+      "xp": 28,
+      "trinket": "nation_relic"
+    },
+    {
+      "x": 206,
+      "y": 858,
+      "gold": 42,
+      "xp": 28
+    },
+    {
+      "x": 866,
+      "y": 178,
+      "gold": 44,
+      "xp": 28,
+      "trinket": "nation_relic"
+    },
+    {
+      "x": 506,
+      "y": 358,
+      "gold": 46,
+      "xp": 28
+    },
+    {
+      "x": 786,
+      "y": 698,
+      "gold": 48,
+      "xp": 28,
+      "trinket": "nation_relic"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 806,
+      "y": 818
+    },
+    {
+      "x": 1126,
+      "y": 338
+    },
+    {
+      "x": 706,
+      "y": 678
+    },
+    {
+      "x": 966,
+      "y": 858
+    }
+  ]
+}

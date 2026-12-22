@@ -94,6 +94,8 @@ export interface SaveSnapshotV2 {
     upgrades: Record<string, number>;
     trinkets: Record<string, number>;
     unlockedTaverns: Array<{ id: string; name: string; keeper: string; flavor: string; stock: string[] }>;
+    slot2Unlocked?: boolean;
+    slot2Source?: string | null;
     latestTavern: { id: string; name: string; keeper: string; flavor: string; stock: string[] } | null;
     totalKills: number;
     totalLooted: number;

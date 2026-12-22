@@ -1,0 +1,296 @@
+{
+  "id": "24-trapped-bridge-2",
+  "order": 24,
+  "region": "DEAD NATIONS · GATE",
+  "title": "Gate of the Dead Nations",
+  "subtitle": "Threshold wraiths and bone archers",
+  "introText": "Through a door, the party finds the Dead Nations. Threshold wraiths and bone archers guard the gate.",
+  "winTitle": "Gate passed",
+  "winStory": "A skeleton guard points north, toward the Quiet Prince.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 290,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 386,
+    "y": 618,
+    "kind": "camp",
+    "label": "Gatekeeper's Rest"
+  },
+  "tavern": {
+    "id": "gatekeeper-rest",
+    "name": "Gatekeeper's Rest",
+    "kind": "camp",
+    "keeper": "Skeleton Gatekeeper",
+    "flavor": "A polite skeleton keeps a small rest stop beside the gate.",
+    "stock": [
+      "bandage",
+      "planar_ward",
+      "whetstone",
+      "kaedryn_manual",
+      "cog_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "dead",
+    "bgColor": "#08080a",
+    "floorBase": "#1e1e22",
+    "floorAlt": "#26262b",
+    "floorAccent": "#131316",
+    "wallTop": "#3c3c44",
+    "wallFace": "#26262c",
+    "wallTrim": "#7a7a86",
+    "ambientTint": "#0c0c1044",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#9fd0c0",
+    "lanternSecondary": "#7a7a86",
+    "lanterns": [
+      [
+        209,
+        213
+      ],
+      [
+        234,
+        493
+      ],
+      [
+        187,
+        810
+      ],
+      [
+        464,
+        170
+      ],
+      [
+        451,
+        527
+      ],
+      [
+        459,
+        851
+      ],
+      [
+        764,
+        206
+      ],
+      [
+        729,
+        510
+      ],
+      [
+        787,
+        855
+      ],
+      [
+        1034,
+        161
+      ],
+      [
+        1086,
+        492
+      ],
+      [
+        1082,
+        847
+      ],
+      [
+        1356,
+        203
+      ],
+      [
+        1338,
+        513
+      ],
+      [
+        1310,
+        843
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        640,
+        128,
+        680,
+        360
+      ],
+      [
+        640,
+        660,
+        680,
+        896
+      ],
+      [
+        860,
+        128,
+        900,
+        360
+      ],
+      [
+        860,
+        660,
+        900,
+        896
+      ],
+      [
+        680,
+        330,
+        860,
+        370
+      ],
+      [
+        300,
+        470,
+        460,
+        560
+      ],
+      [
+        1080,
+        470,
+        1240,
+        560
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 44,
+        "ry": 40,
+        "kind": "altar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "shadow",
+      "name": "Threshold Wraith",
+      "hp": 6,
+      "x": 1126,
+      "y": 358
+    },
+    {
+      "type": "shadow",
+      "name": "Threshold Wraith",
+      "hp": 6,
+      "x": 166,
+      "y": 178
+    },
+    {
+      "type": "fiend",
+      "name": "Threshold Wraith",
+      "x": 926,
+      "y": 858
+    },
+    {
+      "type": "bone",
+      "name": "Bone Archer",
+      "style": "ranged",
+      "range": 200,
+      "x": 746,
+      "y": 658
+    },
+    {
+      "type": "bone",
+      "name": "Bone Archer",
+      "style": "ranged",
+      "range": 200,
+      "x": 1406,
+      "y": 678
+    },
+    {
+      "type": "bone",
+      "name": "Bone Archer",
+      "style": "ranged",
+      "range": 200,
+      "x": 1206,
+      "y": 238
+    },
+    {
+      "type": "dustman",
+      "name": "Skeleton Guard",
+      "x": 1286,
+      "y": 298
+    },
+    {
+      "type": "shadow",
+      "name": "Threshold Wraith",
+      "x": 1106,
+      "y": 758
+    },
+    {
+      "type": "bone",
+      "x": 386,
+      "y": 418
+    }
+  ],
+  "chests": [
+    {
+      "x": 1026,
+      "y": 618,
+      "gold": 38,
+      "xp": 27,
+      "trinket": "nation_relic"
+    },
+    {
+      "x": 986,
+      "y": 778,
+      "gold": 40,
+      "xp": 27
+    },
+    {
+      "x": 906,
+      "y": 398,
+      "gold": 42,
+      "xp": 27,
+      "trinket": "nation_relic"
+    },
+    {
+      "x": 286,
+      "y": 818,
+      "gold": 44,
+      "xp": 27
+    },
+    {
+      "x": 306,
+      "y": 198,
+      "gold": 46,
+      "xp": 27,
+      "trinket": "nation_relic"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 586,
+      "y": 618
+    },
+    {
+      "x": 866,
+      "y": 638
+    },
+    {
+      "x": 526,
+      "y": 158
+    },
+    {
+      "x": 746,
+      "y": 858
+    }
+  ]
+}

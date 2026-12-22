@@ -1,0 +1,278 @@
+{
+  "id": "06-belgroth-tombs-2",
+  "order": 6,
+  "region": "SIGIL · CATACOMBS",
+  "title": "Belgroth Tombs: The Portal Archway",
+  "subtitle": "A shadow demon claws at the dark door",
+  "introText": "A shadow demon claws at the portal archway. The Quiet Prince of the Dead Nation warns against Undersigil — but says Kaldreth may be of use to his people.",
+  "winTitle": "Archway sealed",
+  "winStory": "The shadow demon dissolves. Emeril's dream returns: find Mother Husk, deep beneath Sigil.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 110,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 366,
+    "y": 658,
+    "kind": "camp",
+    "label": "Archway Watch Camp"
+  },
+  "tavern": {
+    "id": "archway-watch-camp",
+    "name": "Archway Watch Camp",
+    "kind": "camp",
+    "keeper": "Dustman Watcher",
+    "flavor": "A small camp beside the portal archway, watched by a silent Dustman.",
+    "stock": [
+      "bandage",
+      "planar_ward",
+      "kaedryn_manual",
+      "dargath_manual",
+      "cog_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "tombs",
+    "bgColor": "#07060f",
+    "floorBase": "#1a1726",
+    "floorAlt": "#211d30",
+    "floorAccent": "#110f1a",
+    "wallTop": "#332c45",
+    "wallFace": "#201b2e",
+    "wallTrim": "#8a6fc0",
+    "ambientTint": "#160a2c48",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#9d7bff",
+    "lanternSecondary": "#d95b26",
+    "lanterns": [
+      [
+        233,
+        212
+      ],
+      [
+        170,
+        513
+      ],
+      [
+        193,
+        802
+      ],
+      [
+        440,
+        169
+      ],
+      [
+        515,
+        512
+      ],
+      [
+        487,
+        820
+      ],
+      [
+        730,
+        177
+      ],
+      [
+        790,
+        533
+      ],
+      [
+        753,
+        846
+      ],
+      [
+        1072,
+        218
+      ],
+      [
+        1088,
+        516
+      ],
+      [
+        1032,
+        812
+      ],
+      [
+        1372,
+        195
+      ],
+      [
+        1333,
+        524
+      ],
+      [
+        1378,
+        843
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        620,
+        128,
+        660,
+        330
+      ],
+      [
+        620,
+        690,
+        660,
+        896
+      ],
+      [
+        880,
+        128,
+        920,
+        330
+      ],
+      [
+        880,
+        690,
+        920,
+        896
+      ],
+      [
+        300,
+        400,
+        460,
+        620
+      ],
+      [
+        1080,
+        400,
+        1240,
+        620
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 60,
+        "ry": 50,
+        "kind": "altar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "shadow",
+      "x": 506,
+      "y": 858
+    },
+    {
+      "type": "shadow",
+      "x": 506,
+      "y": 358
+    },
+    {
+      "type": "vargouille",
+      "x": 1346,
+      "y": 358
+    },
+    {
+      "type": "vargouille",
+      "x": 1306,
+      "y": 518
+    },
+    {
+      "type": "fiend",
+      "name": "Shadow Demon",
+      "hp": 8,
+      "xp": 70,
+      "power": 3,
+      "x": 486,
+      "y": 778
+    },
+    {
+      "type": "cultist",
+      "name": "Gristral's Cultist",
+      "x": 826,
+      "y": 358
+    },
+    {
+      "type": "shadow",
+      "x": 526,
+      "y": 238
+    },
+    {
+      "type": "vargouille",
+      "x": 686,
+      "y": 798
+    },
+    {
+      "type": "fiend",
+      "x": 726,
+      "y": 278
+    }
+  ],
+  "chests": [
+    {
+      "x": 986,
+      "y": 478,
+      "gold": 20,
+      "xp": 18,
+      "trinket": "tomb_seal"
+    },
+    {
+      "x": 1266,
+      "y": 638,
+      "gold": 22,
+      "xp": 18
+    },
+    {
+      "x": 1226,
+      "y": 218,
+      "gold": 24,
+      "xp": 18,
+      "trinket": "tomb_seal"
+    },
+    {
+      "x": 826,
+      "y": 618,
+      "gold": 26,
+      "xp": 18
+    },
+    {
+      "x": 1086,
+      "y": 798,
+      "gold": 28,
+      "xp": 18,
+      "trinket": "tomb_seal"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 686,
+      "y": 518
+    },
+    {
+      "x": 626,
+      "y": 578
+    },
+    {
+      "x": 306,
+      "y": 318
+    },
+    {
+      "x": 226,
+      "y": 338
+    }
+  ]
+}

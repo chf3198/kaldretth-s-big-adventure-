@@ -1,0 +1,289 @@
+{
+  "id": "11-clerks-ward",
+  "order": 11,
+  "region": "SIGIL · CLERK'S WARD",
+  "title": "Clerk's Ward: Broken Portal & Civic Lanes",
+  "subtitle": "Doomguard raiders and a night hag after the compass",
+  "introText": "Seris delivered the planar compass from the Broken Portal. Now Doomguard raiders and the night hag Auntie Ashcrow want it.",
+  "winTitle": "Compass safe",
+  "winStory": "Auntie Ashcrow flees, dropping the Gem of Spell Echoes. The compass is safe — for now.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 160,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 406,
+    "y": 558,
+    "kind": "tavern",
+    "label": "Smoldering Corpse Bar"
+  },
+  "tavern": {
+    "id": "smoldering-corpse",
+    "name": "Smoldering Corpse Bar",
+    "kind": "tavern",
+    "keeper": "Barkis",
+    "flavor": "The floating embers of Ignus light every mug in this famous bar near Harmonium headquarters.",
+    "stock": [
+      "bandage",
+      "whetstone",
+      "planar_ward",
+      "dargath_manual",
+      "ocosc_manual",
+      "cog_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "civic",
+    "bgColor": "#0b0c14",
+    "floorBase": "#262634",
+    "floorAlt": "#2f2f40",
+    "floorAccent": "#1a1a26",
+    "wallTop": "#4c4a60",
+    "wallFace": "#302f42",
+    "wallTrim": "#c0a468",
+    "ambientTint": "#14122a36",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#ffd27a",
+    "lanternSecondary": "#fff0b0",
+    "lanterns": [
+      [
+        217,
+        215
+      ],
+      [
+        231,
+        536
+      ],
+      [
+        219,
+        828
+      ],
+      [
+        505,
+        214
+      ],
+      [
+        515,
+        494
+      ],
+      [
+        463,
+        851
+      ],
+      [
+        793,
+        190
+      ],
+      [
+        808,
+        521
+      ],
+      [
+        751,
+        806
+      ],
+      [
+        1077,
+        179
+      ],
+      [
+        1038,
+        487
+      ],
+      [
+        1088,
+        851
+      ],
+      [
+        1305,
+        198
+      ],
+      [
+        1350,
+        510
+      ],
+      [
+        1378,
+        841
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        520,
+        128,
+        554,
+        180
+      ],
+      [
+        520,
+        320,
+        554,
+        680
+      ],
+      [
+        520,
+        830,
+        554,
+        896
+      ],
+      [
+        1010,
+        128,
+        1044,
+        300
+      ],
+      [
+        1010,
+        450,
+        1044,
+        896
+      ],
+      [
+        640,
+        300,
+        900,
+        340
+      ],
+      [
+        640,
+        690,
+        900,
+        730
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 46,
+        "ry": 40,
+        "kind": "fountain"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "tough",
+      "name": "Doomguard Raider",
+      "x": 906,
+      "y": 858
+    },
+    {
+      "type": "tough",
+      "name": "Doomguard Raider",
+      "x": 646,
+      "y": 198
+    },
+    {
+      "type": "tough",
+      "name": "Doomguard Raider",
+      "hp": 5,
+      "x": 666,
+      "y": 578
+    },
+    {
+      "type": "cultist",
+      "name": "Doomguard Raider",
+      "x": 706,
+      "y": 798
+    },
+    {
+      "type": "fiend",
+      "name": "Auntie Ashcrow",
+      "hp": 8,
+      "xp": 75,
+      "x": 646,
+      "y": 458
+    },
+    {
+      "type": "planar_imp",
+      "x": 186,
+      "y": 278
+    },
+    {
+      "type": "planar_imp",
+      "x": 866,
+      "y": 438
+    },
+    {
+      "type": "imp",
+      "x": 306,
+      "y": 838
+    },
+    {
+      "type": "tough",
+      "name": "Doomguard Raider",
+      "x": 1326,
+      "y": 578
+    }
+  ],
+  "chests": [
+    {
+      "x": 1186,
+      "y": 438,
+      "gold": 25,
+      "xp": 20,
+      "trinket": "modron_cog"
+    },
+    {
+      "x": 886,
+      "y": 538,
+      "gold": 27,
+      "xp": 20
+    },
+    {
+      "x": 1126,
+      "y": 218,
+      "gold": 29,
+      "xp": 20,
+      "trinket": "modron_cog"
+    },
+    {
+      "x": 466,
+      "y": 838,
+      "gold": 31,
+      "xp": 20
+    },
+    {
+      "x": 306,
+      "y": 238,
+      "gold": 33,
+      "xp": 20,
+      "trinket": "modron_cog"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 566,
+      "y": 718
+    },
+    {
+      "x": 206,
+      "y": 778
+    },
+    {
+      "x": 1206,
+      "y": 858
+    },
+    {
+      "x": 486,
+      "y": 338
+    }
+  ]
+}

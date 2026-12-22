@@ -1,0 +1,294 @@
+{
+  "id": "10-rag-pickers-2",
+  "order": 10,
+  "region": "SIGIL · RAG PICKER'S SQUARE",
+  "title": "Rag Picker's Square: The Warehouse",
+  "subtitle": "The warehouse ooze and Talvert Marm's ambush",
+  "introText": "Inside the Rag Picker's warehouse a great ooze waits — and Talvert Marm's ambush is close behind.",
+  "winTitle": "Warehouse cleared",
+  "winStory": "Talvert Marm falls, claiming Sergeant Nameth was in on it. The Harmonium bounty is paid.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 150,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 406,
+    "y": 558,
+    "kind": "tavern",
+    "label": "Talok's Bits and Bobs"
+  },
+  "tavern": {
+    "id": "taloks-bits",
+    "name": "Talok's Bits and Bobs",
+    "kind": "tavern",
+    "keeper": "Talok",
+    "flavor": "Talok's Needs and Things: oddments, charms and salvage stacked to the rafters.",
+    "stock": [
+      "bandage",
+      "whetstone",
+      "planar_ward",
+      "kaedryn_manual",
+      "ocosc_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "rag",
+    "bgColor": "#070a0b",
+    "floorBase": "#1c2524",
+    "floorAlt": "#232e2c",
+    "floorAccent": "#121a19",
+    "wallTop": "#3a4a46",
+    "wallFace": "#243230",
+    "wallTrim": "#6f9a86",
+    "ambientTint": "#0c201a40",
+    "rain": false,
+    "rainColor": "#cfe0b0",
+    "lanternColor": "#5fd6a0",
+    "lanternSecondary": "#d8c25a",
+    "lanterns": [
+      [
+        233,
+        162
+      ],
+      [
+        214,
+        512
+      ],
+      [
+        233,
+        800
+      ],
+      [
+        466,
+        189
+      ],
+      [
+        502,
+        534
+      ],
+      [
+        475,
+        841
+      ],
+      [
+        748,
+        162
+      ],
+      [
+        794,
+        513
+      ],
+      [
+        769,
+        804
+      ],
+      [
+        1051,
+        220
+      ],
+      [
+        1066,
+        484
+      ],
+      [
+        1073,
+        855
+      ],
+      [
+        1317,
+        198
+      ],
+      [
+        1345,
+        506
+      ],
+      [
+        1353,
+        818
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        420,
+        128,
+        454,
+        420
+      ],
+      [
+        420,
+        600,
+        454,
+        896
+      ],
+      [
+        1080,
+        128,
+        1114,
+        420
+      ],
+      [
+        1080,
+        600,
+        1114,
+        896
+      ],
+      [
+        620,
+        330,
+        900,
+        364
+      ],
+      [
+        620,
+        660,
+        900,
+        694
+      ],
+      [
+        560,
+        470,
+        600,
+        560
+      ],
+      [
+        930,
+        470,
+        970,
+        560
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 60,
+        "ry": 50,
+        "kind": "cistern"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "ooze",
+      "x": 606,
+      "y": 778
+    },
+    {
+      "type": "ooze",
+      "name": "Warehouse Ooze",
+      "hp": 7,
+      "x": 646,
+      "y": 618
+    },
+    {
+      "type": "tough",
+      "name": "Talvert's Ambusher",
+      "x": 726,
+      "y": 798
+    },
+    {
+      "type": "tough",
+      "name": "Talvert's Ambusher",
+      "x": 1126,
+      "y": 438
+    },
+    {
+      "type": "cultist",
+      "name": "Talvert Marm",
+      "hp": 9,
+      "xp": 80,
+      "power": 3,
+      "x": 386,
+      "y": 298
+    },
+    {
+      "type": "rat",
+      "x": 506,
+      "y": 718
+    },
+    {
+      "type": "imp",
+      "x": 246,
+      "y": 218
+    },
+    {
+      "type": "tough",
+      "name": "Talvert's Ambusher",
+      "x": 966,
+      "y": 298
+    },
+    {
+      "type": "ooze",
+      "x": 906,
+      "y": 758
+    }
+  ],
+  "chests": [
+    {
+      "x": 1186,
+      "y": 598,
+      "gold": 24,
+      "xp": 20,
+      "trinket": "moander_idol"
+    },
+    {
+      "x": 266,
+      "y": 738,
+      "gold": 26,
+      "xp": 20
+    },
+    {
+      "x": 526,
+      "y": 578,
+      "gold": 28,
+      "xp": 20,
+      "trinket": "moander_idol"
+    },
+    {
+      "x": 1366,
+      "y": 638,
+      "gold": 30,
+      "xp": 20
+    },
+    {
+      "x": 766,
+      "y": 438,
+      "gold": 32,
+      "xp": 20,
+      "trinket": "moander_idol"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 546,
+      "y": 158
+    },
+    {
+      "x": 146,
+      "y": 198
+    },
+    {
+      "x": 1366,
+      "y": 238
+    },
+    {
+      "x": 326,
+      "y": 238
+    }
+  ]
+}

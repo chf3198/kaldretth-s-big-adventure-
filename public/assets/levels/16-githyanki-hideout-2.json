@@ -1,0 +1,303 @@
+{
+  "id": "16-githyanki-hideout-2",
+  "order": 16,
+  "region": "SIGIL · GITHYANKI HIDEOUT",
+  "title": "Githyanki Hideout: Limbo Gate",
+  "subtitle": "Rescuing Larthreel and Zoomria",
+  "introText": "At the Limbo gate, githyanki guards surround Larthreel and her daughter Zoomria.",
+  "winTitle": "Mother and child freed",
+  "winStory": "Larthreel and Zoomria escape through the portal toward Limbo. One of Many, a myconid druid, joins the party.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 210,
+  "recruitsCompanion": "one-of-many",
+  "door": {
+    "x": 406,
+    "y": 558,
+    "kind": "camp",
+    "label": "Rift Watch Camp"
+  },
+  "tavern": {
+    "id": "rift-watch-camp",
+    "name": "Rift Watch Camp",
+    "kind": "camp",
+    "keeper": "Larthreel's Guide",
+    "flavor": "A quiet camp near the Limbo gate, where the rift light flickers silver.",
+    "stock": [
+      "bandage",
+      "planar_ward",
+      "whetstone",
+      "kaedryn_manual",
+      "dargath_manual",
+      "ocosc_manual",
+      "cog_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "gith",
+    "bgColor": "#070a12",
+    "floorBase": "#1c2233",
+    "floorAlt": "#232a3e",
+    "floorAccent": "#121725",
+    "wallTop": "#3a4560",
+    "wallFace": "#252d42",
+    "wallTrim": "#7fb0d8",
+    "ambientTint": "#0c1a3044",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#8fd8ff",
+    "lanternSecondary": "#d0f0ff",
+    "lanterns": [
+      [
+        206,
+        190
+      ],
+      [
+        221,
+        500
+      ],
+      [
+        213,
+        814
+      ],
+      [
+        497,
+        160
+      ],
+      [
+        492,
+        536
+      ],
+      [
+        473,
+        815
+      ],
+      [
+        756,
+        160
+      ],
+      [
+        765,
+        501
+      ],
+      [
+        770,
+        842
+      ],
+      [
+        1038,
+        220
+      ],
+      [
+        1097,
+        501
+      ],
+      [
+        1022,
+        850
+      ],
+      [
+        1328,
+        198
+      ],
+      [
+        1332,
+        483
+      ],
+      [
+        1319,
+        851
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        700,
+        420,
+        840,
+        600
+      ],
+      [
+        420,
+        200,
+        460,
+        420
+      ],
+      [
+        1080,
+        600,
+        1120,
+        840
+      ],
+      [
+        1080,
+        200,
+        1120,
+        420
+      ],
+      [
+        420,
+        600,
+        460,
+        840
+      ],
+      [
+        560,
+        760,
+        980,
+        800
+      ],
+      [
+        560,
+        220,
+        980,
+        260
+      ]
+    ],
+    "circles": [
+      {
+        "x": 300,
+        "y": 512,
+        "rx": 40,
+        "ry": 36,
+        "kind": "pillar"
+      },
+      {
+        "x": 1240,
+        "y": 512,
+        "rx": 40,
+        "ry": 36,
+        "kind": "pillar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "cultist",
+      "name": "Githyanki Guard",
+      "hp": 5,
+      "x": 966,
+      "y": 598
+    },
+    {
+      "type": "cultist",
+      "name": "Githyanki Guard",
+      "hp": 5,
+      "x": 1326,
+      "y": 318
+    },
+    {
+      "type": "tough",
+      "name": "Githyanki Knight",
+      "hp": 7,
+      "x": 726,
+      "y": 838
+    },
+    {
+      "type": "fiend",
+      "name": "Red Slaad",
+      "hp": 8,
+      "x": 1346,
+      "y": 178
+    },
+    {
+      "type": "planar_imp",
+      "x": 1166,
+      "y": 158
+    },
+    {
+      "type": "fiend",
+      "x": 366,
+      "y": 338
+    },
+    {
+      "type": "cultist",
+      "name": "Githyanki Guard",
+      "x": 1246,
+      "y": 818
+    },
+    {
+      "type": "shadow",
+      "x": 1086,
+      "y": 858
+    },
+    {
+      "type": "planar_imp",
+      "x": 906,
+      "y": 498
+    },
+    {
+      "type": "cultist",
+      "name": "Githyanki Guard",
+      "x": 866,
+      "y": 398
+    }
+  ],
+  "chests": [
+    {
+      "x": 666,
+      "y": 458,
+      "gold": 30,
+      "xp": 23,
+      "trinket": "astral_shard"
+    },
+    {
+      "x": 166,
+      "y": 218,
+      "gold": 32,
+      "xp": 23
+    },
+    {
+      "x": 1046,
+      "y": 678,
+      "gold": 34,
+      "xp": 23,
+      "trinket": "astral_shard"
+    },
+    {
+      "x": 386,
+      "y": 238,
+      "gold": 36,
+      "xp": 23
+    },
+    {
+      "x": 1146,
+      "y": 558,
+      "gold": 38,
+      "xp": 23,
+      "trinket": "astral_shard"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 1246,
+      "y": 698
+    },
+    {
+      "x": 706,
+      "y": 278
+    },
+    {
+      "x": 766,
+      "y": 638
+    },
+    {
+      "x": 586,
+      "y": 298
+    }
+  ]
+}

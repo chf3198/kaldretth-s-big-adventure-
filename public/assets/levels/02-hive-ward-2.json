@@ -1,0 +1,280 @@
+{
+  "id": "02-hive-ward-2",
+  "order": 2,
+  "region": "SIGIL · HIVE WARD",
+  "title": "Hive Ward: Grimblade Alley",
+  "subtitle": "Nux, the Grimblades and a Necromancer of Gristral",
+  "introText": "Kaedryn falls in beside Kaldreth as Nux and the Grimblades close off the rain-slick alleys.",
+  "winTitle": "Alley cleared",
+  "winStory": "The Grimblades scatter. Dar'gath, a gith monk, steps from the shadows and offers to fight at Kaldreth's side.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 70,
+  "recruitsCompanion": "dargath",
+  "door": null,
+  "tavern": null,
+  "theme": {
+    "backdrop": null,
+    "style": "hive",
+    "bgColor": "#080a15",
+    "floorBase": "#1b1f2c",
+    "floorAlt": "#222737",
+    "floorAccent": "#11141d",
+    "wallTop": "#3b4154",
+    "wallFace": "#272b3a",
+    "wallTrim": "#7d6a52",
+    "ambientTint": "#0d162c36",
+    "rain": true,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#ff861e",
+    "lanternSecondary": "#ff8328",
+    "lanterns": [
+      [
+        167,
+        165
+      ],
+      [
+        170,
+        505
+      ],
+      [
+        181,
+        847
+      ],
+      [
+        479,
+        176
+      ],
+      [
+        517,
+        495
+      ],
+      [
+        517,
+        802
+      ],
+      [
+        802,
+        203
+      ],
+      [
+        748,
+        509
+      ],
+      [
+        778,
+        851
+      ],
+      [
+        1085,
+        220
+      ],
+      [
+        1067,
+        516
+      ],
+      [
+        1076,
+        832
+      ],
+      [
+        1334,
+        217
+      ],
+      [
+        1304,
+        537
+      ],
+      [
+        1303,
+        823
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        330,
+        128,
+        470,
+        330
+      ],
+      [
+        330,
+        560,
+        470,
+        896
+      ],
+      [
+        640,
+        128,
+        760,
+        250
+      ],
+      [
+        640,
+        430,
+        760,
+        640
+      ],
+      [
+        640,
+        790,
+        760,
+        896
+      ],
+      [
+        960,
+        330,
+        1100,
+        520
+      ],
+      [
+        960,
+        660,
+        1100,
+        896
+      ],
+      [
+        1180,
+        128,
+        1320,
+        250
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 34,
+        "ry": 30,
+        "kind": "brazier"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "tough",
+      "name": "Grimblade Thug",
+      "x": 1366,
+      "y": 678
+    },
+    {
+      "type": "tough",
+      "name": "Grimblade Thug",
+      "x": 806,
+      "y": 238
+    },
+    {
+      "type": "tough",
+      "name": "Nux of the Grimblades",
+      "hp": 5,
+      "xp": 30,
+      "x": 306,
+      "y": 678
+    },
+    {
+      "type": "rat",
+      "x": 546,
+      "y": 718
+    },
+    {
+      "type": "rat",
+      "x": 726,
+      "y": 398
+    },
+    {
+      "type": "imp",
+      "x": 606,
+      "y": 158
+    },
+    {
+      "type": "cultist",
+      "name": "Gristral's Undead Warrior",
+      "x": 886,
+      "y": 678
+    },
+    {
+      "type": "cultist",
+      "name": "Gristral's Undead Warrior",
+      "x": 226,
+      "y": 838
+    },
+    {
+      "type": "cultist",
+      "name": "Necromancer of Gristral",
+      "hp": 7,
+      "xp": 55,
+      "style": "ranged",
+      "range": 190,
+      "aggro": 240,
+      "x": 1066,
+      "y": 618
+    }
+  ],
+  "chests": [
+    {
+      "x": 546,
+      "y": 478,
+      "gold": 16,
+      "xp": 16,
+      "trinket": "sigil_token"
+    },
+    {
+      "x": 526,
+      "y": 598,
+      "gold": 18,
+      "xp": 16
+    },
+    {
+      "x": 126,
+      "y": 318,
+      "gold": 20,
+      "xp": 16,
+      "trinket": "sigil_token"
+    },
+    {
+      "x": 1126,
+      "y": 278,
+      "gold": 22,
+      "xp": 16
+    },
+    {
+      "x": 246,
+      "y": 338,
+      "gold": 24,
+      "xp": 16,
+      "trinket": "sigil_token"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 846,
+      "y": 598
+    },
+    {
+      "x": 606,
+      "y": 778
+    },
+    {
+      "x": 1346,
+      "y": 338
+    },
+    {
+      "x": 946,
+      "y": 158
+    }
+  ]
+}

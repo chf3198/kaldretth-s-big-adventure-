@@ -1,0 +1,170 @@
+#!/usr/bin/env node
+// Geometry & schema validator for every Kaldreth level file.
+// Uses the same collision rule as blocked() in public/assets/js/ward.js.
+// Run: node scripts/validate_levels.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIR = path.join(ROOT, 'public', 'assets', 'levels');
+const manifest = JSON.parse(fs.readFileSync(path.join(DIR, 'manifest.json'), 'utf8'));
+const errors = [];
+const notes = [];
+const err = (m) => errors.push(m);
+
+function blocked(map, x, y, r = 0) {
+  const b = map.bounds;
+  if (x < b[0] + r || x > b[2] - r || y < b[1] + r || y > b[3] - r) return true;
+  for (const c of map.circles || []) {
+    if (((x - c.x) / (c.rx + r)) ** 2 + ((y - c.y) / (c.ry + r)) ** 2 < 1) return true;
+  }
+  for (const a of map.walls || []) {
+    if (x > a[0] - r && x < a[2] + r && y > a[1] - r && y < a[3] + r) return true;
+  }
+  return false;
+}
+
+function reachableSet(map, spawn) {
+  const step = 8, seen = new Set(), q = [[Math.round(spawn.x), Math.round(spawn.y)]];
+  seen.add(q[0].join(','));
+  while (q.length) {
+    const [x, y] = q.shift();
+    for (const [dx, dy] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
+      const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
+      if (seen.has(k) || blocked(map, nx, ny, 12)) continue;
+      seen.add(k); q.push([nx, ny]);
+    }
+  }
+  return [...seen].map((k) => k.split(',').map(Number));
+}
+const isReach = (seen, x, y, tol) => seen.some(([sx, sy]) => Math.hypot(sx - x, sy - y) <= tol);
+
+const companions = new Set((manifest.companions || []).map((c) => c.id));
+const arche = manifest.enemyArchetypes || {};
+const trinkets = manifest.trinkets || {};
+const shop = manifest.shopCatalog || {};
+const files = fs.readdirSync(DIR).filter((f) => /^\d\d-.*\.json$/.test(f)).sort();
+
+if (manifest.levels.length !== 28) err('manifest lists ' + manifest.levels.length + ' levels, expected 28');
+if (files.length !== 28) err('found ' + files.length + ' level files, expected 28');
+if (manifest.autoSecondSlotPartyLevel !== undefined) err('manifest still has autoSecondSlotPartyLevel (early slot unlock must be removed)');
+if (shop.extra_slot) err('shopCatalog still sells extra_slot (Party Charter)');
+if (companions.size !== 6) err('expected 6 companions, found ' + companions.size);
+
+// Curtis's companion order and door rules
+const expectedRecruit = { 1: 'kaedryn', 2: 'dargath', 3: 'thorne', 4: 'cog', 8: 'ocosc', 16: 'one-of-many' };
+const expectedFiles = ['01-hive-ward-1','02-hive-ward-2','03-hive-ward-3','04-hive-ward-4','05-belgroth-tombs-1','06-belgroth-tombs-2',
+ '07-mortuary-1','08-mortuary-2','09-rag-pickers-1','10-rag-pickers-2','11-clerks-ward','12-sigil-sewers','13-buried-village-1',
+ '14-buried-village-2','15-githyanki-hideout-1','16-githyanki-hideout-2','17-undersigil-1','18-undersigil-2','19-undersigil-3',
+ '20-undersigil-4','21-xorn-mine-1','22-xorn-mine-2','23-trapped-bridge-1','24-trapped-bridge-2','25-dead-nations-1',
+ '26-dead-nations-2','27-ancient-tomb-1','28-ancient-tomb-2'];
+
+const layouts = new Map(), palettes = new Map();
+let recruitedSoFar = [];
+const rows = [];
+
+manifest.levels.forEach((entry, i) => {
+  const order = i + 1;
+  const file = path.basename(entry.file);
+  if (entry.order !== order) err('manifest entry ' + entry.id + ' has order ' + entry.order + ', expected ' + order);
+  if (file !== expectedFiles[i] + '.json') err('manifest position ' + order + ' is ' + file + ', expected ' + expectedFiles[i] + '.json');
+  if (!fs.existsSync(path.join(DIR, file))) { err('missing file ' + file); return; }
+  const lv = JSON.parse(fs.readFileSync(path.join(DIR, file), 'utf8'));
+  const tag = file;
+  if (lv.order !== order) err(tag + ': order ' + lv.order + ' != ' + order);
+  if (lv.id !== entry.id) err(tag + ': id ' + lv.id + ' != manifest id ' + entry.id);
+  const map = lv.map;
+  if (!map || !Array.isArray(map.bounds) || !map.spawn) { err(tag + ': missing map/bounds/spawn'); return; }
+
+  const checkPoint = (kind, p, r, reachTol) => {
+    if (typeof p.x !== 'number' || typeof p.y !== 'number') { err(tag + ': ' + kind + ' missing x/y'); return; }
+    if (blocked(map, p.x, p.y, r)) err(tag + ': ' + kind + ' at (' + p.x + ',' + p.y + ') is inside a wall/obstacle or out of bounds');
+  };
+  checkPoint('spawn', map.spawn, 12);
+  if (blocked(map, map.spawn.x, map.spawn.y, 12)) return;
+  const seen = reachableSet(map, map.spawn);
+  const reach = (kind, p, tol) => { if (!isReach(seen, p.x, p.y, tol)) err(tag + ': ' + kind + ' at (' + p.x + ',' + p.y + ') cannot be reached from spawn'); };
+
+  (lv.enemies || []).forEach((e, j) => {
+    checkPoint('enemy#' + j, e, e.r ?? (arche[e.type] && arche[e.type].r) ?? 12);
+    reach('enemy#' + j, e, 30);
+    if (!arche[e.type]) err(tag + ': enemy#' + j + ' unknown type ' + e.type);
+  });
+  (lv.chests || []).forEach((c, j) => {
+    checkPoint('chest#' + j, c, 14); reach('chest#' + j, c, 60);
+    if (c.trinket && !trinkets[c.trinket]) err(tag + ': chest#' + j + ' unknown trinket ' + c.trinket);
+  });
+  (lv.supplies || []).forEach((s, j) => { checkPoint('bandage#' + j, s, 10); reach('bandage#' + j, s, 30); });
+  if (!(lv.enemies || []).length) err(tag + ': no enemies');
+  if (!(lv.chests || []).length) err(tag + ': no chests');
+
+  // doors
+  if (order <= 2) {
+    if (lv.door) err(tag + ': maps 1-2 must not have a tavern/camp door');
+  } else {
+    const d = lv.door;
+    if (!d) err(tag + ': maps 3-28 need an in-map door');
+    else {
+      if (!['tavern', 'camp'].includes(d.kind)) err(tag + ': door.kind must be tavern or camp');
+      if (!d.label) err(tag + ': door.label missing');
+      checkPoint('door', d, 22); reach('door', d, 40);
+      if (Math.hypot(d.x - map.spawn.x, d.y - map.spawn.y) < 120) err(tag + ': door too close to spawn');
+      for (const e of lv.enemies || []) if (Math.hypot(d.x - e.x, d.y - e.y) < 60) err(tag + ': enemy sits on the door');
+      if (!lv.tavern || !lv.tavern.name) err(tag + ': door needs a tavern/camp definition');
+      else {
+        if (lv.tavern.name !== d.label) err(tag + ': door.label and tavern.name differ');
+        for (const s of lv.tavern.stock || []) {
+          if (!shop[s]) err(tag + ': tavern stock unknown item ' + s);
+          if (s === 'extra_slot') err(tag + ': tavern sells the Party Charter');
+        }
+      }
+    }
+  }
+
+  const want = expectedRecruit[order] ?? null;
+  if ((lv.recruitsCompanion ?? null) !== want) err(tag + ': recruitsCompanion ' + lv.recruitsCompanion + ', expected ' + want);
+  if (lv.recruitsCompanion) {
+    if (!companions.has(lv.recruitsCompanion)) err(tag + ': unknown companion ' + lv.recruitsCompanion);
+    recruitedSoFar.push(lv.recruitsCompanion);
+  }
+  // switch options = companions recruited before this map, minus the one assisting
+  const before = recruitedSoFar.filter((c) => c !== lv.recruitsCompanion || true);
+  const recruitedBefore = recruitedSoFar.length - (lv.recruitsCompanion ? 1 : 0);
+
+  if (order > 1) {
+    const key = JSON.stringify([map.walls, map.circles]);
+    if (layouts.has(key)) err(tag + ': wall layout duplicates ' + layouts.get(key));
+    layouts.set(key, tag);
+    const th = lv.theme || {};
+    const pk = [th.floorBase, th.floorAlt, th.wallTop, th.wallTrim, th.lanternColor].join('|');
+    if (palettes.has(pk)) notes.push(tag + ': palette same as ' + palettes.get(pk));
+    palettes.set(pk, tag);
+  }
+  rows.push({ map: order, file, title: lv.title, enemies: (lv.enemies || []).length, chests: (lv.chests || []).length,
+    door: lv.door ? lv.door.kind + ': ' + lv.door.label : '-', recruits: lv.recruitsCompanion || '-',
+    recruitedBefore, switchOptions: Math.max(0, recruitedBefore - 1) });
+});
+
+// slot challenge config
+const sc = manifest.slotChallenge;
+if (!sc || sc.firstMap !== 17) err('manifest.slotChallenge.firstMap must be 17');
+
+// Map 1 must be JJ's exact Hive Ward
+const orig = path.join(DIR, '01-hive-ward.json');
+if (fs.existsSync(orig)) {
+  const a = fs.readFileSync(orig, 'utf8'), b = fs.readFileSync(path.join(DIR, '01-hive-ward-1.json'), 'utf8');
+  if (a !== b) err('01-hive-ward-1.json differs from JJ\'s original 01-hive-ward.json');
+  else notes.push('Map 1 is byte-identical to JJ\'s original 01-hive-ward.json');
+}
+
+// expected switch options per Curtis: map3:1, map4:2, maps5-8:3, maps9-16:4, maps17+:5
+for (const r of rows) {
+  const exp = r.map <= 2 ? null : r.map === 3 ? 1 : r.map === 4 ? 2 : r.map <= 8 ? 3 : r.map <= 16 ? 4 : 5;
+  if (exp !== null && r.switchOptions !== exp) err('map ' + r.map + ': switch options ' + r.switchOptions + ', expected ' + exp);
+}
+
+console.table(rows);
+for (const n of notes) console.log('note: ' + n);
+if (errors.length) { console.log('\nFAILED (' + errors.length + '):'); for (const e of errors) console.log(' - ' + e); process.exit(1); }
+console.log('\nOK: all ' + rows.length + ' maps pass geometry, reachability, schema, door and companion-progression checks.');

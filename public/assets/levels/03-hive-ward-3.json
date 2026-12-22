@@ -1,0 +1,282 @@
+{
+  "id": "03-hive-ward-3",
+  "order": 3,
+  "region": "SIGIL · HIVE WARD",
+  "title": "Hive Ward: Lantern Market",
+  "subtitle": "Lantern light over the Copper Ladle district",
+  "introText": "Lanterns sway over the market lanes near the Copper Ladle Soup Kitchen. A glowing door leads to The Last Cup.",
+  "winTitle": "Market secured",
+  "winStory": "The market falls quiet. Thorne Thunderhoof, a bariaur bard, trots up with a song and joins the party.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 80,
+  "recruitsCompanion": "thorne",
+  "door": {
+    "x": 406,
+    "y": 558,
+    "kind": "tavern",
+    "label": "The Last Cup"
+  },
+  "tavern": {
+    "id": "the-last-cup",
+    "name": "The Last Cup",
+    "kind": "tavern",
+    "keeper": "Bramwell",
+    "flavor": "The party's early home in the Hive: cheap ale, lantern oil, and a rented room (left, left, right — don't open the other door).",
+    "stock": [
+      "bandage",
+      "whetstone",
+      "kaedryn_manual",
+      "dargath_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "hive",
+    "bgColor": "#0b0a14",
+    "floorBase": "#24202a",
+    "floorAlt": "#2c2733",
+    "floorAccent": "#171420",
+    "wallTop": "#4a3f4c",
+    "wallFace": "#2f2833",
+    "wallTrim": "#b0864e",
+    "ambientTint": "#1a10243a",
+    "rain": true,
+    "rainColor": "#d6c6ff",
+    "lanternColor": "#ffb347",
+    "lanternSecondary": "#c46bff",
+    "lanterns": [
+      [
+        190,
+        197
+      ],
+      [
+        229,
+        490
+      ],
+      [
+        207,
+        858
+      ],
+      [
+        517,
+        190
+      ],
+      [
+        520,
+        519
+      ],
+      [
+        448,
+        838
+      ],
+      [
+        729,
+        218
+      ],
+      [
+        788,
+        498
+      ],
+      [
+        798,
+        814
+      ],
+      [
+        1044,
+        205
+      ],
+      [
+        1080,
+        516
+      ],
+      [
+        1090,
+        830
+      ],
+      [
+        1350,
+        200
+      ],
+      [
+        1319,
+        496
+      ],
+      [
+        1319,
+        855
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        300,
+        250,
+        520,
+        330
+      ],
+      [
+        300,
+        640,
+        520,
+        720
+      ],
+      [
+        700,
+        250,
+        860,
+        330
+      ],
+      [
+        700,
+        640,
+        860,
+        720
+      ],
+      [
+        1010,
+        250,
+        1230,
+        330
+      ],
+      [
+        1010,
+        640,
+        1230,
+        720
+      ],
+      [
+        560,
+        450,
+        640,
+        580
+      ],
+      [
+        900,
+        450,
+        980,
+        580
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 50,
+        "ry": 42,
+        "kind": "fountain"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "tough",
+      "x": 806,
+      "y": 198
+    },
+    {
+      "type": "tough",
+      "x": 646,
+      "y": 238
+    },
+    {
+      "type": "rat",
+      "x": 1366,
+      "y": 658
+    },
+    {
+      "type": "rat",
+      "x": 966,
+      "y": 258
+    },
+    {
+      "type": "imp",
+      "x": 426,
+      "y": 838
+    },
+    {
+      "type": "imp",
+      "x": 1306,
+      "y": 478
+    },
+    {
+      "type": "cultist",
+      "name": "Alley Bravo",
+      "x": 846,
+      "y": 478
+    },
+    {
+      "type": "tough",
+      "name": "Market Enforcer",
+      "hp": 5,
+      "x": 586,
+      "y": 818
+    }
+  ],
+  "chests": [
+    {
+      "x": 566,
+      "y": 318,
+      "gold": 17,
+      "xp": 16,
+      "trinket": "sigil_token"
+    },
+    {
+      "x": 706,
+      "y": 438,
+      "gold": 19,
+      "xp": 16
+    },
+    {
+      "x": 1106,
+      "y": 838,
+      "gold": 21,
+      "xp": 16,
+      "trinket": "sigil_token"
+    },
+    {
+      "x": 906,
+      "y": 818,
+      "gold": 23,
+      "xp": 16
+    },
+    {
+      "x": 1206,
+      "y": 178,
+      "gold": 25,
+      "xp": 16,
+      "trinket": "sigil_token"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 526,
+      "y": 458
+    },
+    {
+      "x": 766,
+      "y": 598
+    },
+    {
+      "x": 1386,
+      "y": 798
+    },
+    {
+      "x": 1066,
+      "y": 558
+    }
+  ]
+}

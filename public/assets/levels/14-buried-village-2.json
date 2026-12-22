@@ -1,0 +1,285 @@
+{
+  "id": "14-buried-village-2",
+  "order": 14,
+  "region": "SIGIL · BURIED VILLAGE",
+  "title": "Buried Village: Granny's Quarter",
+  "subtitle": "Planar hounds and shadow stalkers",
+  "introText": "Near Granny Gristlebones' tattoo parlor, planar hounds and shadow stalkers prowl the quarter.",
+  "winTitle": "Quarter cleared",
+  "winStory": "Granny Gristlebones offers her Bonescribe Marks — for a price.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 190,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 426,
+    "y": 518,
+    "kind": "tavern",
+    "label": "Granny Gristlebones' Parlor"
+  },
+  "tavern": {
+    "id": "grannys-parlor",
+    "name": "Granny Gristlebones' Parlor",
+    "kind": "tavern",
+    "keeper": "Granny Gristlebones",
+    "flavor": "A green hag's tattoo parlor: ink, bone needles, and charms tucked between the jars.",
+    "stock": [
+      "bandage",
+      "planar_ward",
+      "whetstone",
+      "dargath_manual",
+      "thorne_manual",
+      "ocosc_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "buried",
+    "bgColor": "#0a080d",
+    "floorBase": "#221d26",
+    "floorAlt": "#2a2430",
+    "floorAccent": "#16121a",
+    "wallTop": "#433a4c",
+    "wallFace": "#2b2532",
+    "wallTrim": "#9a6fa0",
+    "ambientTint": "#1c0e2440",
+    "rain": false,
+    "rainColor": "#b9c6d8",
+    "lanternColor": "#c77dff",
+    "lanternSecondary": "#e0a050",
+    "lanterns": [
+      [
+        173,
+        199
+      ],
+      [
+        227,
+        542
+      ],
+      [
+        191,
+        817
+      ],
+      [
+        472,
+        178
+      ],
+      [
+        449,
+        524
+      ],
+      [
+        497,
+        819
+      ],
+      [
+        787,
+        203
+      ],
+      [
+        778,
+        507
+      ],
+      [
+        743,
+        816
+      ],
+      [
+        1048,
+        215
+      ],
+      [
+        1060,
+        504
+      ],
+      [
+        1053,
+        823
+      ],
+      [
+        1380,
+        200
+      ],
+      [
+        1366,
+        491
+      ],
+      [
+        1320,
+        835
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        380,
+        300,
+        560,
+        480
+      ],
+      [
+        980,
+        300,
+        1160,
+        480
+      ],
+      [
+        380,
+        560,
+        560,
+        740
+      ],
+      [
+        980,
+        560,
+        1160,
+        740
+      ],
+      [
+        700,
+        420,
+        840,
+        610
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 250,
+        "rx": 34,
+        "ry": 30,
+        "kind": "brazier"
+      },
+      {
+        "x": 768,
+        "y": 780,
+        "rx": 34,
+        "ry": 30,
+        "kind": "brazier"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "wererat",
+      "name": "Planar Hound",
+      "hp": 5,
+      "x": 526,
+      "y": 218
+    },
+    {
+      "type": "wererat",
+      "name": "Planar Hound",
+      "hp": 5,
+      "x": 806,
+      "y": 718
+    },
+    {
+      "type": "shadow",
+      "name": "Shadow Stalker",
+      "x": 1246,
+      "y": 498
+    },
+    {
+      "type": "shadow",
+      "name": "Shadow Stalker",
+      "x": 586,
+      "y": 738
+    },
+    {
+      "type": "shadow",
+      "name": "Shadow Stalker",
+      "x": 566,
+      "y": 518
+    },
+    {
+      "type": "fiend",
+      "x": 986,
+      "y": 198
+    },
+    {
+      "type": "tough",
+      "name": "Alley Cutthroat",
+      "x": 746,
+      "y": 338
+    },
+    {
+      "type": "wererat",
+      "name": "Planar Hound",
+      "x": 686,
+      "y": 818
+    },
+    {
+      "type": "shadow",
+      "name": "Shadow Stalker",
+      "x": 326,
+      "y": 178
+    }
+  ],
+  "chests": [
+    {
+      "x": 306,
+      "y": 658,
+      "gold": 28,
+      "xp": 22,
+      "trinket": "sigil_token"
+    },
+    {
+      "x": 266,
+      "y": 338,
+      "gold": 30,
+      "xp": 22
+    },
+    {
+      "x": 166,
+      "y": 778,
+      "gold": 32,
+      "xp": 22,
+      "trinket": "sigil_token"
+    },
+    {
+      "x": 646,
+      "y": 238,
+      "gold": 34,
+      "xp": 22
+    },
+    {
+      "x": 826,
+      "y": 398,
+      "gold": 36,
+      "xp": 22,
+      "trinket": "sigil_token"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 666,
+      "y": 738
+    },
+    {
+      "x": 1206,
+      "y": 298
+    },
+    {
+      "x": 1366,
+      "y": 238
+    },
+    {
+      "x": 666,
+      "y": 398
+    }
+  ]
+}

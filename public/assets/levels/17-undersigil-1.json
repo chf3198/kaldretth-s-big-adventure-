@@ -1,0 +1,276 @@
+{
+  "id": "17-undersigil-1",
+  "order": 17,
+  "region": "UNDERSIGIL",
+  "title": "Undersigil: The Plea Statue",
+  "subtitle": "Necrotic webs and cave lurkers",
+  "introText": "Descending into Undersigil, the party passes the plea statue, where necrotic webs and cave lurkers wait in the dark.",
+  "winTitle": "Plea statue passed",
+  "winStory": "The webs burn away. Somewhere below, a planar rift may chime with a rare chance.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 220,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 406,
+    "y": 558,
+    "kind": "camp",
+    "label": "Plea Statue Camp"
+  },
+  "tavern": {
+    "id": "plea-statue-camp",
+    "name": "Plea Statue Camp",
+    "kind": "camp",
+    "keeper": "Undersigil Pilgrim",
+    "flavor": "A small camp at the foot of the plea statue. Someone carved 'Justice is punishment!' into the stone.",
+    "stock": [
+      "bandage",
+      "whetstone",
+      "planar_ward",
+      "ocosc_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "cavern",
+    "bgColor": "#06060a",
+    "floorBase": "#1a1820",
+    "floorAlt": "#211e28",
+    "floorAccent": "#100f15",
+    "wallTop": "#34303e",
+    "wallFace": "#211e29",
+    "wallTrim": "#5e566e",
+    "ambientTint": "#08060e48",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#b08cff",
+    "lanternSecondary": "#6a4fa0",
+    "lanterns": [
+      [
+        226,
+        186
+      ],
+      [
+        198,
+        505
+      ],
+      [
+        197,
+        811
+      ],
+      [
+        509,
+        202
+      ],
+      [
+        475,
+        489
+      ],
+      [
+        443,
+        815
+      ],
+      [
+        777,
+        212
+      ],
+      [
+        781,
+        498
+      ],
+      [
+        792,
+        851
+      ],
+      [
+        1060,
+        200
+      ],
+      [
+        1071,
+        490
+      ],
+      [
+        1090,
+        803
+      ],
+      [
+        1317,
+        212
+      ],
+      [
+        1325,
+        491
+      ],
+      [
+        1368,
+        835
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        618,
+        472,
+        918,
+        522
+      ],
+      [
+        300,
+        250,
+        420,
+        420
+      ],
+      [
+        1120,
+        600,
+        1240,
+        780
+      ],
+      [
+        1120,
+        250,
+        1240,
+        420
+      ],
+      [
+        300,
+        600,
+        420,
+        780
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 400,
+        "rx": 40,
+        "ry": 60,
+        "kind": "altar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "shadow",
+      "name": "Necrotic Web",
+      "x": 506,
+      "y": 558
+    },
+    {
+      "type": "shadow",
+      "name": "Necrotic Web",
+      "x": 486,
+      "y": 238
+    },
+    {
+      "type": "shadow",
+      "name": "Necrotic Web",
+      "x": 946,
+      "y": 278
+    },
+    {
+      "type": "wererat",
+      "name": "Cave Lurker",
+      "hp": 5,
+      "x": 966,
+      "y": 758
+    },
+    {
+      "type": "wererat",
+      "name": "Cave Lurker",
+      "hp": 5,
+      "x": 1166,
+      "y": 198
+    },
+    {
+      "type": "vargouille",
+      "x": 906,
+      "y": 578
+    },
+    {
+      "type": "fiend",
+      "x": 406,
+      "y": 858
+    },
+    {
+      "type": "wererat",
+      "name": "Cave Lurker",
+      "x": 966,
+      "y": 638
+    },
+    {
+      "type": "shadow",
+      "name": "Necrotic Web",
+      "x": 726,
+      "y": 638
+    }
+  ],
+  "chests": [
+    {
+      "x": 946,
+      "y": 478,
+      "gold": 31,
+      "xp": 23,
+      "trinket": "ledger_rubbing"
+    },
+    {
+      "x": 886,
+      "y": 198,
+      "gold": 33,
+      "xp": 23
+    },
+    {
+      "x": 1106,
+      "y": 478,
+      "gold": 35,
+      "xp": 23,
+      "trinket": "ledger_rubbing"
+    },
+    {
+      "x": 126,
+      "y": 698,
+      "gold": 37,
+      "xp": 23
+    },
+    {
+      "x": 486,
+      "y": 418,
+      "gold": 39,
+      "xp": 23,
+      "trinket": "ledger_rubbing"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 586,
+      "y": 618
+    },
+    {
+      "x": 946,
+      "y": 858
+    },
+    {
+      "x": 766,
+      "y": 758
+    },
+    {
+      "x": 166,
+      "y": 178
+    }
+  ]
+}

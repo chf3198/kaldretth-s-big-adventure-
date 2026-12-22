@@ -1,0 +1,310 @@
+{
+  "id": "28-ancient-tomb-2",
+  "order": 28,
+  "region": "ANCIENT TOMB · SANCTUM",
+  "title": "Ancient Tomb: The Crystalline Heart",
+  "subtitle": "Tomb guardians beyond the star-and-moon coffins",
+  "introText": "Deeper in the tomb, greater undead guard the way to the crystalline heart the Quiet Prince asked for.",
+  "winTitle": "Crystalline heart found",
+  "winStory": "The crystalline heart is recovered for the Quiet Prince. Mother Husk's invitation still lies ahead.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 330,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 406,
+    "y": 558,
+    "kind": "camp",
+    "label": "Heart Sanctum Camp"
+  },
+  "tavern": {
+    "id": "heart-sanctum-camp",
+    "name": "Heart Sanctum Camp",
+    "kind": "camp",
+    "keeper": "Tomb Keeper",
+    "flavor": "A still camp beside the sanctum, lit by the green glow of old crystal.",
+    "stock": [
+      "bandage",
+      "planar_ward",
+      "whetstone",
+      "thorne_manual",
+      "cog_manual",
+      "ocosc_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "ancient",
+    "bgColor": "#060a08",
+    "floorBase": "#18221c",
+    "floorAlt": "#1e2a22",
+    "floorAccent": "#0f1612",
+    "wallTop": "#34463a",
+    "wallFace": "#21302a",
+    "wallTrim": "#7fd6a0",
+    "ambientTint": "#08180e48",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#7fffc0",
+    "lanternSecondary": "#ffd27a",
+    "lanterns": [
+      [
+        174,
+        207
+      ],
+      [
+        176,
+        516
+      ],
+      [
+        236,
+        845
+      ],
+      [
+        462,
+        174
+      ],
+      [
+        456,
+        522
+      ],
+      [
+        499,
+        848
+      ],
+      [
+        781,
+        173
+      ],
+      [
+        755,
+        491
+      ],
+      [
+        778,
+        810
+      ],
+      [
+        1036,
+        198
+      ],
+      [
+        1044,
+        494
+      ],
+      [
+        1023,
+        826
+      ],
+      [
+        1330,
+        164
+      ],
+      [
+        1312,
+        508
+      ],
+      [
+        1340,
+        844
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        508,
+        302,
+        548,
+        722
+      ],
+      [
+        988,
+        302,
+        1028,
+        722
+      ],
+      [
+        508,
+        262,
+        688,
+        302
+      ],
+      [
+        848,
+        262,
+        1028,
+        302
+      ],
+      [
+        508,
+        722,
+        688,
+        762
+      ],
+      [
+        848,
+        722,
+        1028,
+        762
+      ],
+      [
+        300,
+        220,
+        420,
+        300
+      ],
+      [
+        1120,
+        730,
+        1260,
+        810
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 54,
+        "ry": 46,
+        "kind": "altar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "bone",
+      "name": "Tomb Guardian",
+      "hp": 8,
+      "x": 1066,
+      "y": 318
+    },
+    {
+      "type": "bone",
+      "name": "Tomb Guardian",
+      "hp": 8,
+      "x": 1206,
+      "y": 638
+    },
+    {
+      "type": "dustman",
+      "name": "Greater Undead",
+      "hp": 7,
+      "x": 666,
+      "y": 578
+    },
+    {
+      "type": "shadow",
+      "name": "Incorporeal Guardian",
+      "hp": 6,
+      "x": 846,
+      "y": 698
+    },
+    {
+      "type": "shadow",
+      "name": "Incorporeal Guardian",
+      "hp": 6,
+      "x": 1026,
+      "y": 858
+    },
+    {
+      "type": "fiend",
+      "x": 966,
+      "y": 398
+    },
+    {
+      "type": "ooze",
+      "name": "Noxious Guardian",
+      "hp": 7,
+      "x": 186,
+      "y": 218
+    },
+    {
+      "type": "bone",
+      "name": "Tomb Guardian",
+      "hp": 8,
+      "x": 846,
+      "y": 498
+    },
+    {
+      "type": "cultist",
+      "name": "Mother Husk's Ghoul",
+      "hp": 6,
+      "x": 1326,
+      "y": 358
+    },
+    {
+      "type": "cultist",
+      "name": "Mother Husk's Ghoul",
+      "hp": 6,
+      "x": 1286,
+      "y": 758
+    }
+  ],
+  "chests": [
+    {
+      "x": 1226,
+      "y": 338,
+      "gold": 42,
+      "xp": 29,
+      "trinket": "crystalline_shard"
+    },
+    {
+      "x": 666,
+      "y": 818,
+      "gold": 44,
+      "xp": 29
+    },
+    {
+      "x": 1406,
+      "y": 778,
+      "gold": 46,
+      "xp": 29,
+      "trinket": "crystalline_shard"
+    },
+    {
+      "x": 826,
+      "y": 238,
+      "gold": 48,
+      "xp": 29
+    },
+    {
+      "x": 446,
+      "y": 458,
+      "gold": 50,
+      "xp": 29,
+      "trinket": "crystalline_shard"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 466,
+      "y": 298
+    },
+    {
+      "x": 286,
+      "y": 158
+    },
+    {
+      "x": 1206,
+      "y": 258
+    },
+    {
+      "x": 1266,
+      "y": 478
+    }
+  ]
+}

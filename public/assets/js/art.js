@@ -579,6 +579,20 @@ const Art=(()=>{
     '....kCHHCk....',
     '.....kkkk.....'
   ]);
+  // Ocosc: Earth Genasi (stone-brown skin, ochre crystal crest, earthen robes)
+  makeCompanion('comp_ocosc',{k:'#120c08',H:'#6e4a2e',S:'#a8703f',A:'#4a3a2a',B:'#b8864a',L:'#3a2a1c',C:'#e8c27a'},[
+    '......kk......',
+    '.....kCCk.....',
+    '....kCCCCk....',
+    '.....kkkk.....'
+  ]);
+  // One of Many: Myconid Druid (broad violet-tan mushroom cap, pale stalk body, teal spores)
+  makeCompanion('comp_many',{k:'#0c0a10',H:'#7a5a8c',S:'#d8ccb0',A:'#3f6b5a',B:'#6fb89a',L:'#8c8068',C:'#b48cd0'},[
+    '..kkkkkkkkkk..',
+    '.kCHHCCHHHCCk.',
+    'kCHHHHHHHHHHCk',
+    '.kkkkkkkkkkkk.'
+  ]);
 
   return {pics,hearts,set,mk,colors}
 })();

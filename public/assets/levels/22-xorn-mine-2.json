@@ -1,0 +1,298 @@
+{
+  "id": "22-xorn-mine-2",
+  "order": 22,
+  "region": "UNDERSIGIL · XORN MINE",
+  "title": "Xorn Mine: Silverite Veins",
+  "subtitle": "Rescue the Xornlet from the voidstone elementals",
+  "introText": "Silverite veins glitter in the walls. A trapped Xornlet needs rescue from the voidstone elementals.",
+  "winTitle": "Xornlet rescued",
+  "winStory": "The Xorn family thanks the party with silverite, voidstone, and a 500 gp ruby.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 270,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 406,
+    "y": 458,
+    "kind": "camp",
+    "label": "Xorn Hollow Camp"
+  },
+  "tavern": {
+    "id": "xorn-hollow-camp",
+    "name": "Xorn Hollow Camp",
+    "kind": "camp",
+    "keeper": "Xorn Elder",
+    "flavor": "A hollow carved by xorn, lined with glinting silverite.",
+    "stock": [
+      "bandage",
+      "planar_ward",
+      "whetstone",
+      "dargath_manual",
+      "cog_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "mine",
+    "bgColor": "#06080a",
+    "floorBase": "#1a2026",
+    "floorAlt": "#212930",
+    "floorAccent": "#101519",
+    "wallTop": "#36424c",
+    "wallFace": "#222c34",
+    "wallTrim": "#9fc4d8",
+    "ambientTint": "#08141c44",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#bfe8ff",
+    "lanternSecondary": "#ffc164",
+    "lanterns": [
+      [
+        177,
+        175
+      ],
+      [
+        163,
+        521
+      ],
+      [
+        217,
+        811
+      ],
+      [
+        455,
+        207
+      ],
+      [
+        484,
+        532
+      ],
+      [
+        450,
+        814
+      ],
+      [
+        762,
+        163
+      ],
+      [
+        768,
+        520
+      ],
+      [
+        750,
+        859
+      ],
+      [
+        1090,
+        203
+      ],
+      [
+        1075,
+        527
+      ],
+      [
+        1026,
+        836
+      ],
+      [
+        1302,
+        197
+      ],
+      [
+        1333,
+        501
+      ],
+      [
+        1353,
+        812
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        300,
+        220,
+        520,
+        300
+      ],
+      [
+        700,
+        180,
+        900,
+        250
+      ],
+      [
+        1100,
+        260,
+        1300,
+        340
+      ],
+      [
+        240,
+        560,
+        420,
+        640
+      ],
+      [
+        600,
+        480,
+        860,
+        560
+      ],
+      [
+        1040,
+        600,
+        1260,
+        680
+      ],
+      [
+        480,
+        780,
+        700,
+        850
+      ],
+      [
+        900,
+        800,
+        1120,
+        870
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 36,
+        "ry": 30,
+        "kind": "brazier"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "bone",
+      "name": "Voidstone Elemental",
+      "hp": 7,
+      "x": 906,
+      "y": 698
+    },
+    {
+      "type": "bone",
+      "name": "Voidstone Elemental",
+      "hp": 7,
+      "x": 1046,
+      "y": 558
+    },
+    {
+      "type": "ooze",
+      "name": "Voidstone Elemental",
+      "hp": 7,
+      "x": 126,
+      "y": 678
+    },
+    {
+      "type": "wererat",
+      "name": "Carrion Crawler",
+      "x": 786,
+      "y": 298
+    },
+    {
+      "type": "wererat",
+      "name": "Carrion Crawler",
+      "x": 686,
+      "y": 658
+    },
+    {
+      "type": "shadow",
+      "name": "Tunnel Stalker",
+      "x": 526,
+      "y": 378
+    },
+    {
+      "type": "planar_imp",
+      "x": 1366,
+      "y": 418
+    },
+    {
+      "type": "bone",
+      "name": "Voidstone Elemental",
+      "hp": 7,
+      "x": 1406,
+      "y": 578
+    },
+    {
+      "type": "shadow",
+      "name": "Tunnel Stalker",
+      "x": 986,
+      "y": 498
+    }
+  ],
+  "chests": [
+    {
+      "x": 1006,
+      "y": 398,
+      "gold": 36,
+      "xp": 26,
+      "trinket": "silverite_shard"
+    },
+    {
+      "x": 1386,
+      "y": 678,
+      "gold": 38,
+      "xp": 26
+    },
+    {
+      "x": 666,
+      "y": 158,
+      "gold": 40,
+      "xp": 26,
+      "trinket": "silverite_shard"
+    },
+    {
+      "x": 146,
+      "y": 818,
+      "gold": 42,
+      "xp": 26
+    },
+    {
+      "x": 306,
+      "y": 838,
+      "gold": 44,
+      "xp": 26,
+      "trinket": "silverite_shard"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 446,
+      "y": 178
+    },
+    {
+      "x": 506,
+      "y": 618
+    },
+    {
+      "x": 1286,
+      "y": 498
+    },
+    {
+      "x": 386,
+      "y": 338
+    }
+  ]
+}

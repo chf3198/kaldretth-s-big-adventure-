@@ -217,7 +217,7 @@ export function validateSaveSnapshot(
     };
   };
   const unlockedTaverns = Array.isArray(rawCamp.unlockedTaverns)
-    ? rawCamp.unlockedTaverns.map(cleanTavern).filter((x): x is NonNullable<typeof x> => x !== null).slice(0, 20)
+    ? rawCamp.unlockedTaverns.map(cleanTavern).filter((x): x is NonNullable<typeof x> => x !== null).slice(0, 40)
     : [];
 
   const cleanCampaign: SaveSnapshotV2["campaign"] = {
@@ -233,7 +233,9 @@ export function validateSaveSnapshot(
     maxCompanionSlots: typeof rawCamp.maxCompanionSlots === "number" && Number.isInteger(rawCamp.maxCompanionSlots) && rawCamp.maxCompanionSlots >= 1 && rawCamp.maxCompanionSlots <= 3 ? rawCamp.maxCompanionSlots : 1,
     upgrades: cleanNumMap(rawCamp.upgrades, 30),
     trinkets: cleanNumMap(rawCamp.trinkets, 30),
-    unlockedTaverns,
+    unlockedTaverns: unlockedTaverns.slice(0, 40),
+    slot2Unlocked: rawCamp.slot2Unlocked === true,
+    slot2Source: rawCamp.slot2Unlocked === true ? "rift" : null,
     latestTavern: cleanTavern(rawCamp.latestTavern) || (unlockedTaverns.length ? unlockedTaverns[unlockedTaverns.length - 1] : null),
     totalKills: typeof rawCamp.totalKills === "number" && Number.isInteger(rawCamp.totalKills) && rawCamp.totalKills >= 0 ? rawCamp.totalKills : p.kills,
     totalLooted: typeof rawCamp.totalLooted === "number" && Number.isInteger(rawCamp.totalLooted) && rawCamp.totalLooted >= 0 ? rawCamp.totalLooted : p.looted,

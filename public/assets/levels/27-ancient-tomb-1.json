@@ -1,0 +1,299 @@
+{
+  "id": "27-ancient-tomb-1",
+  "order": 27,
+  "region": "ANCIENT TOMB",
+  "title": "Ancient Tomb: Star-and-Moon Coffins",
+  "subtitle": "Possessing ghosts and noxious guardians",
+  "introText": "The ancient tomb opens on its own. Three star-and-moon coffins wait, with possessing ghosts and noxious guardians.",
+  "winTitle": "Coffins opened",
+  "winStory": "Silver, gold and ancient coins glitter among the coffins — but the crystalline heart is further in.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 320,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 406,
+    "y": 558,
+    "kind": "camp",
+    "label": "Tomb Antechamber Camp"
+  },
+  "tavern": {
+    "id": "tomb-antechamber",
+    "name": "Tomb Antechamber Camp",
+    "kind": "camp",
+    "keeper": "Skeleton Archivist",
+    "flavor": "An antechamber where a skeleton archivist records family lines, first regrets, and preferred burials.",
+    "stock": [
+      "bandage",
+      "whetstone",
+      "planar_ward",
+      "kaedryn_manual",
+      "dargath_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "ancient",
+    "bgColor": "#070608",
+    "floorBase": "#1e1a1c",
+    "floorAlt": "#262123",
+    "floorAccent": "#131012",
+    "wallTop": "#3c3438",
+    "wallFace": "#262023",
+    "wallTrim": "#a89060",
+    "ambientTint": "#0e0a0c48",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#ffd27a",
+    "lanternSecondary": "#a89060",
+    "lanterns": [
+      [
+        221,
+        204
+      ],
+      [
+        195,
+        500
+      ],
+      [
+        185,
+        804
+      ],
+      [
+        448,
+        176
+      ],
+      [
+        509,
+        503
+      ],
+      [
+        472,
+        823
+      ],
+      [
+        779,
+        171
+      ],
+      [
+        759,
+        540
+      ],
+      [
+        758,
+        831
+      ],
+      [
+        1029,
+        206
+      ],
+      [
+        1093,
+        523
+      ],
+      [
+        1030,
+        839
+      ],
+      [
+        1354,
+        209
+      ],
+      [
+        1353,
+        529
+      ],
+      [
+        1306,
+        842
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        560,
+        128,
+        594,
+        200
+      ],
+      [
+        560,
+        360,
+        594,
+        660
+      ],
+      [
+        560,
+        820,
+        594,
+        896
+      ],
+      [
+        1000,
+        128,
+        1034,
+        200
+      ],
+      [
+        1000,
+        360,
+        1034,
+        660
+      ],
+      [
+        1000,
+        820,
+        1034,
+        896
+      ],
+      [
+        640,
+        470,
+        920,
+        510
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 30,
+        "ry": 60,
+        "kind": "altar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "shadow",
+      "name": "Possessing Ghost",
+      "hp": 6,
+      "x": 1186,
+      "y": 258
+    },
+    {
+      "type": "shadow",
+      "name": "Possessing Ghost",
+      "hp": 6,
+      "x": 766,
+      "y": 698
+    },
+    {
+      "type": "fiend",
+      "name": "Possessing Ghost",
+      "x": 726,
+      "y": 258
+    },
+    {
+      "type": "ooze",
+      "name": "Noxious Guardian",
+      "hp": 7,
+      "x": 1106,
+      "y": 418
+    },
+    {
+      "type": "ooze",
+      "name": "Noxious Guardian",
+      "hp": 7,
+      "x": 1266,
+      "y": 338
+    },
+    {
+      "type": "bone",
+      "name": "Tomb Guardian",
+      "hp": 7,
+      "x": 746,
+      "y": 438
+    },
+    {
+      "type": "bone",
+      "name": "Tomb Guardian",
+      "hp": 7,
+      "x": 926,
+      "y": 598
+    },
+    {
+      "type": "shadow",
+      "name": "Possessing Ghost",
+      "x": 1406,
+      "y": 358
+    },
+    {
+      "type": "vargouille",
+      "x": 1026,
+      "y": 738
+    },
+    {
+      "type": "bone",
+      "x": 706,
+      "y": 758
+    }
+  ],
+  "chests": [
+    {
+      "x": 566,
+      "y": 318,
+      "gold": 41,
+      "xp": 28,
+      "trinket": "nation_relic"
+    },
+    {
+      "x": 646,
+      "y": 598,
+      "gold": 43,
+      "xp": 28
+    },
+    {
+      "x": 826,
+      "y": 218,
+      "gold": 45,
+      "xp": 28,
+      "trinket": "nation_relic"
+    },
+    {
+      "x": 1106,
+      "y": 538,
+      "gold": 47,
+      "xp": 28
+    },
+    {
+      "x": 1386,
+      "y": 678,
+      "gold": 49,
+      "xp": 28,
+      "trinket": "nation_relic"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 1266,
+      "y": 618
+    },
+    {
+      "x": 206,
+      "y": 258
+    },
+    {
+      "x": 946,
+      "y": 198
+    },
+    {
+      "x": 606,
+      "y": 238
+    }
+  ]
+}

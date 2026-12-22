@@ -1,0 +1,284 @@
+{
+  "id": "12-sigil-sewers",
+  "order": 12,
+  "region": "SIGIL · SEWERS",
+  "title": "Sigil Sewers: The Cleansifier",
+  "subtitle": "Otyugh, water elemental and sewer rats",
+  "introText": "Below the streets, Cog repairs the Dabus cleansifier while an otyugh, a water elemental and swarms of sewer rats close in.",
+  "winTitle": "Cleansifier repaired",
+  "winStory": "The cleansifier churns again. A silent Dabus gives Cog the Medallion of the Silent Mason.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 170,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 406,
+    "y": 558,
+    "kind": "camp",
+    "label": "Dabus Maintenance Alcove"
+  },
+  "tavern": {
+    "id": "dabus-alcove",
+    "name": "Dabus Maintenance Alcove",
+    "kind": "camp",
+    "keeper": "Silent Dabus",
+    "flavor": "A dry alcove beside the cleansifier, where floating Dabus words only Cog can see drift overhead.",
+    "stock": [
+      "bandage",
+      "planar_ward",
+      "whetstone",
+      "thorne_manual",
+      "ocosc_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "sewers",
+    "bgColor": "#061012",
+    "floorBase": "#17292a",
+    "floorAlt": "#1e3434",
+    "floorAccent": "#0e1d1e",
+    "wallTop": "#2f4a48",
+    "wallFace": "#1c3030",
+    "wallTrim": "#6b8f7a",
+    "ambientTint": "#081c1a40",
+    "rain": true,
+    "rainColor": "#8be0c8",
+    "lanternColor": "#ffb84d",
+    "lanternSecondary": "#4fd6a7",
+    "lanterns": [
+      [
+        220,
+        177
+      ],
+      [
+        227,
+        524
+      ],
+      [
+        204,
+        809
+      ],
+      [
+        488,
+        160
+      ],
+      [
+        487,
+        512
+      ],
+      [
+        475,
+        841
+      ],
+      [
+        786,
+        204
+      ],
+      [
+        804,
+        496
+      ],
+      [
+        799,
+        800
+      ],
+      [
+        1099,
+        169
+      ],
+      [
+        1076,
+        505
+      ],
+      [
+        1040,
+        821
+      ],
+      [
+        1326,
+        163
+      ],
+      [
+        1373,
+        534
+      ],
+      [
+        1325,
+        804
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        300,
+        128,
+        340,
+        420
+      ],
+      [
+        300,
+        600,
+        340,
+        896
+      ],
+      [
+        600,
+        300,
+        640,
+        760
+      ],
+      [
+        900,
+        128,
+        940,
+        440
+      ],
+      [
+        900,
+        620,
+        940,
+        896
+      ],
+      [
+        1180,
+        300,
+        1220,
+        740
+      ]
+    ],
+    "circles": [
+      {
+        "x": 770,
+        "y": 512,
+        "rx": 56,
+        "ry": 48,
+        "kind": "cistern"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "ooze",
+      "name": "Otyugh",
+      "hp": 9,
+      "xp": 80,
+      "power": 3,
+      "x": 1166,
+      "y": 798
+    },
+    {
+      "type": "shadow",
+      "name": "Water Elemental",
+      "hp": 6,
+      "style": "melee",
+      "x": 1286,
+      "y": 858
+    },
+    {
+      "type": "rat",
+      "name": "Sewer Rat",
+      "x": 1406,
+      "y": 458
+    },
+    {
+      "type": "rat",
+      "name": "Sewer Rat",
+      "x": 406,
+      "y": 378
+    },
+    {
+      "type": "rat",
+      "name": "Sewer Rat",
+      "x": 446,
+      "y": 238
+    },
+    {
+      "type": "wererat",
+      "x": 846,
+      "y": 198
+    },
+    {
+      "type": "ooze",
+      "x": 706,
+      "y": 358
+    },
+    {
+      "type": "planar_imp",
+      "x": 1066,
+      "y": 198
+    },
+    {
+      "type": "rat",
+      "name": "Sewer Rat",
+      "x": 1146,
+      "y": 658
+    }
+  ],
+  "chests": [
+    {
+      "x": 446,
+      "y": 758,
+      "gold": 26,
+      "xp": 21,
+      "trinket": "silverite_shard"
+    },
+    {
+      "x": 826,
+      "y": 838,
+      "gold": 28,
+      "xp": 21
+    },
+    {
+      "x": 1386,
+      "y": 618,
+      "gold": 30,
+      "xp": 21,
+      "trinket": "silverite_shard"
+    },
+    {
+      "x": 1326,
+      "y": 538,
+      "gold": 32,
+      "xp": 21
+    },
+    {
+      "x": 666,
+      "y": 558,
+      "gold": 34,
+      "xp": 21,
+      "trinket": "silverite_shard"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 966,
+      "y": 538
+    },
+    {
+      "x": 686,
+      "y": 798
+    },
+    {
+      "x": 1386,
+      "y": 798
+    },
+    {
+      "x": 1406,
+      "y": 318
+    }
+  ]
+}

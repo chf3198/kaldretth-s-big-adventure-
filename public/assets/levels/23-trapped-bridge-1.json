@@ -1,0 +1,285 @@
+{
+  "id": "23-trapped-bridge-1",
+  "order": 23,
+  "region": "UNDERSIGIL · CROSSING",
+  "title": "Undersigil Crossing: Lightning Bridge",
+  "subtitle": "Arcane sentinels and an invisible stalker",
+  "introText": "A bridge crackles with lightning traps. Arcane sentinels guard it, and an invisible stalker hunts the crossing.",
+  "winTitle": "Bridge crossed",
+  "winStory": "The traps go still. Beyond the bridge, a gate leads onward.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 280,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 406,
+    "y": 558,
+    "kind": "camp",
+    "label": "Bridgehead Camp"
+  },
+  "tavern": {
+    "id": "bridgehead-camp",
+    "name": "Bridgehead Camp",
+    "kind": "camp",
+    "keeper": "Crossing Warden",
+    "flavor": "A sheltered camp at the bridgehead, away from the lightning.",
+    "stock": [
+      "bandage",
+      "whetstone",
+      "planar_ward",
+      "thorne_manual",
+      "ocosc_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "bridge",
+    "bgColor": "#070812",
+    "floorBase": "#1c1e30",
+    "floorAlt": "#23263c",
+    "floorAccent": "#121424",
+    "wallTop": "#3a3e5c",
+    "wallFace": "#252842",
+    "wallTrim": "#8a90d0",
+    "ambientTint": "#0a0c2c44",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#a0b8ff",
+    "lanternSecondary": "#ffffff",
+    "lanterns": [
+      [
+        197,
+        217
+      ],
+      [
+        170,
+        483
+      ],
+      [
+        235,
+        819
+      ],
+      [
+        494,
+        184
+      ],
+      [
+        507,
+        504
+      ],
+      [
+        456,
+        846
+      ],
+      [
+        752,
+        177
+      ],
+      [
+        784,
+        482
+      ],
+      [
+        756,
+        839
+      ],
+      [
+        1078,
+        217
+      ],
+      [
+        1023,
+        488
+      ],
+      [
+        1030,
+        845
+      ],
+      [
+        1363,
+        186
+      ],
+      [
+        1302,
+        514
+      ],
+      [
+        1380,
+        846
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        96,
+        300,
+        560,
+        340
+      ],
+      [
+        96,
+        690,
+        560,
+        730
+      ],
+      [
+        980,
+        300,
+        1440,
+        340
+      ],
+      [
+        980,
+        690,
+        1440,
+        730
+      ],
+      [
+        700,
+        128,
+        740,
+        300
+      ],
+      [
+        800,
+        730,
+        840,
+        896
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 30,
+        "ry": 26,
+        "kind": "brazier"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "dustman",
+      "name": "Arcane Sentinel",
+      "hp": 6,
+      "x": 866,
+      "y": 498
+    },
+    {
+      "type": "dustman",
+      "name": "Arcane Sentinel",
+      "hp": 6,
+      "x": 526,
+      "y": 638
+    },
+    {
+      "type": "bone",
+      "name": "Arcane Sentinel",
+      "hp": 7,
+      "x": 1086,
+      "y": 478
+    },
+    {
+      "type": "shadow",
+      "name": "Invisible Stalker",
+      "hp": 7,
+      "xp": 70,
+      "x": 486,
+      "y": 758
+    },
+    {
+      "type": "planar_imp",
+      "x": 626,
+      "y": 338
+    },
+    {
+      "type": "planar_imp",
+      "x": 1326,
+      "y": 658
+    },
+    {
+      "type": "fiend",
+      "x": 566,
+      "y": 278
+    },
+    {
+      "type": "dustman",
+      "name": "Arcane Sentinel",
+      "x": 126,
+      "y": 238
+    },
+    {
+      "type": "shadow",
+      "name": "Invisible Stalker",
+      "x": 526,
+      "y": 458
+    }
+  ],
+  "chests": [
+    {
+      "x": 1326,
+      "y": 838,
+      "gold": 37,
+      "xp": 26,
+      "trinket": "astral_shard"
+    },
+    {
+      "x": 1246,
+      "y": 278,
+      "gold": 39,
+      "xp": 26
+    },
+    {
+      "x": 1286,
+      "y": 498,
+      "gold": 41,
+      "xp": 26,
+      "trinket": "astral_shard"
+    },
+    {
+      "x": 926,
+      "y": 858,
+      "gold": 43,
+      "xp": 26
+    },
+    {
+      "x": 1006,
+      "y": 198,
+      "gold": 45,
+      "xp": 26,
+      "trinket": "astral_shard"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 426,
+      "y": 378
+    },
+    {
+      "x": 386,
+      "y": 758
+    },
+    {
+      "x": 286,
+      "y": 158
+    },
+    {
+      "x": 746,
+      "y": 778
+    }
+  ]
+}

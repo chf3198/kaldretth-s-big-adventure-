@@ -1,0 +1,300 @@
+{
+  "id": "04-hive-ward-4",
+  "order": 4,
+  "region": "SIGIL · HIVE WARD",
+  "title": "Hive Ward: Dabus Conduits",
+  "subtitle": "Pellas's escort through Terista's alleys",
+  "introText": "Escorting the witness Pellas Drovan through the Dabus conduits, the party walks into Terista's mercenaries.",
+  "winTitle": "Pellas delivered",
+  "winStory": "Pellas is safe. Cog, a modron fixer, and SecUnit, its steel defender, offer their services — in exchange for 'doing violence' on their behalf.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 90,
+  "recruitsCompanion": "cog",
+  "door": {
+    "x": 386,
+    "y": 618,
+    "kind": "tavern",
+    "label": "Cinder & Cask"
+  },
+  "tavern": {
+    "id": "cinder-and-cask",
+    "name": "Cinder & Cask",
+    "kind": "tavern",
+    "keeper": "Bruscilla",
+    "flavor": "Warm hearthfire and spiced cider. Bruscilla keeps sharp blades and sturdy charms behind the bar.",
+    "stock": [
+      "bandage",
+      "whetstone",
+      "planar_ward",
+      "kaedryn_manual",
+      "dargath_manual",
+      "thorne_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "hive",
+    "bgColor": "#070b14",
+    "floorBase": "#1a2230",
+    "floorAlt": "#202a3a",
+    "floorAccent": "#101722",
+    "wallTop": "#36465c",
+    "wallFace": "#23303f",
+    "wallTrim": "#6f8aa8",
+    "ambientTint": "#0a183040",
+    "rain": true,
+    "rainColor": "#bfe3ff",
+    "lanternColor": "#7fd4ff",
+    "lanternSecondary": "#ff9a38",
+    "lanterns": [
+      [
+        190,
+        179
+      ],
+      [
+        173,
+        528
+      ],
+      [
+        210,
+        830
+      ],
+      [
+        459,
+        165
+      ],
+      [
+        448,
+        483
+      ],
+      [
+        491,
+        835
+      ],
+      [
+        765,
+        211
+      ],
+      [
+        735,
+        496
+      ],
+      [
+        794,
+        834
+      ],
+      [
+        1066,
+        177
+      ],
+      [
+        1042,
+        534
+      ],
+      [
+        1033,
+        816
+      ],
+      [
+        1327,
+        220
+      ],
+      [
+        1303,
+        535
+      ],
+      [
+        1333,
+        851
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        420,
+        128,
+        454,
+        560
+      ],
+      [
+        420,
+        700,
+        454,
+        896
+      ],
+      [
+        800,
+        128,
+        834,
+        200
+      ],
+      [
+        800,
+        330,
+        834,
+        700
+      ],
+      [
+        800,
+        820,
+        834,
+        896
+      ],
+      [
+        1140,
+        128,
+        1174,
+        380
+      ],
+      [
+        1140,
+        520,
+        1174,
+        896
+      ],
+      [
+        560,
+        380,
+        800,
+        414
+      ],
+      [
+        960,
+        600,
+        1140,
+        634
+      ]
+    ],
+    "circles": [
+      {
+        "x": 620,
+        "y": 512,
+        "rx": 26,
+        "ry": 24,
+        "kind": "pillar"
+      },
+      {
+        "x": 960,
+        "y": 300,
+        "rx": 26,
+        "ry": 24,
+        "kind": "pillar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "tough",
+      "name": "Terista's Mercenary",
+      "x": 1386,
+      "y": 378
+    },
+    {
+      "type": "tough",
+      "name": "Terista's Mercenary",
+      "x": 366,
+      "y": 218
+    },
+    {
+      "type": "tough",
+      "name": "Terista's Mercenary",
+      "hp": 5,
+      "x": 946,
+      "y": 538
+    },
+    {
+      "type": "rat",
+      "x": 486,
+      "y": 298
+    },
+    {
+      "type": "imp",
+      "x": 746,
+      "y": 758
+    },
+    {
+      "type": "cultist",
+      "name": "Fine-Print Thug",
+      "x": 646,
+      "y": 738
+    },
+    {
+      "type": "imp",
+      "name": "Terista's Lookout",
+      "x": 1286,
+      "y": 778
+    },
+    {
+      "type": "cultist",
+      "x": 226,
+      "y": 758
+    }
+  ],
+  "chests": [
+    {
+      "x": 126,
+      "y": 318,
+      "gold": 18,
+      "xp": 17,
+      "trinket": "sigil_token"
+    },
+    {
+      "x": 1046,
+      "y": 498,
+      "gold": 20,
+      "xp": 17
+    },
+    {
+      "x": 726,
+      "y": 178,
+      "gold": 22,
+      "xp": 17,
+      "trinket": "sigil_token"
+    },
+    {
+      "x": 226,
+      "y": 298,
+      "gold": 24,
+      "xp": 17
+    },
+    {
+      "x": 166,
+      "y": 198,
+      "gold": 26,
+      "xp": 17,
+      "trinket": "sigil_token"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 906,
+      "y": 458
+    },
+    {
+      "x": 386,
+      "y": 438
+    },
+    {
+      "x": 766,
+      "y": 358
+    },
+    {
+      "x": 1266,
+      "y": 318
+    }
+  ]
+}

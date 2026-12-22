@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#080b17">
 <meta name="description" content="An original 16-bit Planescape adventure in Sigil. Draw your sword, recruit companions, trade in taverns, and explore modular levels.">
 <title>Kaldreth's Big Adventure</title>
-<link rel="stylesheet" href="/assets/css/game.css?v=mod2">
-<link rel="stylesheet" href="/assets/css/cloud.css?v=mod2">
+<link rel="stylesheet" href="/assets/css/game.css?v=mod3">
+<link rel="stylesheet" href="/assets/css/cloud.css?v=mod3">
 </head>
 <body>
 <main id="game" class="title">
@@ -43,11 +43,13 @@
     </button>
     <div id="location" hidden><small>SIGIL</small><strong>The Hive Ward</strong></div>
     <div id="banner" aria-live="polite" hidden></div>
+    <div id="riftHud" class="rift-hud" aria-live="polite" hidden></div>
     <div id="hint"><span><kbd>WASD</kbd> Move</span><span><kbd>Space</kbd> Swing</span><span><kbd>E</kbd> Open</span><span><kbd>H</kbd> Heal</span><span><kbd>M</kbd> Map</span></div>
     <div id="touch">
       <div id="joystick"><div id="base"><b id="stick"></b></div></div>
       <button id="bandage" class="touch-button" aria-label="Bandage"><i data-art="wrap"></i><b id="bandageCount">1</b></button>
       <button id="strike" class="touch-button" aria-label="Swing sword"><i data-art="sword"></i></button>
+      <button id="doorBtn" class="touch-button door-button" type="button" aria-label="Enter tavern or camp" hidden><span>Enter</span></button>
     </div>
   </section>
   <nav aria-label="Game options">
@@ -71,7 +73,7 @@
       </div>
       <div id="mapblock" hidden>
         <canvas id="map" width="384" height="256" aria-label="Area map"></canvas>
-        <div class="legend"><span><i></i>You</span><span><i></i>Enemy</span><span><i></i>Chest</span><span><i></i>Bandage</span></div>
+        <div class="legend"><span><i></i>You</span><span><i></i>Enemy</span><span><i></i>Chest</span><span><i></i>Bandage</span><span><i class="lg-door"></i>Tavern / camp</span><span><i class="lg-rift"></i>Planar rift</span></div>
         <p class="mission"></p>
         <div id="saveRow" hidden>
           <button id="saveBtn" class="cloud-btn" type="button">Save progress</button>
@@ -110,13 +112,13 @@
     </section>
   </div>
 </main>
-<script src="/assets/js/logo.js?v=mod2"></script>
-<script src="/assets/js/art.js?v=mod2"></script>
-<script src="/assets/js/audio.js?v=mod2"></script>
-<script src="/assets/js/levels.js?v=mod2"></script>
-<script src="/assets/js/ward.js?v=mod2"></script>
-<script src="/assets/js/scene.js?v=mod2"></script>
-<script src="/assets/js/cloud.js?v=mod2"></script>
-<script src="/assets/js/main.js?v=mod2"></script>
+<script src="/assets/js/logo.js?v=mod3"></script>
+<script src="/assets/js/art.js?v=mod3"></script>
+<script src="/assets/js/audio.js?v=mod3"></script>
+<script src="/assets/js/levels.js?v=mod3"></script>
+<script src="/assets/js/ward.js?v=mod3"></script>
+<script src="/assets/js/scene.js?v=mod3"></script>
+<script src="/assets/js/cloud.js?v=mod3"></script>
+<script src="/assets/js/main.js?v=mod3"></script>
 </body>
 </html>

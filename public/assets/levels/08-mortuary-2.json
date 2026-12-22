@@ -1,0 +1,291 @@
+{
+  "id": "08-mortuary-2",
+  "order": 8,
+  "region": "SIGIL · MORTUARY",
+  "title": "The Mortuary: Vesper's Ledger & Furnace",
+  "subtitle": "The furnace portal to Oinos",
+  "introText": "Past the Mortuary furnace — a portal to Oinos in the plains of Hades — necrotic wardens guard Vesper's ledger.",
+  "winTitle": "Ledger recovered",
+  "winStory": "Vesper is expelled. Ocosc, an earth genasi, joins the party as they leave the Mortuary.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 130,
+  "recruitsCompanion": "ocosc",
+  "door": {
+    "x": 406,
+    "y": 558,
+    "kind": "camp",
+    "label": "Mortuary Alcove Camp"
+  },
+  "tavern": {
+    "id": "mortuary-alcove-camp",
+    "name": "Mortuary Alcove Camp",
+    "kind": "camp",
+    "keeper": "Bremner",
+    "flavor": "A hidden alcove behind the receiving shelves, where Bremner lets the party rest out of sight.",
+    "stock": [
+      "bandage",
+      "planar_ward",
+      "kaedryn_manual",
+      "dargath_manual",
+      "thorne_manual",
+      "cog_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "mortuary",
+    "bgColor": "#0d0908",
+    "floorBase": "#26211e",
+    "floorAlt": "#302925",
+    "floorAccent": "#1a1513",
+    "wallTop": "#4f4640",
+    "wallFace": "#332b27",
+    "wallTrim": "#b06a3a",
+    "ambientTint": "#2a120c40",
+    "rain": false,
+    "rainColor": "#c6e2ff",
+    "lanternColor": "#ff7a2a",
+    "lanternSecondary": "#b88a44",
+    "lanterns": [
+      [
+        189,
+        183
+      ],
+      [
+        208,
+        490
+      ],
+      [
+        184,
+        845
+      ],
+      [
+        445,
+        165
+      ],
+      [
+        457,
+        497
+      ],
+      [
+        504,
+        813
+      ],
+      [
+        779,
+        201
+      ],
+      [
+        731,
+        511
+      ],
+      [
+        790,
+        829
+      ],
+      [
+        1069,
+        191
+      ],
+      [
+        1093,
+        494
+      ],
+      [
+        1071,
+        805
+      ],
+      [
+        1362,
+        174
+      ],
+      [
+        1302,
+        526
+      ],
+      [
+        1334,
+        833
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 180,
+      "y": 512
+    },
+    "walls": [
+      [
+        560,
+        330,
+        980,
+        370
+      ],
+      [
+        560,
+        650,
+        980,
+        690
+      ],
+      [
+        520,
+        330,
+        560,
+        690
+      ],
+      [
+        980,
+        330,
+        1020,
+        470
+      ],
+      [
+        980,
+        560,
+        1020,
+        690
+      ],
+      [
+        200,
+        300,
+        360,
+        340
+      ],
+      [
+        1180,
+        680,
+        1360,
+        720
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 70,
+        "ry": 58,
+        "kind": "brazier"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "dustman",
+      "x": 206,
+      "y": 858
+    },
+    {
+      "type": "dustman",
+      "x": 706,
+      "y": 578
+    },
+    {
+      "type": "bone",
+      "name": "Necrotic Warden",
+      "hp": 6,
+      "x": 526,
+      "y": 798
+    },
+    {
+      "type": "bone",
+      "name": "Necrotic Warden",
+      "hp": 6,
+      "x": 1206,
+      "y": 338
+    },
+    {
+      "type": "bone",
+      "x": 1326,
+      "y": 338
+    },
+    {
+      "type": "fiend",
+      "x": 706,
+      "y": 798
+    },
+    {
+      "type": "fiend",
+      "x": 886,
+      "y": 618
+    },
+    {
+      "type": "dustman",
+      "name": "Vesper's Guard",
+      "hp": 6,
+      "x": 366,
+      "y": 698
+    },
+    {
+      "type": "bone",
+      "x": 1206,
+      "y": 178
+    },
+    {
+      "type": "fiend",
+      "x": 1326,
+      "y": 738
+    }
+  ],
+  "chests": [
+    {
+      "x": 726,
+      "y": 278,
+      "gold": 22,
+      "xp": 19,
+      "trinket": "dustman_badge"
+    },
+    {
+      "x": 506,
+      "y": 178,
+      "gold": 24,
+      "xp": 19
+    },
+    {
+      "x": 206,
+      "y": 758,
+      "gold": 26,
+      "xp": 19,
+      "trinket": "dustman_badge"
+    },
+    {
+      "x": 1206,
+      "y": 518,
+      "gold": 28,
+      "xp": 19
+    },
+    {
+      "x": 1046,
+      "y": 238,
+      "gold": 30,
+      "xp": 19,
+      "trinket": "dustman_badge"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 1066,
+      "y": 738
+    },
+    {
+      "x": 866,
+      "y": 498
+    },
+    {
+      "x": 786,
+      "y": 618
+    },
+    {
+      "x": 366,
+      "y": 818
+    }
+  ]
+}

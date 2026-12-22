@@ -89,6 +89,14 @@ const Score=(()=>{
       case 'win':[50,57,62,65,69,74].forEach((m,i)=>n(hz(m),1.7,.10,'triangle',0,i*.14));break;
       case 'start':noise(t,.48,.28,1800,6700);[293.66,440,880].forEach((f,i)=>n(f,1,.08,'sine',0,i*.055));break;
       case 'menu':n(390,.16,.08,'triangle',511);break;
+      // Map-wide planar rift hint: bright rising bell fanfare with echoes, unmistakable over the music
+      case 'anomaly':[76,83,88,83,88,91].forEach((m,i)=>{n(hz(m),.9,.16,'triangle',0,i*.11);n(hz(m)*2,.5,.05,'sine',0,i*.11+.02);});noise(t,.7,.08,2400,7000);break;
+      case 'secret':[72,79,84,91,96].forEach((m,i)=>{n(hz(m),1.1,.15,'sine',0,i*.13);n(hz(m)*3,.35,.03,'triangle',0,i*.13+.03);});n(hz(60),1.6,.07,'triangle',0,.65);break;
+      case 'slot':[60,64,67,72,76,79,84].forEach((m,i)=>{n(hz(m),1.2,.12,'triangle',0,i*.09);n(hz(m+12),.7,.04,'sine',0,i*.09);});break;
+      case 'vanish':noise(t,.6,.16,1800,200);[79,74,69].forEach((m,i)=>n(hz(m),.5,.06,'sine',0,i*.1));break;
+      case 'door':noise(t,.3,.16,240,90);n(196,.35,.07,'triangle',147);break;
+      case 'tremor':noise(t,.45,.4,160,40);n(70,.5,.2,'sine',30);break;
+      case 'ward':[55,62,67].forEach((m,i)=>n(hz(m),.6,.07,'triangle',0,i*.06));break;
     }
   }
   function start(){unlock();playing=true;dim=false;if(ctx){music.gain.setTargetAtTime(.73,ctx.currentTime,.12);next=ctx.currentTime+.04;beat=0;sequence()}}

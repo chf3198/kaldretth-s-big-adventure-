@@ -1,7 +1,7 @@
 'use strict';
 const Levels = (() => {
-  const ASSET_V = 'mod1';
-  const LOCAL_KEY = 'kaldreth_campaign_v2';
+  const ASSET_V = 'mod3';
+  const LOCAL_KEY = 'kaldreth_campaign_v3';
   let manifest = null;
   const levelCache = new Map();
 
@@ -87,8 +87,42 @@ const Levels = (() => {
     };
   }
 
-  function normalizeCampaign(raw) {
+  // Saves made before the 28-map campaign used the old 4-level ids/indices.
+  function migrateLegacy(raw) {
+    const legacy = manifest && manifest.legacyLevelIds;
+    if (!raw || typeof raw !== 'object' || !legacy || !manifest.levels) return raw;
+    const ids = manifest.levels.map((l) => l.id);
+    const out = Object.assign({}, raw);
+    if (Array.isArray(out.completedLevels)) {
+      out.completedLevels = out.completedLevels.map((id) => legacy[id] || id);
+      const orders = out.completedLevels.map((id) => ids.indexOf(id) + 1).filter((n) => n > 0);
+      if (orders.length) out.unlockedLevels = Math.max(Number(out.unlockedLevels) || 1, Math.min(ids.length, Math.max.apply(null, orders) + 1));
+    }
+    return out;
+  }
+
+  function migrateLegacySnapshotLevel(parsed) {
+    const c = parsed.campaign;
+    const legacy = manifest && manifest.legacyLevelIds;
+    const snap = parsed.snapshot;
+    if (!c || !legacy || !snap || !snap.levelId || !legacy[snap.levelId] || !manifest.levels) return c;
+    const idx = manifest.levels.findIndex((l) => l.id === legacy[snap.levelId]);
+    if (idx < 0) return c;
+    return Object.assign({}, c, { currentLevelIndex: idx });
+  }
+
+  function legacyLevelIndex(snap) {
+    const legacy = manifest && manifest.legacyLevelIds;
+    if (!snap || !legacy || !manifest.levels) return null;
+    const id = snap.levelId && legacy[snap.levelId];
+    if (!id) return null;
+    const idx = manifest.levels.findIndex((l) => l.id === id);
+    return idx < 0 ? null : idx;
+  }
+
+  function normalizeCampaign(rawInput) {
     const c = createFreshCampaign();
+    const raw = migrateLegacy(rawInput);
     if (!raw || typeof raw !== 'object') return c;
     c.xp = Math.max(0, Math.floor(Number(raw.xp) || 0));
     c.partyLevel = getPartyLevel(c.xp);
@@ -97,10 +131,13 @@ const Levels = (() => {
     c.currentLevelIndex = Math.max(0, Math.floor(Number(raw.currentLevelIndex) || 0));
     c.unlockedLevels = Math.max(1, Math.floor(Number(raw.unlockedLevels) || 1));
     c.recruitedCompanions = Array.isArray(raw.recruitedCompanions) ? [...new Set(raw.recruitedCompanions.filter(Boolean))] : [];
-    c.maxCompanionSlots = Math.max(1, Math.min(3, Math.floor(Number(raw.maxCompanionSlots) || 1)));
-    if (manifest && c.partyLevel >= (manifest.autoSecondSlotPartyLevel || 4) && c.maxCompanionSlots < 2) {
-      c.maxCompanionSlots = 2;
-    }
+    // The 2nd companion slot is earned ONLY through the Map 17+ planar rift encounter.
+    c.slot2Unlocked = raw.slot2Unlocked === true || (Number(raw.maxCompanionSlots) >= 2 && raw.slot2Unlocked !== false && raw.slot2Source === 'rift');
+    c.maxCompanionSlots = c.slot2Unlocked ? 2 : 1;
+    // Companions join in journal order; keep the recruited list in that order.
+    const order = (manifest && manifest.companions ? manifest.companions.map((x) => x.id) : []);
+    c.recruitedCompanions = c.recruitedCompanions.filter((id) => !order.length || order.includes(id))
+      .sort((a, b) => order.indexOf(a) - order.indexOf(b));
     const active = Array.isArray(raw.activeCompanions)
       ? raw.activeCompanions.filter((id) => c.recruitedCompanions.includes(id))
       : [];
@@ -132,7 +169,7 @@ const Levels = (() => {
     const item = manifest && manifest.shopCatalog && manifest.shopCatalog[itemId];
     if (!item) return { ok: false, reason: 'Unknown item' };
     if (item.kind === 'slot') {
-      if (campaign.maxCompanionSlots >= 2) return { ok: false, reason: 'Already unlocked' };
+      return { ok: false, reason: 'Earned in the field' };
     } else if (item.kind === 'upgrade' || item.kind === 'companion_upgrade') {
       const rank = (campaign.upgrades && campaign.upgrades[itemId]) || 0;
       if (rank >= (item.maxRank || 1)) return { ok: false, reason: 'Maxed' };
@@ -152,9 +189,6 @@ const Levels = (() => {
     campaign.coins -= check.price;
     if (item.kind === 'consumable' && itemId === 'bandage') {
       campaign.cloth = (campaign.cloth || 0) + 1;
-    } else if (item.kind === 'slot') {
-      campaign.maxCompanionSlots = Math.max(campaign.maxCompanionSlots, 2);
-      campaign.upgrades[itemId] = 1;
     } else {
       campaign.upgrades[itemId] = ((campaign.upgrades && campaign.upgrades[itemId]) || 0) + 1;
     }
@@ -209,12 +243,13 @@ const Levels = (() => {
 
   function loadLocalCampaign() {
     try {
-      const raw = localStorage.getItem(LOCAL_KEY);
+      // Fall back to the pre-28-map local save once; it is migrated on normalize.
+      const raw = localStorage.getItem(LOCAL_KEY) || localStorage.getItem('kaldreth_campaign_v2');
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!parsed || !parsed.campaign) return null;
       return {
-        campaign: normalizeCampaign(parsed.campaign),
+        campaign: normalizeCampaign(migrateLegacySnapshotLevel(parsed)),
         snapshot: parsed.snapshot || null,
         savedAt: parsed.savedAt || 0
       };
@@ -244,6 +279,7 @@ const Levels = (() => {
     toggleCompanion,
     saveLocalCampaign,
     loadLocalCampaign,
-    clearLocalCampaign
+    clearLocalCampaign,
+    legacyLevelIndex
   };
 })();

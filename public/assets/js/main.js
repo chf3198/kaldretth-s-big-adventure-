@@ -8,6 +8,8 @@
  let campaign=Levels.createFreshCampaign();
  let tavernTab='companions';
  let tavernReturnTo='title';
+ let tavernStatus='';
+ let midTavern=null; // the live map's tavern/camp while visiting it mid-level
 
  function setTouch(on){touch=on;game.classList.toggle('mobile',touch);$('switch').textContent=on?'Use keyboard controls':'Use touch controls';}
  setTouch(touch);
@@ -45,7 +47,7 @@
 
  function hud(){
     let p=ward.p;
-    const totalE=ward.enemies.length,totalB=ward.boxes.length;
+    const totalE=ward.goalEnemyCount?ward.goalEnemyCount():ward.enemies.length,totalB=ward.boxes.length;
     const compNames=(ward.companions||[]).map(c=>c.def.name).join(' · ');
     const tag=[p.hp,p.maxHp,p.xp,p.partyLevel,p.gold,p.cloth,p.kills,totalE,p.looted,totalB,!!ward.near&&!ward.target,compNames].join('/');
     if(prevUi!==tag){
@@ -82,10 +84,10 @@
    if(!body)return;
    body.textContent='';
    const m=Levels.getManifest();
-   const tavern=campaign.latestTavern;
+   const tavern=midTavern||campaign.latestTavern;
    if(!tavern||!m){
      const p=document.createElement('p');p.className='cloud-note';
-     p.textContent='Clear Level 2 (The Belgroth Tombs) to unlock your first Sigil tavern.';
+     p.textContent='Find the glowing door to The Last Cup on Map 3 (Hive Ward: Lantern Market) to trade and switch companions.';
      body.appendChild(p);return;
    }
 
@@ -112,12 +114,18 @@
    body.appendChild(tabs);
 
    const statusMsg=document.createElement('p');statusMsg.className='tavern-msg';statusMsg.setAttribute('aria-live','polite');
+   statusMsg.textContent=tavernStatus;
    body.appendChild(statusMsg);
 
    const list=document.createElement('div');list.className='tavern-list';
 
    if(tavernTab==='companions'){
      const rec=campaign.recruitedCompanions||[];
+     const slotNote=document.createElement('p');slotNote.className='cloud-note tavern-slot-note';
+     slotNote.textContent=campaign.maxCompanionSlots>=2
+       ? 'Two companion slots: pick up to two companions to fight alongside Kaldreth.'
+       : 'One companion fights alongside Kaldreth. A second slot can be earned on Map 17 and beyond, when a planar rift chimes.';
+     list.appendChild(slotNote);
      if(!rec.length){
        const empty=document.createElement('p');empty.className='cloud-note';
        empty.textContent='No companions recruited yet.';list.appendChild(empty);
@@ -141,9 +149,9 @@
          btn.textContent=isActive?'Active':'Select';
          btn.onclick=()=>{
            const res=Levels.toggleCompanion(cid,campaign);
-           if(!res.ok){statusMsg.textContent=res.reason;return;}
+           if(!res.ok){tavernStatus=res.reason;statusMsg.textContent=res.reason;return;}
            Score.fx('menu');
-           statusMsg.textContent=def.name+(res.active?' is now fighting alongside Kaldreth.':' is resting at the tavern.');
+           tavernStatus=def.name+(res.active?' is now fighting alongside Kaldreth.':' is resting at the tavern.');
            renderTavern();
          };
          row.append(icon,info,btn);
@@ -170,9 +178,9 @@
        btn.textContent=check.ok?(price+'c Buy'):check.reason;
        btn.onclick=()=>{
          const res=Levels.buyItem(itemId,campaign);
-         if(!res.ok){statusMsg.textContent=res.reason;return;}
+         if(!res.ok){tavernStatus=res.reason;statusMsg.textContent=res.reason;return;}
          Score.fx('chest');
-         statusMsg.textContent='Bought '+res.item.name+' for '+res.price+' coins!';
+         tavernStatus='Bought '+res.item.name+' for '+res.price+' coins!';
          renderTavern();
          if(typeof Cloud!=='undefined')Cloud.renderAccountBar();
        };
@@ -201,7 +209,7 @@
            const res=Levels.sellTrinket(tid,campaign,false);
            if(res.ok){
              Score.fx('chest');
-             statusMsg.textContent='Sold '+def.name+' for '+res.earned+' coins!';
+             tavernStatus='Sold '+def.name+' for '+res.earned+' coins!';
              renderTavern();
              if(typeof Cloud!=='undefined')Cloud.renderAccountBar();
            }
@@ -214,9 +222,9 @@
    body.appendChild(list);
 
    // Level picker when multiple levels are unlocked
-   if(m.levels&&campaign.unlockedLevels>1){
+   if(m.levels&&campaign.unlockedLevels>1&&tavernReturnTo!=='mid'){
      const picker=document.createElement('div');picker.className='tavern-levels';
-     const lbl=document.createElement('small');lbl.textContent='Travel to unlocked area:';
+     const lbl=document.createElement('small');lbl.textContent='Campaign map: travel to an unlocked area';
      picker.appendChild(lbl);
      const row=document.createElement('div');row.className='tavern-level-btns';
      for(let i=0;i<Math.min(campaign.unlockedLevels,m.levels.length);i++){
@@ -259,14 +267,14 @@
      guide?'Controls':
      acct?'Account':
      board?'High Scores':
-     tavern?(campaign.latestTavern?campaign.latestTavern.name:'Tavern'):
+     tavern?((midTavern||campaign.latestTavern)?(midTavern||campaign.latestTavern).name:'Tavern'):
      paused?(lvl?lvl.title:'Sigil'):
      won?(lvl&&lvl.winTitle?lvl.winTitle:'Area cleared'):
      (lvl&&lvl.loseTitle?lvl.loseTitle:'Kaldreth fell');
 
    if(tavern){
      renderTavern();
-     $('primary').textContent=tavernReturnTo==='end'&&hasNext?('Enter '+m.levels[nextIdx].title):'Back';
+     $('primary').textContent=tavernReturnTo==='mid'?'Return to '+((lvl&&lvl.title)||'the map'):tavernReturnTo==='end'&&hasNext?('Enter '+m.levels[nextIdx].title):'Back';
    }else if(guide||acct||board){
      $('primary').textContent='Back';
    }else if(paused){
@@ -315,6 +323,7 @@
  }
  function back(){
    if(dialog==='guide'||dialog==='account'||dialog==='board'||dialog==='tavern'){
+     if(dialog==='tavern'&&tavernReturnTo==='mid'){leaveMidTavern();return;}
      if(mode==='pause')overlay('pause');
      else if(mode==='end'&&ward)overlay(ward.finish);
      else{overlay('');$('help').focus({preventScroll:true});}
@@ -322,6 +331,38 @@
      mode='play';overlay('');last=performance.now();Score.damp(false);
    }
  }
+ // Mid-level tavern / camp visit: pause the live map, keep everything intact, resume exactly where you were.
+ function openMidTavern(){
+   if(mode!=='play'||!ward||!ward.door||!ward.level.tavern)return;
+   midTavern=ward.level.tavern;
+   tavernReturnTo='mid';tavernStatus='';
+   mode='pause';reset();Score.damp(true);Score.fx('door');
+   overlay('tavern');
+ }
+ function leaveMidTavern(){
+   midTavern=null;tavernReturnTo='title';
+   if(ward){
+     ward.syncCompanions();
+     ward.p.gold=campaign.coins;ward.p.cloth=campaign.cloth;
+     ward.p.inv=Math.max(ward.p.inv,.6);
+   }
+   mode='play';overlay('');reset();prevUi='';last=performance.now();Score.damp(false);
+   syncDoorBtn();
+ }
+ function syncDoorBtn(){
+   const b=$('doorBtn');
+   if(!b)return;
+   const show=Boolean(touch&&mode==='play'&&ward&&ward.nearDoor);
+   b.hidden=!show;
+   if(show)b.classList.toggle('blocked',ward.inCombat());
+   const rb=$('riftHud');
+   if(rb){
+     const a=ward&&mode!=='title'&&ward.anomaly;
+     rb.hidden=!a;
+     if(a)rb.textContent=(a.kind==='opponent'?(a.enemy.name||'Rare foe'):(a.name||'Planar Reliquary'))+' · '+Math.ceil(Math.max(0,a.life))+'s';
+   }
+ }
+
  function home(){
    mode='title';overlay('');ward=null;game.classList.add('title');
    $('home').hidden=$('backdrop').hidden=false;$('pause').hidden=$('hud').hidden=true;
@@ -349,6 +390,7 @@
        });
      }
      campaign.currentLevelIndex=Math.max(0,(lvl.order||1)-1);
+     midTavern=null;
      $('begin').querySelector('span').textContent='Begin Adventure';
      mode='play';overlay('');game.classList.remove('title');
      $('home').hidden=$('backdrop').hidden=true;$('pause').hidden=$('hud').hidden=false;
@@ -379,11 +421,17 @@
    startLevel(0,null);
  }
 
+ function Levels_indexOf(snap){
+   const m=Levels.getManifest();
+   if(m&&snap.levelId){const i=m.levels.findIndex(l=>l.id===snap.levelId);if(i>=0)return i;}
+   return snap.levelIndex||campaign.currentLevelIndex||0;
+ }
  function resumeFromSnapshot(snap){
    if(snap&&snap.version===2&&snap.campaign){
      campaign=Levels.normalizeCampaign(snap.campaign);
      syncTitleTavernBtn();
-     startLevel(snap.levelIndex||campaign.currentLevelIndex||0,snap);
+     const legacyIdx=Levels.legacyLevelIndex?Levels.legacyLevelIndex(snap):null;
+    startLevel(legacyIdx!==null&&legacyIdx!==undefined?legacyIdx:(snap.levelId?Levels_indexOf(snap):(snap.levelIndex||campaign.currentLevelIndex||0)),snap);
    }else if(snap&&snap.version===1){
      campaign=Levels.createFreshCampaign();
      startLevel(0,snap);
@@ -400,6 +448,7 @@
  $('close').onclick=back;$('quit').onclick=home;
  $('primary').onclick=()=>{
    if(dialog==='tavern'){
+     if(tavernReturnTo==='mid'){leaveMidTavern();return;}
      const m=Levels.getManifest();
      const lvl=ward&&ward.level;
      const hasNext=Boolean(tavernReturnTo==='end'&&lvl&&m&&m.levels&&lvl.order<m.levels.length);
@@ -423,6 +472,11 @@
  };
  shade.addEventListener('click',e=>{if(e.target===shade)back();});
  $('healHud').onclick=()=>{$('healHud').blur();if(mode==='play')heal=true;};
+ if($('doorBtn'))$('doorBtn').addEventListener('pointerdown',e=>{
+   e.preventDefault();e.stopPropagation();
+   if(mode!=='play'||!ward||!ward.nearDoor)return;
+   if(ward.tryEnterDoor()==='entered')openMidTavern();
+ });
  document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();Score.suspend();}});
  window.addEventListener('blur',()=>{if(mode==='play')pause();reset();});
  document.addEventListener('pointerdown',e=>{
@@ -496,6 +550,10 @@
    let dy=pushed('KeyS','ArrowDown')-pushed('KeyW','ArrowUp')+jy;
    ward.update(dt,{dx,dy,tap,use,heal,attack:swingId!==null||pushed('Space','KeyJ'),angle:click});
    tap=use=heal=false;if(swingId===null)click=null;
+   if(ward.doorRequest){
+     const req=ward.doorRequest;ward.doorRequest=null;
+     if(req==='entered'){openMidTavern();return;}
+   }
    if(ward.ready){
      mode='end';Score.damp(true);Score.fx(ward.finish==='won'?'win':'fail');
      syncTitleTavernBtn();
@@ -509,7 +567,7 @@
     else if(mode==='play'){
       acc+=Math.max(0,dt);
       while(acc>=1/90&&mode==='play'){acc-=1/90;update(1/90);}
-      hud();scene.world(ward,touch);
+      hud();scene.world(ward,touch);syncDoorBtn();
     }
     requestAnimationFrame(frame);
  }

@@ -182,3 +182,12 @@ kbd{font:inherit;color:#ffcd7a;font-size:.92em;border:2px solid #626379;box-shad
   .resources{gap:.5em;font-size:.86em}
   #partyHud{max-width:170px}
 }
+
+/* In-map tavern/camp door: mobile Enter button + planar rift countdown */
+.door-button{position:absolute;width:clamp(60px,13vmin,84px);height:clamp(60px,13vmin,84px);right:calc(var(--right) + clamp(91px,23vmin,140px));bottom:calc(var(--bottom) + clamp(124px,32vmin,190px));font:700 clamp(13px,2.6vmin,18px) Hive,monospace;color:#ffe0a0;background:#2a1d14e6}
+.door-button.blocked{opacity:.55;color:#ff9a8a}
+.rift-hud{position:absolute;top:calc(var(--top) + clamp(58px,9vmin,84px));left:50%;translate:-50% 0;padding:.3em .8em;background:#140c24e0;border:2px solid #c9a0ff;box-shadow:0 0 0 2px #090812,0 0 14px #c9a0ff66;color:#ffe6a8;font-size:.92em;white-space:nowrap;pointer-events:none}
+.legend i.lg-door{background:#ffb347}
+.legend i.lg-rift{background:#c9a0ff}
+.tavern-slot-note{margin:.2em 0 .6em}
+.tavern-level-btns{max-height:34dvh;overflow:auto}

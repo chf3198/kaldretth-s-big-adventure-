@@ -23,7 +23,8 @@ export interface Env {
   OAUTH_DISCORD_CLIENT_SECRET?: string;
 }
 
-export type ProviderId = "google" | "github" | "discord";
+export type OAuthProviderId = "google" | "github" | "discord";
+export type ProviderId = OAuthProviderId | "password";
 
 export interface PublicUser {
   id: string;

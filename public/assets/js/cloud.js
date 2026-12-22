@@ -86,7 +86,7 @@ const Cloud = (() => {
       const name = document.createElement('strong');
       name.textContent = state.user.displayName;
       const meta = document.createElement('small');
-      const providerNames = { google: 'Google', github: 'GitHub', discord: 'Discord' };
+      const providerNames = { google: 'Google', github: 'GitHub', discord: 'Discord', password: 'email' };
       meta.textContent = 'Signed in via ' + (providerNames[state.user.provider] || state.user.provider);
       info.appendChild(name);
       info.appendChild(meta);
@@ -141,14 +141,6 @@ const Cloud = (() => {
     intro.textContent = 'Sign in to save your adventure in the cloud and post your best runs to the Hive Ward leaderboard. Guest play always works without signing in.';
     body.appendChild(intro);
 
-    const anyConfigured = state.providers.some((p) => p.configured);
-    if (!anyConfigured) {
-      const warn = document.createElement('p');
-      warn.className = 'cloud-status warn';
-      warn.textContent = 'OAuth sign-in is not configured on this preview yet. Guest play and the public leaderboard are active now.';
-      body.appendChild(warn);
-    }
-
     const list = document.createElement('div');
     list.className = 'oauth-list';
     const providers = state.providers.length
@@ -170,10 +162,120 @@ const Cloud = (() => {
     }
     body.appendChild(list);
 
+    // Email + password fallback: always shown, does not depend on any OAuth app.
+    body.appendChild(buildPasswordForms());
+
     const priv = document.createElement('p');
     priv.className = 'cloud-privacy';
-    priv.textContent = 'Only your display name and profile picture are shown on the leaderboard. Email addresses are never requested or stored.';
+    priv.appendChild(document.createTextNode('Only your display name and profile picture are shown on the leaderboard. Signing in with Google, GitHub, or Discord never requests your email. Email accounts store your email and a password hash. '));
+    const pl = document.createElement('a');
+    pl.href = '/privacy.html';
+    pl.textContent = 'Privacy';
+    priv.appendChild(pl);
     body.appendChild(priv);
+  }
+
+  let passwordMode = 'login';
+
+  function field(labelText, type, name, autocomplete, extra) {
+    const label = document.createElement('label');
+    label.className = 'pw-field';
+    const span = document.createElement('span');
+    span.textContent = labelText;
+    const input = document.createElement('input');
+    input.type = type;
+    input.name = name;
+    input.autocomplete = autocomplete;
+    input.required = true;
+    if (extra) Object.assign(input, extra);
+    label.appendChild(span);
+    label.appendChild(input);
+    return { label, input };
+  }
+
+  function buildPasswordForms() {
+    const wrap = document.createElement('div');
+    wrap.className = 'pw-wrap';
+    const hasOauth = state.providers.some((p) => p.configured);
+
+    const divider = document.createElement('p');
+    divider.className = 'pw-divider';
+    divider.textContent = hasOauth ? 'or use email and password' : 'Sign in with email and password';
+    wrap.appendChild(divider);
+
+    const isRegister = passwordMode === 'register';
+    const form = document.createElement('form');
+    form.className = 'pw-form';
+    form.noValidate = true;
+
+    let nameField = null;
+    if (isRegister) {
+      nameField = field('Display name (shown on the leaderboard)', 'text', 'displayName', 'nickname', { maxLength: 32 });
+      form.appendChild(nameField.label);
+    }
+    const emailField = field('Email', 'email', 'email', 'email', { maxLength: 254 });
+    const pwField = field(isRegister ? 'Password (at least 8 characters)' : 'Password', 'password', 'password',
+      isRegister ? 'new-password' : 'current-password', { maxLength: 128 });
+    if (isRegister) pwField.input.minLength = 8;
+    form.appendChild(emailField.label);
+    form.appendChild(pwField.label);
+
+    const msg = document.createElement('p');
+    msg.className = 'pw-msg';
+    msg.setAttribute('aria-live', 'polite');
+
+    const submit = document.createElement('button');
+    submit.type = 'submit';
+    submit.className = 'cloud-btn';
+    submit.textContent = isRegister ? 'Create account' : 'Sign in with email';
+    form.appendChild(submit);
+    form.appendChild(msg);
+
+    form.onsubmit = async (ev) => {
+      ev.preventDefault();
+      msg.textContent = '';
+      const email = emailField.input.value.trim();
+      const password = pwField.input.value;
+      if (!email || !password) { msg.textContent = 'Please enter your email and password.'; return; }
+      const payload = { email, password };
+      if (isRegister) {
+        payload.displayName = nameField.input.value.trim();
+        if (!payload.displayName) { msg.textContent = 'Please choose a display name.'; return; }
+        if (password.length < 8) { msg.textContent = 'Password must be at least 8 characters.'; return; }
+      }
+      submit.disabled = true;
+      try {
+        const r = await api(isRegister ? '/api/auth/register' : '/api/auth/password-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        pwField.input.value = '';
+        if (r.ok) {
+          passwordMode = 'login';
+          await refreshSession();
+          renderAccountModal();
+        } else {
+          msg.textContent = r.data.error || 'Something went wrong. Please try again.';
+        }
+      } catch {
+        msg.textContent = 'Offline — could not reach the server.';
+      } finally {
+        submit.disabled = false;
+      }
+    };
+    wrap.appendChild(form);
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'pw-toggle';
+    toggle.textContent = isRegister ? 'Already have an email account? Sign in' : 'New here? Create an email account';
+    toggle.onclick = () => {
+      passwordMode = isRegister ? 'login' : 'register';
+      renderAccountModal();
+    };
+    wrap.appendChild(toggle);
+    return wrap;
   }
 
   async function renderLeaderboard() {

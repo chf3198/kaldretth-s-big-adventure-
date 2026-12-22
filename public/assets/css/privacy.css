@@ -1,0 +1,7 @@
+@font-face{font-family:Hive;src:url("/assets/fonts/hive-regular.ttf") format("truetype");font-weight:400;font-display:swap}
+body.privacy-page{margin:0;height:auto;overflow:auto;background:#080b17;color:#eadcc0;font-family:Hive,system-ui,sans-serif;line-height:1.5}
+.privacy{max-width:680px;margin:0 auto;padding:28px 20px 48px}
+.privacy h1{color:#f2c66d;margin:0 0 12px}
+.privacy h2{color:#ffd89b;font-size:19px;margin:22px 0 6px}
+.privacy p{margin:0 0 10px}
+.privacy a{color:#ffd89b}

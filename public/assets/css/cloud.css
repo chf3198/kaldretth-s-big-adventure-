@@ -73,3 +73,21 @@
   .board-table{font-size:13px}
   .board-table th,.board-table td{padding:5px 4px}
 }
+
+.pw-wrap{margin:14px 0 4px;text-align:left}
+.pw-divider{margin:6px 0 10px;font-size:14px;color:#b8ab95;text-align:center;text-transform:uppercase;letter-spacing:.06em}
+.pw-form{display:flex;flex-direction:column;gap:10px}
+.pw-field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#eadcc0}
+.pw-field input{
+  font:inherit;font-size:16px;padding:9px 10px;min-height:42px;color:var(--pale);
+  background:#0c101c;border:2px solid #6b5842;outline:none;
+  touch-action:auto;-webkit-user-select:text;user-select:text;
+}
+.pw-field input:focus{border-color:var(--gold)}
+.pw-form .cloud-btn{margin-top:2px}
+.pw-msg{margin:0;min-height:1.2em;font-size:15px;color:#ffd89b;text-align:center}
+.pw-toggle{
+  display:block;margin:6px auto 0;padding:6px 8px;font:inherit;font-size:15px;
+  color:#ffd89b;background:none;border:0;text-decoration:underline;cursor:pointer;
+}
+.cloud-privacy a{color:#ffd89b}

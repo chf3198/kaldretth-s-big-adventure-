@@ -24,9 +24,18 @@ export function getProviderStatuses(env: Env): ProviderStatus[] {
       env.OAUTH_GITHUB_CLIENT_ID &&
       env.OAUTH_GITHUB_CLIENT_SECRET,
   );
+  const discordOk = Boolean(
+    hasSessionSecret &&
+      env.OAUTH_DISCORD_AUTH_URL &&
+      env.OAUTH_DISCORD_TOKEN_URL &&
+      env.OAUTH_DISCORD_USER_URL &&
+      env.OAUTH_DISCORD_CLIENT_ID &&
+      env.OAUTH_DISCORD_CLIENT_SECRET,
+  );
   return [
     { id: "google", name: "Google", configured: googleOk },
     { id: "github", name: "GitHub", configured: githubOk },
+    { id: "discord", name: "Discord", configured: discordOk },
   ];
 }
 
@@ -64,15 +73,18 @@ export function sanitizeDisplayName(raw: unknown, fallback = "Adventurer"): stri
   return cleaned || fallback;
 }
 
+const ALLOWED_AVATAR_HOSTS = new Set([
+  "lh3.googleusercontent.com",
+  "avatars.githubusercontent.com",
+  "cdn.discordapp.com",
+]);
+
 export function sanitizeAvatarUrl(raw: unknown): string | null {
   if (typeof raw !== "string" || !raw.trim()) return null;
   try {
     const u = new URL(raw.trim());
     if (u.protocol !== "https:") return null;
-    if (
-      u.hostname !== "lh3.googleusercontent.com" &&
-      u.hostname !== "avatars.githubusercontent.com"
-    ) {
+    if (!ALLOWED_AVATAR_HOSTS.has(u.hostname)) {
       return null;
     }
     return u.toString().slice(0, 512);

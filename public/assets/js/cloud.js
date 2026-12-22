@@ -86,7 +86,8 @@ const Cloud = (() => {
       const name = document.createElement('strong');
       name.textContent = state.user.displayName;
       const meta = document.createElement('small');
-      meta.textContent = 'Signed in via ' + (state.user.provider === 'google' ? 'Google' : 'GitHub');
+      const providerNames = { google: 'Google', github: 'GitHub', discord: 'Discord' };
+      meta.textContent = 'Signed in via ' + (providerNames[state.user.provider] || state.user.provider);
       info.appendChild(name);
       info.appendChild(meta);
       card.appendChild(info);
@@ -155,6 +156,7 @@ const Cloud = (() => {
       : [
           { id: 'google', name: 'Google', configured: false },
           { id: 'github', name: 'GitHub', configured: false },
+          { id: 'discord', name: 'Discord', configured: false },
         ];
 
     for (const p of providers) {

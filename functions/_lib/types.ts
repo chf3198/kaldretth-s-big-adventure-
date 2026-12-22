@@ -13,9 +13,17 @@ export interface Env {
   OAUTH_GITHUB_USER_URL?: string;
   OAUTH_GITHUB_CLIENT_ID?: string;
   OAUTH_GITHUB_CLIENT_SECRET?: string;
+
+  // Discord OAuth 2.0 (configured via Pages env vars / secrets — never hardcoded)
+  OAUTH_DISCORD_AUTH_URL?: string;
+  OAUTH_DISCORD_TOKEN_URL?: string;
+  OAUTH_DISCORD_USER_URL?: string;
+  OAUTH_DISCORD_AVATAR_BASE_URL?: string;
+  OAUTH_DISCORD_CLIENT_ID?: string;
+  OAUTH_DISCORD_CLIENT_SECRET?: string;
 }
 
-export type ProviderId = "google" | "github";
+export type ProviderId = "google" | "github" | "discord";
 
 export interface PublicUser {
   id: string;

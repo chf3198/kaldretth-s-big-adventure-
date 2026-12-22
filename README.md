@@ -33,8 +33,8 @@ docs/
 ## Features
 
 - **Guest Play Always Works:** Players can jump straight into the Hive Ward without signing in.
-- **Industry-Standard OAuth / OIDC Sign-In:** Supports **Google (OpenID Connect)** and **GitHub (OAuth 2.0)** using Authorization Code + PKCE (`S256`), single-use `state` bound to an `HttpOnly` cookie, OIDC `nonce` + JWKS signature verification, and server-side sessions in Cloudflare D1 with `HttpOnly; Secure; SameSite=Lax` cookies.
-- **Privacy by Design:** Minimal scopes (`openid profile` / `read:user`). Email addresses are never requested or stored, and provider subject IDs are HMAC-hashed server-side and never exposed publicly.
+- **Industry-Standard OAuth / OIDC Sign-In:** Supports **Google (OpenID Connect)**, **GitHub (OAuth 2.0)**, and **Discord (OAuth 2.0)** using Authorization Code + PKCE (`S256`), single-use `state` bound to an `HttpOnly` cookie, OIDC `nonce` + JWKS signature verification, and server-side sessions in Cloudflare D1 with `HttpOnly; Secure; SameSite=Lax` cookies.
+- **Privacy by Design:** Minimal scopes (`openid profile` / `read:user` / `identify`). Email addresses are never requested or stored, and provider subject IDs are HMAC-hashed server-side and never exposed publicly.
 - **Per-User Cloud Saves:** Signed-in players can save mid-run from the Pause menu and click **Continue Adventure** on the title screen to resume right where they left off.
 - **Validated High-Score Leaderboard:** Ranks each player's best run (Victory -> Gold -> Kills -> Chests -> Fastest Time -> HP Remaining). The server enforces all game rules (max gold `138`, `9` enemies, `5` chests, gold bounds matching kill/chest counts, win/loss HP invariants, minimum run time) plus D1 rate limiting.
 - **Future-Proof Config:** No hardcoded OAuth client IDs, provider endpoints, issuer URLs, or Cloudflare account IDs. Google uses OIDC Discovery (`/.well-known/openid-configuration`).

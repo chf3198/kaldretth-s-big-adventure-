@@ -12,8 +12,8 @@ import type { Env, ProviderId } from "../../_lib/types";
 export const onRequestGet: PagesFunction<Env> = async ({ env, request }) => {
   const url = new URL(request.url);
   const provider = url.searchParams.get("provider") as ProviderId | null;
-  if (provider !== "google" && provider !== "github") {
-    return errorJson("Unsupported provider. Use 'google' or 'github'.", 400);
+  if (provider !== "google" && provider !== "github" && provider !== "discord") {
+    return errorJson("Unsupported provider. Use 'google', 'github', or 'discord'.", 400);
   }
 
   const statuses = getProviderStatuses(env);
@@ -64,11 +64,21 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request }) => {
     authorizeUrl.searchParams.set("code_challenge", codeChallenge);
     authorizeUrl.searchParams.set("code_challenge_method", "S256");
     authorizeUrl.searchParams.set("prompt", "select_account");
-  } else {
+  } else if (provider === "github") {
     authorizeUrl = new URL(env.OAUTH_GITHUB_AUTH_URL!);
     authorizeUrl.searchParams.set("client_id", env.OAUTH_GITHUB_CLIENT_ID!);
     authorizeUrl.searchParams.set("redirect_uri", redirectUri);
     authorizeUrl.searchParams.set("scope", "read:user");
+    authorizeUrl.searchParams.set("state", state);
+    authorizeUrl.searchParams.set("code_challenge", codeChallenge);
+    authorizeUrl.searchParams.set("code_challenge_method", "S256");
+  } else {
+    // Discord OAuth 2.0: Authorization Code + PKCE (S256), minimal 'identify' scope (no email)
+    authorizeUrl = new URL(env.OAUTH_DISCORD_AUTH_URL!);
+    authorizeUrl.searchParams.set("response_type", "code");
+    authorizeUrl.searchParams.set("client_id", env.OAUTH_DISCORD_CLIENT_ID!);
+    authorizeUrl.searchParams.set("redirect_uri", redirectUri);
+    authorizeUrl.searchParams.set("scope", "identify");
     authorizeUrl.searchParams.set("state", state);
     authorizeUrl.searchParams.set("code_challenge", codeChallenge);
     authorizeUrl.searchParams.set("code_challenge_method", "S256");

@@ -31,7 +31,7 @@ function redirectHome(url: URL, authError?: string): Response {
 export const onRequestGet: PagesFunction<Env> = async ({ env, request, params }) => {
   const url = new URL(request.url);
   const provider = params.provider as ProviderId;
-  if (provider !== "google" && provider !== "github") {
+  if (provider !== "google" && provider !== "github" && provider !== "discord") {
     return redirectHome(url, "unsupported_provider");
   }
 
@@ -113,7 +113,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request, params })
       providerSub = claims.sub;
       displayName = claims.name || "Adventurer";
       avatarUrl = claims.picture || null;
-    } else {
+    } else if (provider === "github") {
       const tokenRes = await fetch(env.OAUTH_GITHUB_TOKEN_URL!, {
         method: "POST",
         headers: {
@@ -151,6 +151,52 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request, params })
       providerSub = String(ghUser.id);
       displayName = ghUser.name || ghUser.login || "Adventurer";
       avatarUrl = ghUser.avatar_url || null;
+    } else {
+      // Discord OAuth 2.0
+      const tokenRes = await fetch(env.OAUTH_DISCORD_TOKEN_URL!, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Accept: "application/json",
+        },
+        body: new URLSearchParams({
+          grant_type: "authorization_code",
+          client_id: env.OAUTH_DISCORD_CLIENT_ID!,
+          client_secret: env.OAUTH_DISCORD_CLIENT_SECRET!,
+          code,
+          redirect_uri: redirectUri,
+          code_verifier: stored.code_verifier,
+        }),
+      });
+      if (!tokenRes.ok) return redirectHome(url, "token_exchange_failed");
+      const tokenData = (await tokenRes.json()) as { access_token?: string };
+      if (!tokenData.access_token) return redirectHome(url, "token_exchange_failed");
+
+      const userRes = await fetch(env.OAUTH_DISCORD_USER_URL!, {
+        headers: {
+          Authorization: `Bearer ${tokenData.access_token}`,
+          Accept: "application/json",
+        },
+      });
+      if (!userRes.ok) return redirectHome(url, "profile_fetch_failed");
+      const dcUser = (await userRes.json()) as {
+        id?: string;
+        username?: string;
+        global_name?: string | null;
+        avatar?: string | null;
+      };
+      if (!dcUser.id || typeof dcUser.id !== "string") {
+        return redirectHome(url, "profile_fetch_failed");
+      }
+
+      providerSub = dcUser.id;
+      displayName = dcUser.global_name || dcUser.username || "Adventurer";
+      if (dcUser.avatar && env.OAUTH_DISCORD_AVATAR_BASE_URL) {
+        const base = env.OAUTH_DISCORD_AVATAR_BASE_URL.replace(/\/+$/, "");
+        if (/^[a-zA-Z0-9_-]+$/.test(dcUser.avatar) && /^\d+$/.test(dcUser.id)) {
+          avatarUrl = `${base}/avatars/${dcUser.id}/${dcUser.avatar}.png?size=128`;
+        }
+      }
     }
 
     const user = await upsertOAuthUser(env, {

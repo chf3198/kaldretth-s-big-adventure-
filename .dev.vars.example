@@ -20,3 +20,13 @@ OAUTH_GITHUB_TOKEN_URL=https://github.com/login/oauth/access_token
 OAUTH_GITHUB_USER_URL=https://api.github.com/user
 OAUTH_GITHUB_CLIENT_ID=
 OAUTH_GITHUB_CLIENT_SECRET=
+
+# Discord OAuth 2.0 (Authorization Code + PKCE, minimal 'identify' scope — no email)
+# Redirect URI to register in Discord Developer Portal:
+#   https://<your-pages-domain>/api/auth/callback/discord
+OAUTH_DISCORD_AUTH_URL=https://discord.com/oauth2/authorize
+OAUTH_DISCORD_TOKEN_URL=https://discord.com/api/oauth2/token
+OAUTH_DISCORD_USER_URL=https://discord.com/api/users/@me
+OAUTH_DISCORD_AVATAR_BASE_URL=https://cdn.discordapp.com
+OAUTH_DISCORD_CLIENT_ID=
+OAUTH_DISCORD_CLIENT_SECRET=

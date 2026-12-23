@@ -12,8 +12,8 @@
   "clearBonusXp": 330,
   "recruitsCompanion": null,
   "door": {
-    "x": 406,
-    "y": 558,
+    "x": 584,
+    "y": 176,
     "kind": "camp",
     "label": "Heart Sanctum Camp"
   },
@@ -38,81 +38,17 @@
   },
   "theme": {
     "backdrop": null,
-    "style": "ancient",
-    "bgColor": "#060a08",
-    "floorBase": "#18221c",
-    "floorAlt": "#1e2a22",
-    "floorAccent": "#0f1612",
-    "wallTop": "#34463a",
-    "wallFace": "#21302a",
-    "wallTrim": "#7fd6a0",
-    "ambientTint": "#08180e48",
+    "style": "sanctum",
+    "wallStyle": "obsidian_sanctum",
+    "bgColor": "#030308",
+    "ambientTint": "#02161a50",
     "rain": false,
-    "rainColor": "#c6e2ff",
-    "lanternColor": "#7fffc0",
-    "lanternSecondary": "#ffd27a",
-    "lanterns": [
-      [
-        174,
-        207
-      ],
-      [
-        176,
-        516
-      ],
-      [
-        236,
-        845
-      ],
-      [
-        462,
-        174
-      ],
-      [
-        456,
-        522
-      ],
-      [
-        499,
-        848
-      ],
-      [
-        781,
-        173
-      ],
-      [
-        755,
-        491
-      ],
-      [
-        778,
-        810
-      ],
-      [
-        1036,
-        198
-      ],
-      [
-        1044,
-        494
-      ],
-      [
-        1023,
-        826
-      ],
-      [
-        1330,
-        164
-      ],
-      [
-        1312,
-        508
-      ],
-      [
-        1340,
-        844
-      ]
-    ]
+    "rainColor": "#9bbce8",
+    "floorBase": "#16151f",
+    "wallTop": "#2a2838",
+    "wallTrim": "#d8a838",
+    "lanternColor": "#35f0a0",
+    "lanterns": []
   },
   "map": {
     "width": 1536,
@@ -124,66 +60,99 @@
       896
     ],
     "spawn": {
-      "x": 180,
+      "x": 176,
       "y": 512
     },
+    "layout": "Crystalline Heart Sanctum",
     "walls": [
       [
-        508,
-        302,
-        548,
-        722
+        96,
+        128,
+        330,
+        260
       ],
       [
-        988,
-        302,
-        1028,
-        722
+        96,
+        764,
+        330,
+        896
       ],
       [
-        508,
-        262,
-        688,
-        302
+        1206,
+        128,
+        1440,
+        200
       ],
       [
-        848,
-        262,
-        1028,
-        302
-      ],
-      [
-        508,
-        722,
-        688,
-        762
-      ],
-      [
-        848,
-        722,
-        1028,
-        762
-      ],
-      [
-        300,
-        220,
-        420,
-        300
-      ],
-      [
-        1120,
-        730,
-        1260,
-        810
+        1206,
+        824,
+        1440,
+        896
       ]
     ],
     "circles": [
       {
         "x": 768,
-        "y": 512,
-        "rx": 54,
-        "ry": 46,
-        "kind": "altar"
+        "y": 520,
+        "rx": 60,
+        "ry": 36,
+        "kind": "heart"
+      },
+      {
+        "x": 560,
+        "y": 420,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 976,
+        "y": 420,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 560,
+        "y": 620,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 976,
+        "y": 620,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 420,
+        "y": 200,
+        "rx": 40,
+        "ry": 20,
+        "kind": "coffin"
+      },
+      {
+        "x": 1116,
+        "y": 200,
+        "rx": 40,
+        "ry": 20,
+        "kind": "coffin"
+      },
+      {
+        "x": 420,
+        "y": 830,
+        "rx": 40,
+        "ry": 20,
+        "kind": "coffin"
+      },
+      {
+        "x": 1116,
+        "y": 830,
+        "rx": 40,
+        "ry": 20,
+        "kind": "coffin"
       }
     ]
   },
@@ -192,82 +161,82 @@
       "type": "bone",
       "name": "Tomb Guardian",
       "hp": 8,
-      "x": 1066,
-      "y": 318
+      "x": 440,
+      "y": 376
     },
     {
       "type": "bone",
       "name": "Tomb Guardian",
       "hp": 8,
-      "x": 1206,
-      "y": 638
+      "x": 576,
+      "y": 320
     },
     {
       "type": "dustman",
       "name": "Greater Undead",
       "hp": 7,
-      "x": 666,
-      "y": 578
+      "x": 688,
+      "y": 304
     },
     {
       "type": "shadow",
       "name": "Incorporeal Guardian",
       "hp": 6,
-      "x": 846,
-      "y": 698
+      "x": 952,
+      "y": 568
     },
     {
       "type": "shadow",
       "name": "Incorporeal Guardian",
       "hp": 6,
-      "x": 1026,
-      "y": 858
+      "x": 784,
+      "y": 736
     },
     {
       "type": "fiend",
-      "x": 966,
-      "y": 398
+      "x": 776,
+      "y": 168
     },
     {
       "type": "ooze",
       "name": "Noxious Guardian",
       "hp": 7,
-      "x": 186,
-      "y": 218
+      "x": 1168,
+      "y": 648
     },
     {
       "type": "bone",
       "name": "Tomb Guardian",
       "hp": 8,
-      "x": 846,
-      "y": 498
+      "x": 1104,
+      "y": 744
     },
     {
       "type": "cultist",
       "name": "Mother Husk's Ghoul",
       "hp": 6,
-      "x": 1326,
-      "y": 358
+      "x": 1336,
+      "y": 656
     },
     {
       "type": "cultist",
       "name": "Mother Husk's Ghoul",
       "hp": 6,
-      "x": 1286,
-      "y": 758
+      "x": 1352,
+      "y": 792
     }
   ],
   "chests": [
     {
-      "x": 1226,
-      "y": 338,
+      "x": 792,
+      "y": 616,
       "gold": 42,
       "xp": 29,
       "trinket": "crystalline_shard"
     },
     {
-      "x": 666,
-      "y": 818,
+      "x": 376,
+      "y": 768,
       "gold": 44,
       "xp": 29,
       "items": {
@@ -275,15 +244,15 @@
       }
     },
     {
-      "x": 1406,
-      "y": 778,
+      "x": 600,
+      "y": 456,
       "gold": 46,
       "xp": 29,
       "trinket": "crystalline_shard"
     },
     {
-      "x": 826,
-      "y": 238,
+      "x": 520,
+      "y": 656,
       "gold": 48,
       "xp": 29,
       "items": {
@@ -291,8 +260,8 @@
       }
     },
     {
-      "x": 446,
-      "y": 458,
+      "x": 1400,
+      "y": 528,
       "gold": 50,
       "xp": 29,
       "trinket": "crystalline_shard"
@@ -300,20 +269,20 @@
   ],
   "supplies": [
     {
-      "x": 466,
-      "y": 298
+      "x": 312,
+      "y": 600
     },
     {
-      "x": 286,
-      "y": 158
+      "x": 896,
+      "y": 456
     },
     {
-      "x": 1206,
-      "y": 258
+      "x": 720,
+      "y": 856
     },
     {
-      "x": 1266,
-      "y": 478,
+      "x": 960,
+      "y": 168,
       "item": "might"
     }
   ],
@@ -457,7 +426,220 @@
       },
       "trinket": "crystalline_shard"
     },
-    "x": 1316,
-    "y": 256
+    "x": 1250,
+    "y": 300
+  },
+  "biome": "sanctum",
+  "zones": [
+    {
+      "t": "ley",
+      "pts": [
+        [
+          768,
+          512
+        ],
+        [
+          519,
+          406
+        ],
+        [
+          330,
+          300
+        ]
+      ],
+      "color": "#35f0a0",
+      "w": 3,
+      "glow": "#d8a838"
+    },
+    {
+      "t": "ley",
+      "pts": [
+        [
+          768,
+          512
+        ],
+        [
+          579,
+          618
+        ],
+        [
+          330,
+          724
+        ]
+      ],
+      "color": "#35f0a0",
+      "w": 3,
+      "glow": "#d8a838"
+    },
+    {
+      "t": "ley",
+      "pts": [
+        [
+          768,
+          512
+        ],
+        [
+          957,
+          406
+        ],
+        [
+          1206,
+          300
+        ]
+      ],
+      "color": "#35f0a0",
+      "w": 3,
+      "glow": "#d8a838"
+    },
+    {
+      "t": "ley",
+      "pts": [
+        [
+          768,
+          512
+        ],
+        [
+          1017,
+          618
+        ],
+        [
+          1206,
+          724
+        ]
+      ],
+      "color": "#35f0a0",
+      "w": 3,
+      "glow": "#d8a838"
+    },
+    {
+      "t": "ley",
+      "pts": [
+        [
+          768,
+          512
+        ],
+        [
+          738,
+          341
+        ],
+        [
+          768,
+          170
+        ]
+      ],
+      "color": "#35f0a0",
+      "w": 3,
+      "glow": "#d8a838"
+    },
+    {
+      "t": "ley",
+      "pts": [
+        [
+          768,
+          512
+        ],
+        [
+          798,
+          683
+        ],
+        [
+          768,
+          854
+        ]
+      ],
+      "color": "#35f0a0",
+      "w": 3,
+      "glow": "#d8a838"
+    },
+    {
+      "t": "inlay",
+      "x": 768,
+      "y": 512,
+      "r": 180,
+      "color": "#d8a838",
+      "squash": 0.66,
+      "points": 10
+    },
+    {
+      "t": "inlay",
+      "x": 768,
+      "y": 512,
+      "r": 110,
+      "color": "#35f0a0",
+      "squash": 0.66,
+      "points": 6
+    }
+  ],
+  "props": [
+    {
+      "t": "emerald_brazier",
+      "x": 1160,
+      "y": 872
+    },
+    {
+      "t": "emerald_brazier",
+      "x": 1057,
+      "y": 160
+    },
+    {
+      "t": "emerald_brazier",
+      "x": 223,
+      "y": 736
+    },
+    {
+      "t": "emerald_brazier",
+      "x": 1414,
+      "y": 328
+    },
+    {
+      "t": "emerald_brazier",
+      "x": 1343,
+      "y": 224
+    },
+    {
+      "t": "candles",
+      "x": 426,
+      "y": 872
+    },
+    {
+      "t": "candles",
+      "x": 540,
+      "y": 872
+    },
+    {
+      "t": "candles",
+      "x": 125,
+      "y": 712
+    },
+    {
+      "t": "crack",
+      "x": 1069,
+      "y": 576
+    },
+    {
+      "t": "crack",
+      "x": 590,
+      "y": 872
+    },
+    {
+      "t": "crack",
+      "x": 781,
+      "y": 792
+    },
+    {
+      "t": "crack",
+      "x": 1046,
+      "y": 736
+    },
+    {
+      "t": "crack",
+      "x": 282,
+      "y": 704
+    }
+  ],
+  "atmosphere": {
+    "kind": "emerald",
+    "color": "#6dffc0",
+    "count": 70
   }
 }

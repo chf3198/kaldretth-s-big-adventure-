@@ -1,6 +1,6 @@
 'use strict';
 const Levels = (() => {
-  const ASSET_V = 'mod4';
+  const ASSET_V = 'mod5';
   const LOCAL_KEY = 'kaldreth_campaign_v3';
   let manifest = null;
   const levelCache = new Map();

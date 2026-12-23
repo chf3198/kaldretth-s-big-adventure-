@@ -5,7 +5,7 @@ const scene=(()=>{
  const pics=Art.pics,reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
  const defaultLanterns=[[139,84],[352,87],[842,84],[1153,96],[1333,84],[1460,181],[110,246],[295,344],[566,306],[1076,328],[1183,327],[1455,473],[84,490],[346,714],[507,716],[1134,724],[1441,694],[144,969],[577,983],[891,984],[1329,984]];
  let currentLevel=null;
- const mapCache=new Map();
+ const mapCache=new Map(),artCache=new Map();
  const imgCache=new Map();
  imgCache.set("/assets/img/hive-ward.png",city);
 
@@ -34,6 +34,7 @@ const scene=(()=>{
  // Procedural 16-bit tiled map canvas for modular levels without a custom PNG backdrop
  function buildProceduralMap(lvl){
    if(mapCache.has(lvl.id))return mapCache.get(lvl.id);
+   if(lvl.biome&&typeof BiomeArt!=='undefined'){const art=BiomeArt.build(lvl,Art.mk);if(art){artCache.set(lvl.id,art);mapCache.set(lvl.id,art.canvas);return art.canvas;}}
    const mw=(lvl.map&&lvl.map.width)||1536,mh=(lvl.map&&lvl.map.height)||1024;
    const th=lvl.theme||{};
    const off=Art.mk(mw,mh),g=off.getContext('2d');
@@ -526,7 +527,9 @@ const scene=(()=>{
       }
     }
     draw(x,y,W,H,th.ambientTint||'#0d162c36');
-    const lList=th.lanterns||defaultLanterns;
+    const art=lvl?artCache.get(lvl.id):null;
+    if(art){BiomeArt.animate(c,art,t,x,y,W,H,reduce);BiomeArt.drawLights(art,t,x,y,W,H,light,reduce);}
+    const lList=art?[]:(th.lanterns||defaultLanterns);
     const lCol1=th.lanternColor||'#ff861e';
     const lCol2=th.lanternSecondary||'#ff8328';
     for(let [a,b] of lList)if(a>x-110&&a<x+W+110&&b>y-110&&b<y+H+110){
@@ -581,6 +584,7 @@ const scene=(()=>{
     for(let s of game.particles){c.globalAlpha=Math.min(1,2*s.life/s.max);draw(s.x,s.y,s.size,s.size,s.col);}
     c.restore();c.globalAlpha=1;
     if(th.rain!==false)rainLayer(t,th.rainColor||'#c6e2ff');
+    if(art&&lvl.atmosphere)BiomeArt.particles(c,lvl,t,camX,camY,W,H,rain,(px,py,pw,ph,col)=>draw(px,py,pw,ph,col),light,reduce);
     c.drawImage(vignette,0,0);
     if(game.heat||game.flare||p.hp<=3){
       c.save();

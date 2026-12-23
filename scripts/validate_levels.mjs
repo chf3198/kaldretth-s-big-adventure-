@@ -66,6 +66,28 @@ const expectedFiles = ['01-hive-ward-1','02-hive-ward-2','03-hive-ward-3','04-hi
  '20-undersigil-4','21-xorn-mine-1','22-xorn-mine-2','23-trapped-bridge-1','24-trapped-bridge-2','25-dead-nations-1',
  '26-dead-nations-2','27-ancient-tomb-1','28-ancient-tomb-2'];
 
+const BIOME_IDS = ['hive', 'tombs', 'mortuary', 'ragpickers', 'clerks', 'sewers', 'buried', 'githyanki', 'undersigil', 'xorn', 'bridge', 'deadnations', 'sanctum'];
+const WALL_KINDS = ['canal', 'pool', 'chasm', 'pit', 'rift', 'parapet', 'junk', 'vine', 'hedge', 'rock'];
+const ATMOS_KINDS = ['rain', 'dust', 'embers', 'soot', 'motes', 'bubbles', 'sparks', 'astral', 'spores', 'glints', 'mist', 'wisps', 'emerald'];
+const WALL_STYLES = ['tenement', 'shanty', 'crypt', 'iron_furnace', 'marble_civic', 'sewer_brick', 'astral_steel', 'cavern_rock', 'crystal_mine', 'parapet', 'necropolis', 'obsidian_sanctum', 'sunken_tenement'];
+const propSrc = fs.readFileSync(path.join(ROOT, 'public', 'assets', 'js', 'biome_props.js'), 'utf8');
+const artSrc = fs.readFileSync(path.join(ROOT, 'public', 'assets', 'js', 'biome_art.js'), 'utf8');
+const PROP_TYPES = new Set([...propSrc.matchAll(/\bP\.(\w+)\s*=/g)].map((m) => m[1]));
+const ZONE_TYPES = new Set([...artSrc.matchAll(/\bZONE\.(\w+)\s*=/g)].map((m) => m[1]));
+function biomeCheck(lv, tag) {
+  if (!BIOME_IDS.includes(lv.biome)) err(tag + ': biome "' + lv.biome + '" is not one of ' + BIOME_IDS.join(', '));
+  const th = lv.theme || {};
+  if (!WALL_STYLES.includes(th.wallStyle)) err(tag + ': theme.wallStyle "' + th.wallStyle + '" unknown');
+  if (!lv.atmosphere || !ATMOS_KINDS.includes(lv.atmosphere.kind)) err(tag + ': atmosphere.kind missing or unknown');
+  for (const w of lv.map.walls) if (w.length > 4 && !WALL_KINDS.includes(w[4])) err(tag + ': wall kind "' + w[4] + '" unknown');
+  for (const c of lv.map.circles) if (!PROP_TYPES.has(c.kind)) err(tag + ': circle kind "' + c.kind + '" has no painter in biome_props.js');
+  for (const z of lv.zones || []) if (!ZONE_TYPES.has(z.t)) err(tag + ': zone type "' + z.t + '" unknown');
+  for (const p of lv.props || []) {
+    if (!PROP_TYPES.has(p.t)) err(tag + ': prop type "' + p.t + '" has no painter in biome_props.js');
+    if (typeof p.x !== 'number' || typeof p.y !== 'number' || p.x < 0 || p.y < 0 || p.x > 1536 || p.y > 1024) err(tag + ': prop ' + p.t + ' off the map');
+  }
+  if (!(lv.props || []).length) err(tag + ': biome map needs decorative props');
+}
 const layouts = new Map(), palettes = new Map();
 let recruitedSoFar = [];
 const rows = [];
@@ -191,9 +213,8 @@ manifest.levels.forEach((entry, i) => {
     if (layouts.has(key)) err(tag + ': wall layout duplicates ' + layouts.get(key));
     layouts.set(key, tag);
     const th = lv.theme || {};
-    const pk = [th.floorBase, th.floorAlt, th.wallTop, th.wallTrim, th.lanternColor].join('|');
-    if (palettes.has(pk)) notes.push(tag + ': palette same as ' + palettes.get(pk));
-    palettes.set(pk, tag);
+    // biome overhaul checks (maps 2-28)
+    biomeCheck(lv, tag);
   }
   rows.push({ map: order, file, title: lv.title, enemies: (lv.enemies || []).length, chests: (lv.chests || []).length,
     door: lv.door ? lv.door.kind + ': ' + lv.door.label : '-', recruits: lv.recruitsCompanion || '-',

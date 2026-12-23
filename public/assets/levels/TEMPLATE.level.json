@@ -2,7 +2,7 @@
   "_comment": "Copy this file to add a new level (e.g. 29-new-area.json) and add it to manifest.json. No JavaScript edits needed!",
   "id": "29-example-level",
   "order": 29,
-  "region": "SIGIL · EXAMPLE WARD",
+  "region": "SIGIL \u00b7 EXAMPLE WARD",
   "title": "Example Level Title",
   "subtitle": "Short one-line description shown on menus",
   "introText": "One or two sentences setting the scene from your D&D session.",
@@ -33,36 +33,18 @@
       "ocosc_manual"
     ]
   },
+  "biome": "undersigil",
+  "_biomeHelp": "hive | tombs | mortuary | ragpickers | clerks | sewers | buried | githyanki | undersigil | xorn | bridge | deadnations | sanctum. Maps 2-28 use a biome; leave it out only for a painted backdrop PNG.",
   "theme": {
     "backdrop": null,
-    "style": "tombs",
-    "_styleOptions": "hive | tombs | mortuary | sewers | rag | civic | buried | gith | cavern | mine | bridge | dead | ancient (used when backdrop is null)",
-    "bgColor": "#090812",
-    "floorBase": "#1e1a28",
-    "floorAlt": "#262134",
-    "floorAccent": "#14111c",
-    "wallTop": "#3a334a",
-    "wallFace": "#241f31",
-    "wallTrim": "#6b5d80",
-    "ambientTint": "#120c2240",
+    "style": "undersigil",
+    "wallStyle": "cavern_rock",
+    "_wallStyleOptions": "tenement | shanty | crypt | iron_furnace | marble_civic | sewer_brick | astral_steel | cavern_rock | crystal_mine | parapet | necropolis | obsidian_sanctum | sunken_tenement",
+    "bgColor": "#07080d",
+    "ambientTint": "#041a2a50",
     "rain": false,
-    "rainColor": "#c6e2ff",
-    "lanternColor": "#ff9234",
-    "lanternSecondary": "#d95b26",
-    "lanterns": [
-      [
-        250,
-        250
-      ],
-      [
-        768,
-        512
-      ],
-      [
-        1280,
-        770
-      ]
-    ]
+    "rainColor": "#9bbce8",
+    "lanterns": []
   },
   "map": {
     "width": 1536,
@@ -74,32 +56,99 @@
       896
     ],
     "spawn": {
-      "x": 180,
+      "x": 152,
       "y": 512
     },
-    "circles": [
-      {
-        "x": 768,
-        "y": 512,
-        "rx": 45,
-        "ry": 40,
-        "kind": "pillar"
-      }
-    ],
+    "layout": "Short name of the layout",
     "walls": [
       [
-        350,
-        240,
-        520,
-        380
+        96,
+        128,
+        330,
+        260,
+        "rock"
       ],
       [
-        1016,
-        644,
-        1186,
-        784
+        1180,
+        128,
+        1440,
+        260,
+        "rock"
+      ],
+      [
+        700,
+        230,
+        900,
+        330,
+        "pool"
       ]
+    ],
+    "circles": [
+      {
+        "x": 760,
+        "y": 430,
+        "rx": 26,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 300,
+        "y": 640,
+        "rx": 22,
+        "ry": 12,
+        "kind": "mushroom"
+      }
     ]
+  },
+  "_mapHelp": "walls: [x1,y1,x2,y2] or [x1,y1,x2,y2,kind] with kind canal|pool|chasm|pit|rift|parapet|junk|vine|hedge|rock. circles: kind picks a painted landmark (see docs/LEVEL_AUTHORING_GUIDE.md).",
+  "zones": [
+    {
+      "t": "patch",
+      "r": [
+        330,
+        560,
+        560,
+        720
+      ],
+      "color": "#2f6c5c"
+    },
+    {
+      "t": "rune",
+      "x": 900,
+      "y": 620,
+      "r": 80,
+      "color": "#3ef0c8",
+      "points": 6,
+      "squash": 0.6
+    }
+  ],
+  "props": [
+    {
+      "t": "glowmoss",
+      "x": 420,
+      "y": 640
+    },
+    {
+      "t": "stalagmite",
+      "x": 1000,
+      "y": 520
+    },
+    {
+      "t": "mushroom",
+      "x": 600,
+      "y": 250,
+      "rx": 18
+    },
+    {
+      "t": "bones",
+      "x": 880,
+      "y": 700
+    }
+  ],
+  "atmosphere": {
+    "kind": "spores",
+    "color": "#5ef2d0",
+    "count": 80
   },
   "enemies": [
     {

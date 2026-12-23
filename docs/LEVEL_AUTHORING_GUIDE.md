@@ -61,11 +61,34 @@ That's it! Reload the game and the new level appears automatically in sequence.
 ### `theme` (Look, Palette & Lighting)
 
 - `backdrop`: Path to a 1536×1024 PNG (like `"/assets/img/hive-ward.png"`), **or `null`** to let the engine draw crisp 16-bit tiled floors and beveled walls automatically using your colors.
-- `style`: floor texture style, e.g. `"hive"`, `"tombs"`, `"mortuary"`, `"sewers"`, `"cavern"`, `"mine"`, `"dead"`, `"ancient"`.
+- `style`: legacy floor style, used only when `biome` is absent. New levels set the top-level `biome` instead (see Biome maps below).
 - `bgColor`, `floorBase`, `floorAlt`, `floorAccent`, `wallTop`, `wallFace`, `wallTrim`: Hex colors for the 16-bit tile palette.
 - `ambientTint`: Subtle translucent overlay (e.g. `"#120c2240"`).
 - `rain`: `true` or `false`, plus `rainColor`.
 - `lanternColor`, `lanternSecondary`, `lanterns`: Array of `[x, y]` coordinates where flickering lights glow.
+
+### Biome maps: `biome`, `zones`, `props` and `atmosphere` (Maps 2-28)
+
+Maps 2-28 are drawn by a layered, cached 16-bit terrain renderer (`public/assets/js/biome_art.js` + `biome_props.js`) instead of a flat grid. Everything is declarative JSON, so you never write drawing code. Map 1 keeps JJ's painted `backdrop` image (leave `biome` out of a level and it falls back to the old flat-tile look).
+
+**Top-level fields**
+
+| field | meaning |
+|---|---|
+| `biome` | One of `hive`, `tombs`, `mortuary`, `ragpickers`, `clerks`, `sewers`, `buried`, `githyanki`, `undersigil`, `xorn`, `bridge`, `deadnations`, `sanctum`. Picks the ground texture, palette, wall style and default weather. |
+| `theme.wallStyle` | How solid blocks are drawn: `tenement` (roofs, windows, razorvine), `shanty` (corrugated iron, canvas patches), `crypt` (masonry, bone niches), `iron_furnace` (riveted iron, glowing vents), `marble_civic` (cream marble, pilasters, gold trim), `sewer_brick`, `astral_steel` (beveled steel, rune strips), `cavern_rock` (organic rock), `crystal_mine` (rock + timber struts + crystals), `parapet`, `necropolis` (teal banners, skulls), `obsidian_sanctum` (obsidian, gold, emerald), `sunken_tenement`. |
+| `theme.ambientTint` / `theme.bgColor` | Colour wash and fallback background. Set `theme.rain` to `true` only for the `rain` atmosphere. |
+| `atmosphere` | `{ "kind": "...", "color": "#rrggbb", "count": 60 }`. Kinds: `rain`, `dust`, `embers`, `soot`, `motes`, `bubbles`, `sparks`, `astral`, `spores`, `glints`, `mist`, `wisps`, `emerald`. |
+
+**`map.walls`** are `[x1, y1, x2, y2]` rectangles. Add a fifth entry to change what the block *is* (collision is identical): `"canal"` / `"pool"` (animated water, impassable), `"chasm"` (abyss with rock rims and drifting mist), `"rift"` (astral void), `"pit"` (glowing crematory pit), `"parapet"`, `"junk"` (scrap heap), `"vine"` (razorvine thicket), `"hedge"` (marble planter hedge), `"rock"` (organic rock). Leave a gap in a canal or chasm and cover it with a `bridge` zone to make a crossing.
+
+**`map.circles`** are solid round obstacles `{ x, y, rx, ry, kind }`. The `kind` selects a painted landmark, for example `fountain`, `cistern`, `stall`, `crate`, `barrel`, `pillar`, `column`, `bonecolumn`, `sarcophagus`, `coffin`, `furnace`, `slab`, `brazier`, `altar`, `bonfire`, `tent`, `shanty`, `junkheap`, `planter`, `statue`, `crystal`, `amethyst`, `goldore`, `quartz`, `minecart`, `mushroom`, `stalagmite`, `portal`, `heart` (Crystalline Heart), `plea_statue`, `stone_faces`, `founders_door`. Every kind is a painter in `biome_props.js`.
+
+**`zones`** paint the ground (they never block movement): `{ "t": "road", "r": [x1,y1,x2,y2], "style": "plank" }` (styles: `darkcobble`, `sunkcobble`, `plank`, `marble`, `brick`, `plates`, `steel`, `obsidian`, `flag`), `rug` (`color`, `trim`), `plaza`, `inlay` (`x,y,r,color,points,squash`), `rune` (`x,y,r,color,points,squash`), `rails` (`r`), `conduit` and `ley` (`pts: [[x,y],...]`, `color`, `w`, `glow`), `patch` (`r`, `color`), and `bridge` (`r`, `dir: "h"|"v"`, `style: "wood"|"stone"`).
+
+**`props`** are decoration: `{ "t": "lamp", "x": 400, "y": 360 }` with optional `color`, `rx`, `ry`, `s`, `w`. Light-giving props (lamp, brazier, bonfire, furnace, mushroom, crystal, portal, heart...) automatically cast a soft glow. Ground decals: `puddle`, `slime`, `vine`, `moss`, `glowmoss`, `bones`, `skulls`, `crack`, `ash`, `rubble`, `candles`, `grate`, `drain`, `ore`, `trapplate`, `glowrune`. Upright: `lamp`, `hanglamp`, `torchpost`, `brazier`, `soul_brazier`, `emerald_brazier`, `banner`, `bench`, `beam`, `cart`, `sluice`, `urn`, `signpost`, `mushroom`, `crystal`.
+
+**Playable-layout rules (the validator enforces them):** keep every walkway at least ~64 px wide, never put an enemy, chest, pickup, door or boss inside a wall or circle, and make sure every one of them is reachable from `spawn`. `node scripts/validate_levels.mjs` walks the map exactly like the game does. `node scripts/apply_biomes.mjs` is the generator that produced Maps 2-28: edit a layout in its `LAYOUTS` table and re-run it to rebuild walls, props and entity placement together.
 
 ### `map` (1536 × 1024 Coordinates)
 

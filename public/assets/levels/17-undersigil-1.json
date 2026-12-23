@@ -12,8 +12,8 @@
   "clearBonusXp": 220,
   "recruitsCompanion": null,
   "door": {
-    "x": 406,
-    "y": 558,
+    "x": 680,
+    "y": 432,
     "kind": "camp",
     "label": "Plea Statue Camp"
   },
@@ -36,81 +36,17 @@
   },
   "theme": {
     "backdrop": null,
-    "style": "cavern",
-    "bgColor": "#06060a",
-    "floorBase": "#1a1820",
-    "floorAlt": "#211e28",
-    "floorAccent": "#100f15",
-    "wallTop": "#34303e",
-    "wallFace": "#211e29",
-    "wallTrim": "#5e566e",
-    "ambientTint": "#08060e48",
+    "style": "undersigil",
+    "wallStyle": "cavern_rock",
+    "bgColor": "#07080d",
+    "ambientTint": "#041a2a50",
     "rain": false,
-    "rainColor": "#c6e2ff",
-    "lanternColor": "#b08cff",
-    "lanternSecondary": "#6a4fa0",
-    "lanterns": [
-      [
-        226,
-        186
-      ],
-      [
-        198,
-        505
-      ],
-      [
-        197,
-        811
-      ],
-      [
-        509,
-        202
-      ],
-      [
-        475,
-        489
-      ],
-      [
-        443,
-        815
-      ],
-      [
-        777,
-        212
-      ],
-      [
-        781,
-        498
-      ],
-      [
-        792,
-        851
-      ],
-      [
-        1060,
-        200
-      ],
-      [
-        1071,
-        490
-      ],
-      [
-        1090,
-        803
-      ],
-      [
-        1317,
-        212
-      ],
-      [
-        1325,
-        491
-      ],
-      [
-        1368,
-        835
-      ]
-    ]
+    "rainColor": "#9bbce8",
+    "floorBase": "#2c303d",
+    "wallTop": "#4c5162",
+    "wallTrim": "#6c7388",
+    "lanternColor": "#3ef0c8",
+    "lanterns": []
   },
   "map": {
     "width": 1536,
@@ -122,48 +58,138 @@
       896
     ],
     "spawn": {
-      "x": 180,
+      "x": 152,
       "y": 512
     },
+    "layout": "Chamber of the Plea Statue",
     "walls": [
       [
-        618,
-        472,
-        918,
-        522
-      ],
-      [
+        96,
+        128,
         300,
-        250,
-        420,
-        420
-      ],
-      [
-        1120,
-        600,
-        1240,
-        780
-      ],
-      [
-        1120,
-        250,
-        1240,
-        420
-      ],
-      [
         300,
-        600,
+        "rock"
+      ],
+      [
+        96,
+        724,
+        300,
+        896,
+        "rock"
+      ],
+      [
+        1240,
+        128,
+        1440,
+        300,
+        "rock"
+      ],
+      [
+        1240,
+        724,
+        1440,
+        896,
+        "rock"
+      ],
+      [
         420,
-        780
+        128,
+        560,
+        240,
+        "rock"
+      ],
+      [
+        976,
+        128,
+        1116,
+        240,
+        "rock"
+      ],
+      [
+        420,
+        784,
+        560,
+        896,
+        "rock"
+      ],
+      [
+        976,
+        784,
+        1116,
+        896,
+        "rock"
+      ],
+      [
+        480,
+        560,
+        700,
+        680,
+        "pool"
+      ],
+      [
+        836,
+        560,
+        1056,
+        680,
+        "pool"
+      ],
+      [
+        560,
+        330,
+        660,
+        380,
+        "rock"
+      ],
+      [
+        876,
+        330,
+        976,
+        380,
+        "rock"
       ]
     ],
     "circles": [
       {
         "x": 768,
-        "y": 400,
-        "rx": 40,
-        "ry": 60,
-        "kind": "altar"
+        "y": 440,
+        "rx": 34,
+        "ry": 14,
+        "kind": "plea_statue"
+      },
+      {
+        "x": 420,
+        "y": 420,
+        "rx": 22,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 1110,
+        "y": 420,
+        "rx": 22,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 768,
+        "y": 760,
+        "rx": 24,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 380,
+        "y": 640,
+        "rx": 14,
+        "ry": 8,
+        "kind": "stalagmite"
+      },
+      {
+        "x": 1160,
+        "y": 640,
+        "rx": 14,
+        "ry": 8,
+        "kind": "stalagmite"
       }
     ]
   },
@@ -171,69 +197,69 @@
     {
       "type": "shadow",
       "name": "Necrotic Web",
-      "x": 506,
-      "y": 558
+      "x": 432,
+      "y": 480
     },
     {
       "type": "shadow",
       "name": "Necrotic Web",
-      "x": 486,
-      "y": 238
+      "x": 456,
+      "y": 288
     },
     {
       "type": "shadow",
       "name": "Necrotic Web",
-      "x": 946,
-      "y": 278
+      "x": 640,
+      "y": 720
     },
     {
       "type": "wererat",
       "name": "Cave Lurker",
       "hp": 5,
-      "x": 966,
-      "y": 758
+      "x": 600,
+      "y": 256
     },
     {
       "type": "wererat",
       "name": "Cave Lurker",
       "hp": 5,
-      "x": 1166,
-      "y": 198
+      "x": 840,
+      "y": 384
     },
     {
       "type": "vargouille",
-      "x": 906,
-      "y": 578
+      "x": 936,
+      "y": 216
     },
     {
       "type": "fiend",
-      "x": 406,
-      "y": 858
+      "x": 1096,
+      "y": 640
     },
     {
       "type": "wererat",
       "name": "Cave Lurker",
-      "x": 966,
-      "y": 638
+      "x": 1272,
+      "y": 480
     },
     {
       "type": "shadow",
       "name": "Necrotic Web",
-      "x": 726,
-      "y": 638
+      "x": 1248,
+      "y": 360
     }
   ],
   "chests": [
     {
-      "x": 946,
-      "y": 478,
+      "x": 928,
+      "y": 864,
       "gold": 31,
       "xp": 23,
       "trinket": "ledger_rubbing"
     },
     {
-      "x": 886,
-      "y": 198,
+      "x": 368,
+      "y": 200,
       "gold": 33,
       "xp": 23,
       "items": {
@@ -241,15 +267,15 @@
       }
     },
     {
-      "x": 1106,
-      "y": 478,
+      "x": 480,
+      "y": 752,
       "gold": 35,
       "xp": 23,
       "trinket": "ledger_rubbing"
     },
     {
-      "x": 126,
-      "y": 698,
+      "x": 1208,
+      "y": 216,
       "gold": 37,
       "xp": 23,
       "items": {
@@ -257,8 +283,8 @@
       }
     },
     {
-      "x": 486,
-      "y": 418,
+      "x": 800,
+      "y": 632,
       "gold": 39,
       "xp": 23,
       "trinket": "ledger_rubbing"
@@ -266,21 +292,160 @@
   ],
   "supplies": [
     {
-      "x": 586,
-      "y": 618
+      "x": 536,
+      "y": 456
     },
     {
-      "x": 946,
-      "y": 858
+      "x": 592,
+      "y": 832
     },
     {
-      "x": 766,
-      "y": 758
+      "x": 1000,
+      "y": 432
     },
     {
-      "x": 166,
-      "y": 178,
+      "x": 1376,
+      "y": 448,
       "item": "ward"
     }
-  ]
+  ],
+  "biome": "undersigil",
+  "zones": [
+    {
+      "t": "rune",
+      "x": 768,
+      "y": 470,
+      "r": 100,
+      "color": "#a8b8ff",
+      "points": 7,
+      "squash": 0.55
+    }
+  ],
+  "props": [
+    {
+      "t": "glowmoss",
+      "x": 1197,
+      "y": 728
+    },
+    {
+      "t": "glowmoss",
+      "x": 367,
+      "y": 432
+    },
+    {
+      "t": "glowmoss",
+      "x": 1276,
+      "y": 632
+    },
+    {
+      "t": "glowmoss",
+      "x": 1047,
+      "y": 472
+    },
+    {
+      "t": "glowmoss",
+      "x": 751,
+      "y": 520
+    },
+    {
+      "t": "glowmoss",
+      "x": 645,
+      "y": 824
+    },
+    {
+      "t": "glowmoss",
+      "x": 710,
+      "y": 288
+    },
+    {
+      "t": "glowmoss",
+      "x": 233,
+      "y": 520
+    },
+    {
+      "t": "glowmoss",
+      "x": 813,
+      "y": 496
+    },
+    {
+      "t": "glowmoss",
+      "x": 935,
+      "y": 768
+    },
+    {
+      "t": "mushroom",
+      "x": 741,
+      "y": 152,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 1153,
+      "y": 864,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 581,
+      "y": 160,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 790,
+      "y": 872,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 206,
+      "y": 696,
+      "rx": 18
+    },
+    {
+      "t": "stalagmite",
+      "x": 137,
+      "y": 328
+    },
+    {
+      "t": "stalagmite",
+      "x": 1343,
+      "y": 320
+    },
+    {
+      "t": "stalagmite",
+      "x": 1416,
+      "y": 552
+    },
+    {
+      "t": "stalagmite",
+      "x": 1138,
+      "y": 160
+    },
+    {
+      "t": "stalagmite",
+      "x": 128,
+      "y": 608
+    },
+    {
+      "t": "bones",
+      "x": 1415,
+      "y": 352
+    },
+    {
+      "t": "bones",
+      "x": 1084,
+      "y": 736
+    },
+    {
+      "t": "bones",
+      "x": 705,
+      "y": 344
+    }
+  ],
+  "atmosphere": {
+    "kind": "spores",
+    "color": "#5ef2d0",
+    "count": 80
+  }
 }

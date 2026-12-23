@@ -12,8 +12,8 @@
   "clearBonusXp": 240,
   "recruitsCompanion": null,
   "door": {
-    "x": 406,
-    "y": 558,
+    "x": 704,
+    "y": 296,
     "kind": "camp",
     "label": "Stone Face Camp"
   },
@@ -37,81 +37,17 @@
   },
   "theme": {
     "backdrop": null,
-    "style": "cavern",
-    "bgColor": "#080708",
-    "floorBase": "#201c1c",
-    "floorAlt": "#282323",
-    "floorAccent": "#151212",
-    "wallTop": "#403838",
-    "wallFace": "#2a2424",
-    "wallTrim": "#8a7060",
-    "ambientTint": "#100a0a44",
+    "style": "undersigil",
+    "wallStyle": "cavern_rock",
+    "bgColor": "#07080d",
+    "ambientTint": "#041a2a50",
     "rain": false,
-    "rainColor": "#c6e2ff",
-    "lanternColor": "#ff9a50",
-    "lanternSecondary": "#b08cff",
-    "lanterns": [
-      [
-        165,
-        210
-      ],
-      [
-        226,
-        489
-      ],
-      [
-        225,
-        812
-      ],
-      [
-        490,
-        182
-      ],
-      [
-        507,
-        500
-      ],
-      [
-        514,
-        809
-      ],
-      [
-        804,
-        176
-      ],
-      [
-        741,
-        498
-      ],
-      [
-        780,
-        820
-      ],
-      [
-        1054,
-        213
-      ],
-      [
-        1033,
-        531
-      ],
-      [
-        1061,
-        857
-      ],
-      [
-        1339,
-        161
-      ],
-      [
-        1372,
-        521
-      ],
-      [
-        1325,
-        856
-      ]
-    ]
+    "rainColor": "#9bbce8",
+    "floorBase": "#2c303d",
+    "wallTop": "#4c5162",
+    "wallTrim": "#6c7388",
+    "lanternColor": "#3ef0c8",
+    "lanterns": []
   },
   "map": {
     "width": 1536,
@@ -123,54 +59,124 @@
       896
     ],
     "spawn": {
-      "x": 180,
+      "x": 152,
       "y": 512
     },
+    "layout": "Hall of the Two Great Stone Faces",
     "walls": [
       [
-        520,
-        300,
+        96,
+        128,
+        420,
+        330,
+        "rock"
+      ],
+      [
+        96,
+        694,
+        420,
+        896,
+        "rock"
+      ],
+      [
+        420,
+        128,
+        700,
+        200,
+        "rock"
+      ],
+      [
+        840,
+        128,
+        1116,
+        200,
+        "rock"
+      ],
+      [
+        560,
+        380,
         640,
-        720
+        450,
+        "rock"
       ],
       [
         900,
-        300,
-        1020,
-        720
+        600,
+        980,
+        670,
+        "rock"
       ],
       [
+        1116,
         700,
+        1440,
+        896,
+        "rock"
+      ],
+      [
+        1240,
         128,
-        840,
-        240
+        1440,
+        230,
+        "rock"
       ],
       [
+        500,
         700,
-        790,
-        840,
-        896
+        760,
+        810,
+        "pool"
       ],
       [
-        220,
-        470,
-        340,
-        560
-      ],
-      [
-        1200,
-        470,
-        1320,
-        560
+        1000,
+        300,
+        1180,
+        390,
+        "pool"
       ]
     ],
     "circles": [
       {
         "x": 768,
-        "y": 512,
-        "rx": 40,
-        "ry": 36,
-        "kind": "brazier"
+        "y": 230,
+        "rx": 86,
+        "ry": 26,
+        "kind": "stone_faces"
+      },
+      {
+        "x": 1200,
+        "y": 560,
+        "rx": 24,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 330,
+        "y": 520,
+        "rx": 22,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 680,
+        "y": 610,
+        "rx": 22,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 1000,
+        "y": 480,
+        "rx": 14,
+        "ry": 8,
+        "kind": "stalagmite"
+      },
+      {
+        "x": 460,
+        "y": 330,
+        "rx": 14,
+        "ry": 8,
+        "kind": "stalagmite"
       }
     ]
   },
@@ -179,67 +185,67 @@
       "type": "bone",
       "name": "Ledger Stone Guardian",
       "hp": 7,
-      "x": 306,
-      "y": 658
+      "x": 504,
+      "y": 392
     },
     {
       "type": "bone",
       "name": "Ledger Stone Guardian",
       "hp": 7,
-      "x": 966,
-      "y": 158
+      "x": 552,
+      "y": 592
     },
     {
       "type": "planar_imp",
       "name": "Abyssal Imp",
-      "x": 246,
-      "y": 198
+      "x": 696,
+      "y": 424
     },
     {
       "type": "planar_imp",
       "name": "Abyssal Imp",
-      "x": 1026,
-      "y": 238
+      "x": 872,
+      "y": 640
     },
     {
       "type": "planar_imp",
       "name": "Abyssal Imp",
-      "x": 186,
-      "y": 718
+      "x": 680,
+      "y": 848
     },
     {
       "type": "fiend",
-      "x": 1046,
-      "y": 818
+      "x": 872,
+      "y": 304
     },
     {
       "type": "shadow",
-      "x": 646,
-      "y": 178
+      "x": 944,
+      "y": 800
     },
     {
       "type": "bone",
-      "x": 1366,
-      "y": 158
+      "x": 1360,
+      "y": 304
     },
     {
       "type": "planar_imp",
       "name": "Abyssal Imp",
-      "x": 426,
-      "y": 818
+      "x": 1216,
+      "y": 280
     }
   ],
   "chests": [
     {
-      "x": 186,
-      "y": 278,
+      "x": 1096,
+      "y": 240,
       "gold": 33,
       "xp": 24,
       "trinket": "ledger_rubbing"
     },
     {
-      "x": 446,
-      "y": 378,
+      "x": 1360,
+      "y": 656,
       "gold": 35,
       "xp": 24,
       "items": {
@@ -247,15 +253,15 @@
       }
     },
     {
-      "x": 686,
-      "y": 418,
+      "x": 1144,
+      "y": 424,
       "gold": 37,
       "xp": 24,
       "trinket": "ledger_rubbing"
     },
     {
-      "x": 1306,
-      "y": 358,
+      "x": 1392,
+      "y": 456,
       "gold": 39,
       "xp": 24,
       "items": {
@@ -263,8 +269,8 @@
       }
     },
     {
-      "x": 846,
-      "y": 598,
+      "x": 416,
+      "y": 640,
       "gold": 41,
       "xp": 24,
       "trinket": "ledger_rubbing"
@@ -272,21 +278,160 @@
   ],
   "supplies": [
     {
-      "x": 1286,
-      "y": 218
+      "x": 424,
+      "y": 536
     },
     {
-      "x": 786,
-      "y": 338
+      "x": 464,
+      "y": 280
     },
     {
-      "x": 166,
-      "y": 818
+      "x": 1136,
+      "y": 528
     },
     {
-      "x": 1406,
-      "y": 738,
+      "x": 1072,
+      "y": 672,
       "item": "might"
     }
-  ]
+  ],
+  "biome": "undersigil",
+  "zones": [
+    {
+      "t": "rune",
+      "x": 768,
+      "y": 300,
+      "r": 110,
+      "color": "#3ef0c8",
+      "points": 6,
+      "squash": 0.5
+    }
+  ],
+  "props": [
+    {
+      "t": "glowmoss",
+      "x": 302,
+      "y": 368
+    },
+    {
+      "t": "glowmoss",
+      "x": 1128,
+      "y": 592
+    },
+    {
+      "t": "glowmoss",
+      "x": 713,
+      "y": 648
+    },
+    {
+      "t": "glowmoss",
+      "x": 402,
+      "y": 472
+    },
+    {
+      "t": "glowmoss",
+      "x": 1141,
+      "y": 200
+    },
+    {
+      "t": "glowmoss",
+      "x": 614,
+      "y": 296
+    },
+    {
+      "t": "glowmoss",
+      "x": 499,
+      "y": 560
+    },
+    {
+      "t": "glowmoss",
+      "x": 933,
+      "y": 384
+    },
+    {
+      "t": "glowmoss",
+      "x": 1294,
+      "y": 544
+    },
+    {
+      "t": "glowmoss",
+      "x": 1064,
+      "y": 856
+    },
+    {
+      "t": "mushroom",
+      "x": 453,
+      "y": 728,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 556,
+      "y": 832,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 315,
+      "y": 672,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 139,
+      "y": 360,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 143,
+      "y": 672,
+      "rx": 18
+    },
+    {
+      "t": "stalagmite",
+      "x": 840,
+      "y": 872
+    },
+    {
+      "t": "stalagmite",
+      "x": 970,
+      "y": 224
+    },
+    {
+      "t": "stalagmite",
+      "x": 1253,
+      "y": 680
+    },
+    {
+      "t": "stalagmite",
+      "x": 449,
+      "y": 824
+    },
+    {
+      "t": "stalagmite",
+      "x": 600,
+      "y": 672
+    },
+    {
+      "t": "bones",
+      "x": 888,
+      "y": 432
+    },
+    {
+      "t": "bones",
+      "x": 670,
+      "y": 480
+    },
+    {
+      "t": "bones",
+      "x": 251,
+      "y": 384
+    }
+  ],
+  "atmosphere": {
+    "kind": "spores",
+    "color": "#5ef2d0",
+    "count": 80
+  }
 }

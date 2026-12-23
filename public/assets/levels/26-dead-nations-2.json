@@ -12,8 +12,8 @@
   "clearBonusXp": 310,
   "recruitsCompanion": null,
   "door": {
-    "x": 406,
-    "y": 558,
+    "x": 552,
+    "y": 416,
     "kind": "camp",
     "label": "Quiet Prince's Guest Camp"
   },
@@ -38,81 +38,17 @@
   },
   "theme": {
     "backdrop": null,
-    "style": "dead",
-    "bgColor": "#08080c",
-    "floorBase": "#201f26",
-    "floorAlt": "#282730",
-    "floorAccent": "#141318",
-    "wallTop": "#403e4c",
-    "wallFace": "#292833",
-    "wallTrim": "#a89cc0",
-    "ambientTint": "#100e1c44",
+    "style": "deadnations",
+    "wallStyle": "necropolis",
+    "bgColor": "#060c0c",
+    "ambientTint": "#04202a50",
     "rain": false,
-    "rainColor": "#c6e2ff",
-    "lanternColor": "#d8ccff",
-    "lanternSecondary": "#9fd0c0",
-    "lanterns": [
-      [
-        185,
-        202
-      ],
-      [
-        186,
-        509
-      ],
-      [
-        236,
-        834
-      ],
-      [
-        447,
-        168
-      ],
-      [
-        501,
-        484
-      ],
-      [
-        519,
-        832
-      ],
-      [
-        749,
-        200
-      ],
-      [
-        782,
-        497
-      ],
-      [
-        780,
-        845
-      ],
-      [
-        1045,
-        210
-      ],
-      [
-        1023,
-        524
-      ],
-      [
-        1048,
-        809
-      ],
-      [
-        1316,
-        173
-      ],
-      [
-        1376,
-        512
-      ],
-      [
-        1349,
-        823
-      ]
-    ]
+    "rainColor": "#9bbce8",
+    "floorBase": "#5e6b69",
+    "wallTop": "#7b8781",
+    "wallTrim": "#b9c5b7",
+    "lanternColor": "#3ee0c8",
+    "lanterns": []
   },
   "map": {
     "width": 1536,
@@ -124,60 +60,141 @@
       896
     ],
     "spawn": {
-      "x": 180,
-      "y": 512
+      "x": 176,
+      "y": 304
     },
+    "layout": "Funerary Courtyards",
     "walls": [
       [
-        600,
-        380,
-        940,
-        640
+        96,
+        330,
+        620,
+        370
       ],
       [
-        300,
-        200,
-        460,
-        240
+        760,
+        330,
+        1440,
+        370
       ],
       [
-        1080,
-        790,
-        1240,
-        830
+        96,
+        654,
+        680,
+        694
       ],
       [
-        300,
-        790,
-        460,
-        830
-      ],
-      [
-        1080,
-        200,
-        1240,
-        240
-      ],
-      [
-        200,
-        480,
-        240,
-        560
-      ],
-      [
-        1300,
-        480,
-        1340,
-        560
+        820,
+        654,
+        1440,
+        694
       ]
     ],
     "circles": [
       {
-        "x": 768,
-        "y": 250,
-        "rx": 36,
-        "ry": 32,
-        "kind": "altar"
+        "x": 240,
+        "y": 230,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 480,
+        "y": 230,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 720,
+        "y": 230,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 960,
+        "y": 230,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 1200,
+        "y": 230,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 300,
+        "y": 512,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 560,
+        "y": 512,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 820,
+        "y": 512,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 1080,
+        "y": 512,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 1300,
+        "y": 512,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 240,
+        "y": 780,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 480,
+        "y": 780,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 740,
+        "y": 780,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 1000,
+        "y": 780,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 1240,
+        "y": 780,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
       }
     ]
   },
@@ -186,42 +203,42 @@
       "type": "bone",
       "name": "Skeletal Knight",
       "hp": 7,
-      "x": 606,
-      "y": 698
+      "x": 600,
+      "y": 288
     },
     {
       "type": "bone",
       "name": "Skeletal Knight",
       "hp": 7,
-      "x": 1346,
-      "y": 178
+      "x": 632,
+      "y": 552
     },
     {
       "type": "bone",
       "name": "Skeletal Knight",
       "hp": 7,
-      "x": 1366,
-      "y": 758
+      "x": 792,
+      "y": 608
     },
     {
       "type": "dustman",
       "name": "Sir Kaldriss's Duelist",
       "hp": 6,
-      "x": 346,
-      "y": 178
+      "x": 1072,
+      "y": 200
     },
     {
       "type": "dustman",
       "name": "Sir Kaldriss's Duelist",
       "hp": 6,
-      "x": 446,
-      "y": 638
+      "x": 600,
+      "y": 800
     },
     {
       "type": "shadow",
       "name": "Court Wraith",
-      "x": 1186,
-      "y": 538
+      "x": 944,
+      "y": 840
     },
     {
       "type": "bone",
@@ -229,31 +246,31 @@
       "hp": 10,
       "xp": 100,
       "power": 3,
-      "x": 1026,
-      "y": 678
+      "x": 296,
+      "y": 840
     },
     {
       "type": "fiend",
-      "x": 1106,
-      "y": 178
+      "x": 1232,
+      "y": 824
     },
     {
       "type": "bone",
-      "x": 726,
-      "y": 158
+      "x": 1400,
+      "y": 760
     }
   ],
   "chests": [
     {
-      "x": 286,
-      "y": 698,
+      "x": 536,
+      "y": 616,
       "gold": 40,
       "xp": 28,
       "trinket": "nation_relic"
     },
     {
-      "x": 206,
-      "y": 858,
+      "x": 136,
+      "y": 840,
       "gold": 42,
       "xp": 28,
       "items": {
@@ -261,15 +278,15 @@
       }
     },
     {
-      "x": 866,
-      "y": 178,
+      "x": 1144,
+      "y": 424,
       "gold": 44,
       "xp": 28,
       "trinket": "nation_relic"
     },
     {
-      "x": 506,
-      "y": 358,
+      "x": 312,
+      "y": 600,
       "gold": 46,
       "xp": 28,
       "items": {
@@ -277,8 +294,8 @@
       }
     },
     {
-      "x": 786,
-      "y": 698,
+      "x": 504,
+      "y": 176,
       "gold": 48,
       "xp": 28,
       "trinket": "nation_relic"
@@ -286,21 +303,212 @@
   ],
   "supplies": [
     {
-      "x": 806,
-      "y": 818
+      "x": 648,
+      "y": 376
     },
     {
-      "x": 1126,
-      "y": 338
+      "x": 768,
+      "y": 432
     },
     {
-      "x": 706,
-      "y": 678
+      "x": 1152,
+      "y": 280
     },
     {
-      "x": 966,
-      "y": 858,
+      "x": 1384,
+      "y": 184,
       "item": "ward"
     }
-  ]
+  ],
+  "biome": "deadnations",
+  "zones": [
+    {
+      "t": "rug",
+      "r": [
+        96,
+        226,
+        1440,
+        262
+      ],
+      "color": "#1f4a4a",
+      "trim": "#9fb0a0"
+    },
+    {
+      "t": "inlay",
+      "x": 690,
+      "y": 350,
+      "r": 40,
+      "color": "#3ee0c8",
+      "squash": 0.7
+    },
+    {
+      "t": "inlay",
+      "x": 750,
+      "y": 674,
+      "r": 40,
+      "color": "#3ee0c8",
+      "squash": 0.7
+    }
+  ],
+  "props": [
+    {
+      "t": "soul_brazier",
+      "x": 983,
+      "y": 296
+    },
+    {
+      "t": "soul_brazier",
+      "x": 1418,
+      "y": 392
+    },
+    {
+      "t": "soul_brazier",
+      "x": 1284,
+      "y": 152
+    },
+    {
+      "t": "soul_brazier",
+      "x": 130,
+      "y": 560
+    },
+    {
+      "t": "soul_brazier",
+      "x": 1200,
+      "y": 720
+    },
+    {
+      "t": "bones",
+      "x": 754,
+      "y": 744
+    },
+    {
+      "t": "bones",
+      "x": 1293,
+      "y": 576
+    },
+    {
+      "t": "bones",
+      "x": 807,
+      "y": 248
+    },
+    {
+      "t": "bones",
+      "x": 711,
+      "y": 848
+    },
+    {
+      "t": "bones",
+      "x": 180,
+      "y": 832
+    },
+    {
+      "t": "bones",
+      "x": 321,
+      "y": 264
+    },
+    {
+      "t": "bones",
+      "x": 249,
+      "y": 488
+    },
+    {
+      "t": "candles",
+      "x": 1033,
+      "y": 720
+    },
+    {
+      "t": "candles",
+      "x": 978,
+      "y": 168
+    },
+    {
+      "t": "candles",
+      "x": 428,
+      "y": 296
+    },
+    {
+      "t": "candles",
+      "x": 452,
+      "y": 392
+    },
+    {
+      "t": "banner",
+      "x": 346,
+      "y": 160,
+      "color": "#2f6e6a"
+    },
+    {
+      "t": "banner",
+      "x": 1384,
+      "y": 600,
+      "color": "#2f6e6a"
+    },
+    {
+      "t": "banner",
+      "x": 896,
+      "y": 632,
+      "color": "#2f6e6a"
+    },
+    {
+      "t": "banner",
+      "x": 138,
+      "y": 400,
+      "color": "#2f6e6a"
+    },
+    {
+      "t": "urn",
+      "x": 693,
+      "y": 168
+    },
+    {
+      "t": "urn",
+      "x": 219,
+      "y": 168
+    },
+    {
+      "t": "urn",
+      "x": 434,
+      "y": 632
+    },
+    {
+      "t": "crack",
+      "x": 1134,
+      "y": 568
+    },
+    {
+      "t": "crack",
+      "x": 362,
+      "y": 728
+    },
+    {
+      "t": "crack",
+      "x": 143,
+      "y": 464
+    },
+    {
+      "t": "crack",
+      "x": 317,
+      "y": 416
+    },
+    {
+      "t": "crack",
+      "x": 861,
+      "y": 408
+    },
+    {
+      "t": "crack",
+      "x": 1165,
+      "y": 488
+    },
+    {
+      "t": "crack",
+      "x": 1257,
+      "y": 200
+    }
+  ],
+  "atmosphere": {
+    "kind": "wisps",
+    "color": "#7fe8ff",
+    "count": 55
+  }
 }

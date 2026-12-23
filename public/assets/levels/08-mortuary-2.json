@@ -25,6 +25,8 @@
     "flavor": "A hidden alcove behind the receiving shelves, where Bremner lets the party rest out of sight.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
       "planar_ward",
       "kaedryn_manual",
       "dargath_manual",
@@ -247,7 +249,10 @@
       "x": 506,
       "y": 178,
       "gold": 24,
-      "xp": 19
+      "xp": 19,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 206,
@@ -260,7 +265,10 @@
       "x": 1206,
       "y": 518,
       "gold": 28,
-      "xp": 19
+      "xp": 19,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 1046,
@@ -285,7 +293,8 @@
     },
     {
       "x": 366,
-      "y": 818
+      "y": 818,
+      "item": "haste"
     }
   ]
 }

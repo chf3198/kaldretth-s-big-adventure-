@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#080b17">
 <meta name="description" content="An original 16-bit Planescape adventure in Sigil. Draw your sword, recruit companions, trade in taverns, and explore modular levels.">
 <title>Kaldreth's Big Adventure</title>
-<link rel="stylesheet" href="/assets/css/game.css?v=mod3">
-<link rel="stylesheet" href="/assets/css/cloud.css?v=mod3">
+<link rel="stylesheet" href="/assets/css/game.css?v=mod4">
+<link rel="stylesheet" href="/assets/css/cloud.css?v=mod4">
 </head>
 <body>
 <main id="game" class="title">
@@ -36,7 +36,10 @@
         <button id="healHud" title="Use bandage (H)" aria-label="Use bandage"><i data-art="wrap"></i><b id="cloth">1</b></button>
       </div>
       <div id="partyHud" hidden></div>
+      <div id="buffChips" hidden aria-live="polite"></div>
     </div>
+    <div id="bossBar" hidden aria-live="polite"><div class="boss-names"><strong id="bossName"></strong><small id="bossTitle"></small><em id="bossPhase"></em></div><div class="boss-track"><div id="bossFill"></div></div></div>
+    <div id="quick" role="toolbar" aria-label="Quick actions: bandage and buffs (keys 1 to 4)"></div>
     <button id="progress" title="View map and objectives (M)" aria-label="View map and objectives">
       <span><i data-art="skull"></i><b id="kills">0/9</b></span>
       <span><i data-art="chest"></i><b id="loot">0/5</b></span>
@@ -44,14 +47,23 @@
     <div id="location" hidden><small>SIGIL</small><strong>The Hive Ward</strong></div>
     <div id="banner" aria-live="polite" hidden></div>
     <div id="riftHud" class="rift-hud" aria-live="polite" hidden></div>
-    <div id="hint"><span><kbd>WASD</kbd> Move</span><span><kbd>Space</kbd> Swing</span><span><kbd>E</kbd> Open</span><span><kbd>H</kbd> Heal</span><span><kbd>M</kbd> Map</span></div>
+    <div id="hint"><span><kbd>WASD</kbd> Move</span><span><kbd>Space</kbd> Swing</span><span><kbd>E</kbd> Open</span><span><kbd>1-4</kbd> Items</span><span><kbd>H</kbd> Heal</span><span><kbd>M</kbd> Map</span></div>
     <div id="touch">
       <div id="joystick"><div id="base"><b id="stick"></b></div></div>
-      <button id="bandage" class="touch-button" aria-label="Bandage"><i data-art="wrap"></i><b id="bandageCount">1</b></button>
       <button id="strike" class="touch-button" aria-label="Swing sword"><i data-art="sword"></i></button>
       <button id="doorBtn" class="touch-button door-button" type="button" aria-label="Enter tavern or camp" hidden><span>Enter</span></button>
     </div>
   </section>
+  <div id="cutscene" hidden role="dialog" aria-label="Boss cut-scene">
+    <div class="cs-bar top"></div>
+    <header><small>BOSS BATTLE</small><h2 id="csTitle"></h2><p id="csSub"></p></header>
+    <div id="csBox" data-who="narrator">
+      <div id="csPortrait"></div>
+      <div class="cs-body"><strong id="csSpeaker"></strong><p id="csText"></p></div>
+    </div>
+    <footer><span id="csSource"></span><span class="cs-hint">Space / Enter / tap to continue</span><button id="csNext" type="button" tabindex="-1">Next</button><button id="csSkip" type="button">Skip</button></footer>
+    <div class="cs-bar bot"></div>
+  </div>
   <nav aria-label="Game options">
     <button id="audio" class="square" data-art="sound" aria-label="Mute audio" title="Mute audio"></button>
     <button id="expand" class="square" data-art="expand" aria-label="Full screen" title="Full screen (F)"></button>
@@ -66,8 +78,9 @@
         <div class="row"><kbd>Space</kbd> or <kbd>Click</kbd><span>Swing sword</span></div>
         <div class="row"><kbd>E</kbd><span>Open chest</span></div>
         <div class="row"><kbd>H</kbd><span>Use bandage</span></div>
+        <div class="row"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><span>Quick items: bandage, Haste, Might, Ward</span></div>
         <div class="row"><kbd>M</kbd> or <kbd>Esc</kbd><span>Map &amp; pause</span></div>
-        <div class="guideTouch"><p>Drag the left stick to move. Hold the sword to attack a nearby enemy. Tap it beside a chest to open it.</p><p>Tap a bandage to heal. Pause to check the map.</p></div>
+        <div class="guideTouch"><p>Drag the left stick to move. Hold the sword to attack a nearby enemy. Tap it beside a chest to open it.</p><p>Tap a quick-item slot (bandage, Haste, Might, Ward) to use it. Pause to check the map.</p></div>
         <button id="switch">Use touch controls</button>
         <p class="tip">Defeat all enemies and open every chest in each area to recruit companions and unlock Sigil's taverns.</p>
       </div>
@@ -112,13 +125,14 @@
     </section>
   </div>
 </main>
-<script src="/assets/js/logo.js?v=mod3"></script>
-<script src="/assets/js/art.js?v=mod3"></script>
-<script src="/assets/js/audio.js?v=mod3"></script>
-<script src="/assets/js/levels.js?v=mod3"></script>
-<script src="/assets/js/ward.js?v=mod3"></script>
-<script src="/assets/js/scene.js?v=mod3"></script>
-<script src="/assets/js/cloud.js?v=mod3"></script>
-<script src="/assets/js/main.js?v=mod3"></script>
+<script src="/assets/js/logo.js?v=mod4"></script>
+<script src="/assets/js/art.js?v=mod4"></script>
+<script src="/assets/js/art2.js?v=mod4"></script>
+<script src="/assets/js/audio.js?v=mod4"></script>
+<script src="/assets/js/levels.js?v=mod4"></script>
+<script src="/assets/js/ward.js?v=mod4"></script>
+<script src="/assets/js/scene.js?v=mod4"></script>
+<script src="/assets/js/cloud.js?v=mod4"></script>
+<script src="/assets/js/main.js?v=mod4"></script>
 </body>
 </html>

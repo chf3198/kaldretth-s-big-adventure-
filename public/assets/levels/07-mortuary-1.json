@@ -25,6 +25,8 @@
     "flavor": "The Dustmen's quiet hall. Imerissa speaks softly of the Source, and a Limbo portal hides somewhere inside.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
       "whetstone",
       "planar_ward",
       "thorne_manual",
@@ -254,7 +256,10 @@
       "x": 766,
       "y": 818,
       "gold": 23,
-      "xp": 18
+      "xp": 18,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 806,
@@ -267,7 +272,10 @@
       "x": 186,
       "y": 818,
       "gold": 27,
-      "xp": 18
+      "xp": 18,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 826,
@@ -292,7 +300,8 @@
     },
     {
       "x": 266,
-      "y": 358
+      "y": 358,
+      "item": "might"
     }
   ]
 }

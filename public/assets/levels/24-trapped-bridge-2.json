@@ -4,8 +4,8 @@
   "region": "DEAD NATIONS · GATE",
   "title": "Gate of the Dead Nations",
   "subtitle": "Threshold wraiths and bone archers",
-  "introText": "Through a door, the party finds the Dead Nations. Threshold wraiths and bone archers guard the gate.",
-  "winTitle": "Gate passed",
+  "introText": "Through a door, the party finds the Dead Nations. Threshold wraiths and bone archers guard the gate. A campaign boss waits here.",
+  "winTitle": "The Invisible Stalker defeated",
   "winStory": "A skeleton guard points north, toward the Quiet Prince.",
   "loseTitle": "Kaldreth fell",
   "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
@@ -25,6 +25,9 @@
     "flavor": "A polite skeleton keeps a small rest stop beside the gate.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "planar_ward",
       "whetstone",
       "kaedryn_manual",
@@ -252,7 +255,10 @@
       "x": 986,
       "y": 778,
       "gold": 40,
-      "xp": 27
+      "xp": 27,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 906,
@@ -265,7 +271,10 @@
       "x": 286,
       "y": 818,
       "gold": 44,
-      "xp": 27
+      "xp": 27,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 306,
@@ -290,7 +299,110 @@
     },
     {
       "x": 746,
-      "y": 858
+      "y": 858,
+      "item": "haste"
     }
-  ]
+  ],
+  "isBossMap": true,
+  "cutscene": {
+    "title": "The Invisible Stalker",
+    "subtitle": "Gate of the Dead Nations",
+    "source": "Journal, Sep 2",
+    "backdrop": {
+      "top": "#143048",
+      "bottom": "#04080d",
+      "accent": "#8ff3ff"
+    },
+    "lines": [
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "Sep 2. Back through the stone-face portal, One of Many joins the party. A lightning-trapped bridge fries SecUnit on every step."
+      },
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "Something unseen stalks the span: an Invisible Stalker. One of Many finds the lever that shuts off the traps."
+      },
+      {
+        "speaker": "One of Many",
+        "who": "party",
+        "text": "We are many. We do not see it. But we feel the wind move."
+      }
+    ]
+  },
+  "boss": {
+    "id": "stalker",
+    "name": "The Invisible Stalker",
+    "title": "Hunter of the Lightning Bridge",
+    "hp": 64,
+    "speed": 76,
+    "power": 3,
+    "r": 24,
+    "color": "#8ff3ff",
+    "keep": 120,
+    "cloak": true,
+    "xp": 520,
+    "worth": 170,
+    "phases": [
+      {
+        "from": 1,
+        "attacks": [
+          {
+            "kind": "storm",
+            "count": 4,
+            "radius": 40,
+            "color": "#8ff3ff"
+          },
+          {
+            "kind": "blink"
+          },
+          {
+            "kind": "volley",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "from": 0.5,
+        "banner": "The bridge traps flare: lightning everywhere!",
+        "speedMult": 1.3,
+        "summon": {
+          "type": "shadow",
+          "name": "Wind Wraith",
+          "count": 2,
+          "hp": 3,
+          "say": "Wind wraiths!"
+        },
+        "attacks": [
+          {
+            "kind": "storm",
+            "count": 6,
+            "radius": 40,
+            "color": "#8ff3ff"
+          },
+          {
+            "kind": "blink",
+            "windup": 0.7
+          },
+          {
+            "kind": "nova",
+            "count": 12
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "coins": 140,
+      "xp": 380,
+      "items": {
+        "haste": 2,
+        "might": 1,
+        "ward": 1
+      },
+      "trinket": "nation_relic"
+    },
+    "x": 1172,
+    "y": 688
+  }
 }

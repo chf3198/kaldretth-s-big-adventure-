@@ -93,3 +93,82 @@ To add another companion:
 2. Draw its 16-bit sprite in `public/assets/js/art.js` (see the `makeCompanion` calls). This is the only step that touches code.
 3. Add an optional companion upgrade item to `"shopCatalog"`.
 4. Set `"recruitsCompanion"` in the level where the companion joins.
+
+
+## Buff Consumables and the Quick-Action Bar
+
+Kaldreth carries four quick items (slots 1-4, keys **1-4**, tap on mobile). They are **never used automatically**. Everything
+the player picks up or buys goes into the saved inventory (`campaign.items`, plus `campaign.cloth` for bandages) and the player decides when to use it.
+
+| Slot | Item id | Name | Effect |
+|------|---------|------|--------|
+| 1 | `bandage` | Bandage | Heals 2 hearts (also the **H** key) |
+| 2 | `haste` | Quicksilver Tonic | +40% move speed and attack speed for 18 s |
+| 3 | `might` | Giant's Might Elixir | +60% sword and companion damage for 20 s |
+| 4 | `ward` | Stoneskin Salve | 3 ward hearts absorb damage first for 20 s |
+
+All numbers live in `manifest.json` under `consumables` and `consumableRules` (stack limit, enemy drop chance, drop pools by map). Change them there,
+not in JavaScript. A new buff only needs an entry in `consumables` plus an icon in `art2.js`.
+
+Where items come from (all optional per level, all checked by the validator):
+
+- **Chest drops:** `"chests": [{ "x": 300, "y": 400, "items": { "haste": 1, "might": 1 } }]` (1-9 of each).
+- **Ground pickups:** `"supplies": [{ "x": 500, "y": 300, "item": "ward" }]` (no `item` means a bandage).
+- **Tavern/camp shop:** add `"haste_tonic"`, `"might_elixir"` or `"stoneskin_salve"` to `tavern.stock`.
+- **Enemy drops:** automatic, from `consumableRules`. Override per level with `"dropChance": 0.2` and `"dropPool": ["bandage", "haste"]`.
+
+## Boss Maps and Cut-Scenes
+
+Arc-ending maps can be a **boss map**. This is pure JSON, no JavaScript, and the campaign keeps exactly 28 maps. Add these fields to the level file:
+
+```json
+"isBossMap": true,
+"cutscene": {
+  "title": "Mother Husk",
+  "subtitle": "Ancient Tomb: The Crystalline Heart",
+  "source": "Journal, Oct 29",
+  "backdrop": { "top": "#223a24", "bottom": "#050a05", "accent": "#9dff6a" },
+  "lines": [
+    { "speaker": "Journal", "who": "narrator", "text": "What happened in the session." },
+    { "speaker": "Mother Husk", "who": "boss", "text": "What the boss says." },
+    { "speaker": "Kaldreth", "who": "party", "text": "What the party answers." }
+  ]
+},
+"boss": {
+  "id": "husk", "name": "Mother Husk", "title": "Fallen Priestess of Emeril",
+  "x": 1316, "y": 256, "hp": 84, "speed": 50, "power": 3, "r": 28, "color": "#9dff6a",
+  "keep": 100, "xp": 640, "worth": 220,
+  "phases": [
+    { "from": 1, "attacks": [{ "kind": "volley", "count": 5 }, { "kind": "slam", "radius": 100 }] },
+    { "from": 0.5, "banner": "She howls!", "speedMult": 1.2,
+      "summon": { "type": "cultist", "name": "Ghoul", "count": 3, "hp": 4 },
+      "attacks": [{ "kind": "nova", "count": 14 }, { "kind": "charge" }] }
+  ],
+  "rewards": { "coins": 220, "xp": 520, "items": { "haste": 2, "might": 2, "ward": 2 }, "trinket": "crystalline_shard" }
+}
+```
+
+**Cut-scene rules:** 2-4 beats, each under 260 characters. `who` is `narrator` (journal text), `boss` or `party` (a companion's name shows their portrait). Space, Enter or a tap advances.
+**Skip** or **Esc** jumps straight to the fight. The sting and the typewriter text are automatic.
+
+**Boss rules:** `phases` go from `from: 1` down to lower hp fractions (0.5 = half hp). Each phase cycles its `attacks` in order. A phase change shows the
+banner, gives a short invulnerability window and can summon minions (`summon`). A later phase **must** summon minions.
+Every attack shows a red warning first (never shorter than 0.5 s). Attack kinds and their tunable fields:
+
+| kind | Telegraph / effect | Fields (defaults) |
+|------|--------------------|-------------------|
+| `slam` | Red circle around the boss | `radius` 92, `windup` 1.0, `power` 3 |
+| `charge` | Red lane, then a dash through it | `len` 270, `width` 34, `windup` .9, `dash` .45 |
+| `volley` | Red cone, then a fan of bolts | `count` 3, `spread` .55, `speed` 175, `power` 2 |
+| `nova` | Pulsing ring, then bolts in all directions | `count` 12, `speed` 150, `power` 2 |
+| `pool` | Circles on the floor that become damaging goo | `count` 2, `radius` 46, `life` 6, `color` |
+| `summon` | Sigil, then minions appear | `type`, `name`, `count` 2, `hp`, `max` 4 |
+| `storm` | Lightning marks around the player | `count` 4, `radius` 38, `color` |
+| `blink` | Boss vanishes and strikes where it lands | `radius` 66, `windup` .9 |
+
+Set `"cloak": true` for a boss that is mostly invisible (it shows when it attacks or is hit). The boss sprite is `boss_<id>` in `art2.js` (`bossDefs`):
+reuse an existing id or add a new drawing there. Remove stand-in enemies for the boss from `enemies` and list the map in `manifest.bossMaps`.
+Pick a spawn point at least 400 px from the player spawn, away from the door and chests (the validator checks reachability).
+
+**Current boss maps:** 4 Terista (Apr 1), 6 Necromancer of Gristral (Mar 5), 10 Warehouse Ooze (May 6 and 21), 12 Sewer Otyugh (Apr 9 and Jul 2),
+16 Red Slaad (Jul 2-23), 20 Hezrou (Aug 19), 24 Invisible Stalker (Sep 2), 28 Mother Husk (Oct 29, dramatized).

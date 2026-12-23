@@ -25,6 +25,9 @@
     "flavor": "A guest camp in the Prince's court, silent but strangely courteous.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "planar_ward",
       "whetstone",
       "thorne_manual",
@@ -252,7 +255,10 @@
       "x": 206,
       "y": 858,
       "gold": 42,
-      "xp": 28
+      "xp": 28,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 866,
@@ -265,7 +271,10 @@
       "x": 506,
       "y": 358,
       "gold": 46,
-      "xp": 28
+      "xp": 28,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 786,
@@ -290,7 +299,8 @@
     },
     {
       "x": 966,
-      "y": 858
+      "y": 858,
+      "item": "ward"
     }
   ]
 }

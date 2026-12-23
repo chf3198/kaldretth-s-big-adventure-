@@ -3,7 +3,7 @@
  const $=id=>document.getElementById(id),game=$('game'),audio=$('audio'),canvas=$('screen'),panel=$('panel'),shade=$('shade');
  let touchPref=false;
  let mode='title',dialog='',ward=null,touch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches,muted=false;
- let keys=new Set(),joyId=null,jx=0,jy=0,swingId=null,stickX=0,stickY=0,stickR=1,click=null,tap=false,use=false,heal=false;
+ let keys=new Set(),joyId=null,jx=0,jy=0,swingId=null,stickX=0,stickY=0,stickR=1,click=null,tap=false,use=false,heal=false,item=null;
  let noteEnd=0,locEnd=0,clicked=0,prevUi='',last=performance.now(),acc=0;
  let campaign=Levels.createFreshCampaign();
  let tavernTab='companions';
@@ -49,16 +49,17 @@
     let p=ward.p;
     const totalE=ward.goalEnemyCount?ward.goalEnemyCount():ward.enemies.length,totalB=ward.boxes.length;
     const compNames=(ward.companions||[]).map(c=>c.def.name).join(' · ');
-    const tag=[p.hp,p.maxHp,p.xp,p.partyLevel,p.gold,p.cloth,p.kills,totalE,p.looted,totalB,!!ward.near&&!ward.target,compNames].join('/');
+    const kills=ward.goalKills?ward.goalKills():p.kills;
+    const tag=[p.hp,p.maxHp,p.xp,p.partyLevel,p.gold,p.cloth,kills,totalE,p.looted,totalB,!!ward.near&&!ward.target,compNames].join('/');
     if(prevUi!==tag){
       prevUi=tag;
       Art.hearts(p.hp,p.maxHp);
       $('xpHud').textContent='Lv'+p.partyLevel+' · '+p.xp;
       $('gold').textContent=p.gold;
-      $('cloth').textContent=$('bandageCount').textContent=p.cloth;
-      $('kills').textContent=p.kills+'/'+totalE;
+      $('cloth').textContent=p.cloth;
+      $('kills').textContent=kills+'/'+totalE;
       $('loot').textContent=p.looted+'/'+totalB;
-      $('kills').parentNode.classList.toggle('done',p.kills===totalE);
+      $('kills').parentNode.classList.toggle('done',kills===totalE);
       $('loot').parentNode.classList.toggle('done',p.looted===totalB);
       const pHud=$('partyHud');
       if(pHud){
@@ -69,13 +70,148 @@
       Art.set($('strike').firstElementChild,open?'chest':'sword');
       $('strike').setAttribute('aria-label',open?'Open chest':'Swing sword');
     }
+    quickHud();bossHud();
     if(ward.t>noteEnd)$('banner').hidden=true;
     if(ward.t>locEnd||ward.active)$('location').hidden=true;
     else $('location').style.opacity=limit((locEnd-ward.t)*2,0,1);
  }
 
+ /* ---------- quick-action bar (buff consumables never auto-consume), buff chips, boss bar ---------- */
+ let quickBuilt='',quickState={};
+ function consumables(){return (Levels.getConsumables&&Levels.getConsumables())||[];}
+ function buildQuick(){
+   const list=consumables(),sig=list.map(d=>d.id).join(',');
+   if(sig===quickBuilt)return;
+   quickBuilt=sig;quickState={};
+   const bar=$('quick');bar.textContent='';
+   list.forEach((d,i)=>{
+     const b=document.createElement('button');b.type='button';b.className='qslot';b.dataset.id=d.id;
+     b.style.setProperty('--c',d.color||'#ffe0a0');
+     b.setAttribute('aria-label',d.name+' (key '+(i+1)+')');b.title=d.name+' ['+(i+1)+']: '+(d.desc||'');
+     const ic=document.createElement('i');
+     const src=Art.pics[d.icon]||Art.pics.wrap;const cv=Art.mk(src.width,src.height);cv.getContext('2d').drawImage(src,0,0);ic.appendChild(cv);
+     const k=document.createElement('span');k.className='qk';k.textContent=String(d.slot||i+1);
+     const n=document.createElement('b');n.className='qn';n.textContent='0';
+     const sec=document.createElement('em');sec.className='qs';
+     const bar2=document.createElement('u');bar2.className='qbar';bar2.appendChild(document.createElement('s'));
+     b.append(ic,k,n,sec,bar2);
+     b.addEventListener('pointerdown',e=>{
+       e.preventDefault();e.stopPropagation();
+       if(mode!=='play')return;
+       item=d.id;b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),150);
+     });
+     bar.appendChild(b);
+   });
+ }
+ function quickHud(){
+   if(!ward)return;
+   buildQuick();
+   const list=consumables(),chips=[];
+   for(const d of list){
+     const b=$('quick').querySelector('[data-id="'+d.id+'"]');if(!b)continue;
+     const n=d.id==='bandage'?ward.p.cloth:Levels.getItemCount(campaign,d.id);
+     const left=d.kind==='buff'?(ward.buffs[d.id]||0):0,pct=left>0?Math.round(100*left/d.duration):0;
+     const key=n+'/'+Math.ceil(left)+'/'+pct;
+     if(quickState[d.id]!==key){
+       quickState[d.id]=key;
+       b.querySelector('.qn').textContent=n;
+       b.classList.toggle('empty',n<=0&&left<=0);b.classList.toggle('active',left>0);
+       b.querySelector('.qs').textContent=left>0?Math.ceil(left)+'s':'';
+       b.querySelector('.qbar s').style.width=pct+'%';
+       b.setAttribute('aria-disabled',String(n<=0));
+     }
+     if(left>0)chips.push([d,left]);
+   }
+   const ck=chips.map(([d,l])=>d.id+Math.ceil(l)).join('|');
+   if(ck!==quickState._chips){
+     quickState._chips=ck;
+     const box=$('buffChips');box.textContent='';
+     for(const [d,l] of chips){
+       const c=document.createElement('span');c.className='chip';c.style.setProperty('--c',d.color||'#fff');
+       c.textContent=(d.short||d.name)+' '+Math.ceil(l)+'s';box.appendChild(c);
+     }
+     box.hidden=!chips.length;
+   }
+ }
+ let bossWonUntil=0;
+ function bossHud(){
+   const bar=$('bossBar'),b=ward&&ward.boss;
+   if(!b||mode==='cutscene'){bar.hidden=true;return;}
+   if(ward.bossDown){
+     if(!bossWonUntil)bossWonUntil=performance.now()+5200;
+     if(performance.now()>bossWonUntil){bar.hidden=true;return;}
+     bar.hidden=false;bar.classList.add('won');
+     $('bossName').textContent='VICTORY';$('bossTitle').textContent=ward.bossDown.name+' defeated · '+ward.bossDown.coins+' coins · '+ward.bossDown.xp+' XP';
+     $('bossPhase').textContent='';$('bossFill').style.width='0%';return;
+   }
+   bossWonUntil=0;
+   if(!b.wake&&!b.act){bar.hidden=true;return;}
+   bar.hidden=false;bar.classList.remove('won');
+   $('bossName').textContent=b.name;$('bossTitle').textContent=b.title||'';
+   $('bossPhase').textContent='Phase '+(b.phaseIdx+1)+'/'+b.phases.length;
+   $('bossFill').style.width=Math.max(0,Math.round(100*b.hp/b.max))+'%';
+   bar.classList.toggle('shield',b.inv>0);
+ }
+
+ /* ---------- boss cut-scene overlay ---------- */
+ let cs=null;
+ function portraitFor(line,lvl){
+   const spr=line.who==='boss'?(lvl.boss.sprite||('boss_'+lvl.boss.id)):null;
+   let name=spr;
+   if(line.who==='party'){
+     const comps=(ward&&ward.companions||[]).map(c=>c.def);
+     const hit=comps.find(d=>line.speaker&&d.name&&line.speaker.indexOf(d.name.split(' ')[0])===0)||Levels.getCompanionDef&&Object.values(Levels.getManifest().companions||{}).find(d=>line.speaker&&line.speaker.indexOf(d.name.split(' ')[0])===0);
+     name=hit?hit.sprite:'herofront00';
+   }
+   if(!name||line.who==='narrator')name=lvl.boss.sprite||('boss_'+lvl.boss.id);
+   return Art.portrait(name,96,104);
+ }
+ function startCutscene(lvl){
+   const c=lvl.cutscene,bd=c.backdrop||{};
+   cs={lvl,i:0,chars:0,full:false,done:false};
+   const el=$('cutscene');
+   el.style.setProperty('--bgt',bd.top||'#1a1a2e');el.style.setProperty('--bgb',bd.bottom||'#05060d');el.style.setProperty('--acc',bd.accent||'#ffc164');
+   $('csTitle').textContent=c.title||lvl.boss.name;$('csSub').textContent=c.subtitle||lvl.title;
+   $('csSource').textContent=c.source?('Source: '+c.source):'';
+   mode='cutscene';reset();el.hidden=false;$('hud').hidden=true;Score.damp(true);Score.fx('sting');
+   showLine();
+ }
+ function showLine(){
+   const l=cs.lvl.cutscene.lines[cs.i];cs.chars=0;cs.full=false;
+   $('csSpeaker').textContent=l.speaker||'';$('csBox').dataset.who=l.who||'narrator';
+   const pt=$('csPortrait');pt.textContent='';pt.appendChild(portraitFor(l,cs.lvl));
+   $('csText').textContent='';
+   $('csNext').textContent=cs.i>=cs.lvl.cutscene.lines.length-1?'Fight!':'Next';
+ }
+ function csTick(dt){
+   if(!cs||cs.full)return;
+   const l=cs.lvl.cutscene.lines[cs.i];cs.chars+=dt*62;
+   const n=Math.min(l.text.length,Math.floor(cs.chars));
+   $('csText').textContent=l.text.slice(0,n);
+   if(n>=l.text.length)cs.full=true;
+ }
+ function advanceCutscene(){
+   if(!cs||mode!=='cutscene')return;
+   const lines=cs.lvl.cutscene.lines,l=lines[cs.i];
+   if(!cs.full){cs.chars=l.text.length;cs.full=true;$('csText').textContent=l.text;return;}
+   Score.fx('menu');
+   if(cs.i>=lines.length-1){endCutscene();return;}
+   cs.i++;showLine();
+ }
+ function endCutscene(){
+   if(!cs)return;
+   const lvl=cs.lvl;cs=null;
+   $('cutscene').hidden=true;$('hud').hidden=false;
+   mode='play';reset();prevUi='';last=performance.now();Score.damp(false);Score.fx('start');
+   if(ward){say('Defeat '+lvl.boss.name+'! Watch the red warnings.',3.4);}
+ }
+ $('csSkip').addEventListener('pointerdown',e=>e.stopPropagation());
+ $('csSkip').onclick=e=>{e.stopPropagation();if(mode==='cutscene')endCutscene();};
+ $('cutscene').addEventListener('pointerdown',e=>{if(e.target.id==='csSkip')return;e.preventDefault();});
+ $('cutscene').addEventListener('click',e=>{if(e.target.id==='csSkip')return;advanceCutscene();});
+
  function reset(){
-   keys.clear();jx=jy=0;joyId=swingId=click=null;tap=use=heal=false;
+   keys.clear();jx=jy=0;joyId=swingId=click=null;tap=use=heal=false;item=null;
    $('stick').style.transform='none';$('strike').classList.remove('pressed');acc=0;
  }
 
@@ -97,7 +233,7 @@
    keeper.textContent='Keeper: '+tavern.keeper+' · Party Lv '+campaign.partyLevel+' ('+campaign.xp+' XP)';
    const flav=document.createElement('p');flav.className='tavern-flavor';flav.textContent=tavern.flavor;
    const purse=document.createElement('div');purse.className='tavern-purse';
-   purse.innerHTML='<span>Coins: <b>'+campaign.coins+'</b></span><span>Bandages: <b>'+campaign.cloth+'</b></span><span>Slots: <b>'+campaign.activeCompanions.length+'/'+campaign.maxCompanionSlots+'</b></span>';
+   purse.innerHTML='<span>Coins: <b>'+campaign.coins+'</b></span><span>Bandages: <b>'+campaign.cloth+'</b></span><span>Tonics: <b>'+(campaign.items.haste||0)+'</b></span><span>Elixirs: <b>'+(campaign.items.might||0)+'</b></span><span>Salves: <b>'+(campaign.items.ward||0)+'</b></span><span>Slots: <b>'+campaign.activeCompanions.length+'/'+campaign.maxCompanionSlots+'</b></span>';
    head.append(keeper,flav,purse);
    body.appendChild(head);
 
@@ -136,9 +272,7 @@
          const isActive=campaign.activeCompanions.includes(cid);
          const upgRank=(campaign.upgrades&&campaign.upgrades[def.upgradeId])||0;
          const row=document.createElement('div');row.className='tavern-row'+(isActive?' active-comp':'');
-         const icon=Art.mk(28,32);
-         const spr=Art.pics[def.sprite+'0'];
-         if(spr){const g=icon.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(spr,0,0,28,32);}
+         const icon=Art.portrait(def.sprite,48,44);icon.className='tavern-portrait';
          const info=document.createElement('div');info.className='tavern-info';
          const nm=document.createElement('strong');nm.textContent=def.name+' — '+def.title;
          const ab=document.createElement('small');
@@ -169,7 +303,7 @@
        const row=document.createElement('div');row.className='tavern-row';
        const info=document.createElement('div');info.className='tavern-info';
        const nm=document.createElement('strong');
-       nm.textContent=item.name+(item.maxRank&&item.kind!=='slot'?' ('+rank+'/'+item.maxRank+')':'');
+       nm.textContent=item.name+(item.maxRank&&item.kind!=='slot'?' ('+rank+'/'+item.maxRank+')':'')+(item.consumable?' · you have '+Levels.getItemCount(campaign,item.consumable):'');
        const desc=document.createElement('small');desc.textContent=item.desc;
        info.append(nm,desc);
        const btn=document.createElement('button');btn.type='button';
@@ -288,7 +422,7 @@
    if(paused&&ward){
      if(typeof Cloud!=='undefined')Cloud.updatePauseSaveUI(ward);
      scene.chart(ward);
-     const a=ward.enemies.length-ward.p.kills,b=ward.boxes.length-ward.p.looted,goals=[];
+     const a=Math.max(0,(ward.goalEnemyCount?ward.goalEnemyCount():ward.enemies.length)-(ward.goalKills?ward.goalKills():ward.p.kills)),b=ward.boxes.length-ward.p.looted,goals=[];
      if(a)goals.push('Defeat '+a+(a===1?' enemy':' enemies'));
      if(b)goals.push((a?'open ':'Open ')+b+(b===1?' chest':' chests'));
      document.querySelector('.mission').textContent=goals.length?(goals.join(' and ')+' to clear '+(lvl?lvl.title:'this area')+'.'):'Area cleared!';
@@ -300,6 +434,7 @@
      const msgs=[];
      if(won&&ward.newlyRecruited)msgs.push('Companion Joined: '+ward.newlyRecruited.name+' ('+ward.newlyRecruited.title+')');
      if(won&&ward.newlyUnlockedTavern)msgs.push('Tavern Unlocked: '+ward.newlyUnlockedTavern.name+' — trade goods & switch companions!');
+     if(won&&ward.bossDown)msgs.push('Boss defeated: '+ward.bossDown.name+(ward.bossDown.cache.length?' · Cache: '+ward.bossDown.cache.join(', '):''));
      if(msgs.length){
        for(const txt of msgs){
          const d=document.createElement('div');d.className='unlock-pill';d.textContent=txt;notices.appendChild(d);
@@ -307,7 +442,7 @@
        notices.hidden=false;
      }else{notices.hidden=true;}
      const counts=[
-       ward.p.kills+'/'+ward.enemies.length,
+       (ward.goalKills?ward.goalKills():ward.p.kills)+'/'+(ward.goalEnemyCount?ward.goalEnemyCount():ward.enemies.length),
        ward.p.looted+'/'+ward.boxes.length,
        ward.p.xp+' XP',
        ward.p.gold+'c'
@@ -364,7 +499,7 @@
  }
 
  function home(){
-   mode='title';overlay('');ward=null;game.classList.add('title');
+   mode='title';overlay('');ward=null;cs=null;$('cutscene').hidden=true;$('bossBar').hidden=true;game.classList.add('title');
    $('home').hidden=$('backdrop').hidden=false;$('pause').hidden=$('hud').hidden=true;
    syncTitleTavernBtn();
    if(typeof Cloud!=='undefined')Cloud.renderAccountBar();
@@ -390,7 +525,7 @@
        });
      }
      campaign.currentLevelIndex=Math.max(0,(lvl.order||1)-1);
-     midTavern=null;
+     midTavern=null;cs=null;$('cutscene').hidden=true;
      $('begin').querySelector('span').textContent='Begin Adventure';
      mode='play';overlay('');game.classList.remove('title');
      $('home').hidden=$('backdrop').hidden=true;$('pause').hidden=$('hud').hidden=false;
@@ -406,6 +541,8 @@
      prevUi='';noteEnd=0;
      $('banner').hidden=true;locEl.hidden=false;
      imageFit();hud();last=performance.now();Score.start();Score.fx('start');
+     const fresh=!(resumeSnap&&!resumeSnap.campaignOnly&&resumeSnap.t>1);
+     if(lvl.isBossMap&&lvl.cutscene&&lvl.boss&&fresh)startCutscene(lvl);
    }catch(err){
      console.error(err);
      $('begin').querySelector('span').textContent='Retry';
@@ -492,7 +629,8 @@
    if(k==='KeyF'&&!dialog&&!e.repeat){expand();return;}
    if(e.target.closest&&e.target.closest('a[download]'))return;
    if(e.target.tagName==='BUTTON'&&['Space','Enter'].includes(k)&&e.target.matches(':focus-visible'))return;
-   if(!['Escape','Space','Enter','KeyE','KeyH','KeyB','KeyF','KeyW','KeyA','KeyS','KeyD','KeyJ','KeyM','KeyP','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(k))return;
+   const dm=/^(Digit|Numpad)([1-4])$/.exec(k);
+   if(!['Escape','Space','Enter','KeyE','KeyH','KeyB','KeyF','KeyW','KeyA','KeyS','KeyD','KeyJ','KeyM','KeyP','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(k)&&!dm)return;
    e.preventDefault();
    if(e.repeat)return;
    Score.unlock();
@@ -507,7 +645,12 @@
      if(k==='Space'||k==='Enter')startNewCampaign();
      return;
    }
+   if(mode==='cutscene'){
+     if(k==='Space'||k==='Enter')advanceCutscene();else if(k==='Escape')endCutscene();
+     return;
+   }
    if(mode!=='play')return;
+   if(dm){const d=consumables()[Number(dm[2])-1];if(d)item=d.id;return;}
    if(['Escape','KeyP','KeyM'].includes(k)){pause();return;}
    if(k==='KeyE')use=true;
    if(k==='KeyH'||k==='KeyB')heal=true;
@@ -534,7 +677,6 @@
    if(swingId!==null||mode!=='play')return;
    swingId=e.pointerId;strike.setPointerCapture(swingId);strike.classList.add('pressed');tap=true;
  };
- $('bandage').addEventListener('pointerdown',e=>{if(mode==='play'){heal=true;$('bandage').classList.add('pressed');setTimeout(()=>$('bandage').classList.remove('pressed'),150);}});
  canvas.onpointerdown=e=>{
    if(mode!=='play'||e.button!==0||swingId!==null)return;
    swingId=e.pointerId;canvas.setPointerCapture(swingId);click=scene.cursor(e.clientX,e.clientY,ward.p);tap=true;
@@ -548,8 +690,8 @@
  function update(dt){
    let dx=pushed('KeyD','ArrowRight')-pushed('KeyA','ArrowLeft')+jx;
    let dy=pushed('KeyS','ArrowDown')-pushed('KeyW','ArrowUp')+jy;
-   ward.update(dt,{dx,dy,tap,use,heal,attack:swingId!==null||pushed('Space','KeyJ'),angle:click});
-   tap=use=heal=false;if(swingId===null)click=null;
+   ward.update(dt,{dx,dy,tap,use,heal,item,attack:swingId!==null||pushed('Space','KeyJ'),angle:click});
+   tap=use=heal=false;item=null;if(swingId===null)click=null;
    if(ward.doorRequest){
      const req=ward.doorRequest;ward.doorRequest=null;
      if(req==='entered'){openMidTavern();return;}
@@ -564,6 +706,7 @@
  function frame(now){
     let dt=Math.min(.09,(now-last)/1000);last=now;
     if(mode==='title'){if(now-clicked>32){scene.title(now/1000);clicked=now;}}
+    else if(mode==='cutscene'){csTick(dt);scene.world(ward,touch);}
     else if(mode==='play'){
       acc+=Math.max(0,dt);
       while(acc>=1/90&&mode==='play'){acc-=1/90;update(1/90);}
@@ -594,5 +737,6 @@
      }
    });
  }
+ if(/[?&]qa=1/.test(location.search))window.__qa={start:(i,s)=>startLevel(i,s),get ward(){return ward},get campaign(){return campaign},get mode(){return mode},advance:advanceCutscene,skip:endCutscene,pause,Levels};
  audioState();imageFit();requestAnimationFrame(frame);
 })();

@@ -44,6 +44,12 @@ const companions = new Set((manifest.companions || []).map((c) => c.id));
 const arche = manifest.enemyArchetypes || {};
 const trinkets = manifest.trinkets || {};
 const shop = manifest.shopCatalog || {};
+const consumables = manifest.consumables || {};
+const bossMapList = manifest.bossMaps || [];
+const BOSS_KINDS = ['slam', 'charge', 'volley', 'nova', 'pool', 'summon', 'storm', 'blink'];
+const artText = fs.readFileSync(path.join(ROOT, 'public', 'assets', 'js', 'art2.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'public', 'assets', 'js', 'art.js'), 'utf8');
+const bossSpriteIds = new Set(Object.keys(eval('(' + (artText.match(/const bossDefs=(\{[^}]*\})/) || ['', '{}'])[1].replace(/\[[^\]]*\]/g, '0') + ')')));
+const hexColor = (c) => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c);
 const files = fs.readdirSync(DIR).filter((f) => /^\d\d-.*\.json$/.test(f)).sort();
 
 if (manifest.levels.length !== 28) err('manifest lists ' + manifest.levels.length + ' levels, expected 28');
@@ -96,6 +102,54 @@ manifest.levels.forEach((entry, i) => {
     if (c.trinket && !trinkets[c.trinket]) err(tag + ': chest#' + j + ' unknown trinket ' + c.trinket);
   });
   (lv.supplies || []).forEach((s, j) => { checkPoint('bandage#' + j, s, 10); reach('bandage#' + j, s, 30); });
+  (lv.chests || []).forEach((c, j) => { for (const [id, n] of Object.entries(c.items || {})) { if (!consumables[id]) err(tag + ': chest#' + j + ' unknown item ' + id); if (!Number.isInteger(n) || n < 1 || n > 9) err(tag + ': chest#' + j + ' item count for ' + id + ' must be 1-9'); } });
+  (lv.supplies || []).forEach((sp, j) => { if (sp.item && !consumables[sp.item]) err(tag + ': pickup#' + j + ' unknown item ' + sp.item); });
+  if (lv.isBossMap) {
+    const b = lv.boss, cs = lv.cutscene;
+    if (!bossMapList.includes(order)) err(tag + ': isBossMap but order missing from manifest.bossMaps');
+    if (!b || !b.id || !b.name) err(tag + ': boss needs id and name');
+    else {
+      if (!bossSpriteIds.has(b.sprite ? b.sprite.replace(/^boss_/, '') : b.id)) err(tag + ': no boss sprite for ' + (b.sprite || b.id) + ' (add it to art2.js bossDefs)');
+      if (!(b.hp >= 10 && b.hp <= 300)) err(tag + ': boss.hp must be 10-300');
+      if (!b.title) err(tag + ': boss.title missing');
+      if (!hexColor(b.color)) err(tag + ': boss.color must be #rrggbb');
+      checkPoint('boss', b, (b.r ?? 26) + 6); reach('boss', b, 40);
+      if (Math.hypot(b.x - map.spawn.x, b.y - map.spawn.y) < 400) err(tag + ': boss spawns too close to the player');
+      for (const [kind, o] of [['door', lv.door], ...(lv.chests || []).map((c, j) => ['chest#' + j, c])]) if (o && Math.hypot(b.x - o.x, b.y - o.y) < 90) err(tag + ': boss overlaps ' + kind);
+      if (!Array.isArray(b.phases) || !b.phases.length) err(tag + ': boss.phases needs at least one phase');
+      else {
+        let prev = 2;
+        b.phases.forEach((ph, k) => {
+          if (k === 0 && ph.from !== 1) err(tag + ': first boss phase must start at from:1');
+          if (!(ph.from < prev)) err(tag + ': boss phase#' + k + ' "from" must fall strictly (1, then lower fractions)');
+          prev = ph.from;
+          if (!Array.isArray(ph.attacks) || !ph.attacks.length) err(tag + ': boss phase#' + k + ' needs attacks');
+          for (const at of ph.attacks || []) {
+            if (!BOSS_KINDS.includes(at.kind)) err(tag + ': boss phase#' + k + ' unknown attack kind ' + at.kind);
+            if (at.windup !== undefined && !(at.windup >= 0.5)) err(tag + ': attack windup under 0.5s gives no telegraph');
+            if (at.kind === 'summon' && !arche[at.type || 'tough']) err(tag + ': summon attack unknown type ' + at.type);
+          }
+          if (ph.summon && !arche[ph.summon.type || 'tough']) err(tag + ': phase summon unknown type ' + ph.summon.type);
+        });
+        if (b.phases.length < 2) err(tag + ': boss needs a phase change (at 50% summons minions)');
+        else if (!b.phases.slice(1).some((ph) => ph.summon)) err(tag + ': a later boss phase must summon minions');
+      }
+      const rw = b.rewards || {};
+      if (!(rw.coins > 0) || !(rw.xp > 0)) err(tag + ': boss.rewards needs coins and xp');
+      for (const id of Object.keys(rw.items || {})) if (!consumables[id]) err(tag + ': boss reward unknown item ' + id);
+      if (!rw.trinket || !trinkets[rw.trinket]) err(tag + ': boss.rewards.trinket must be a manifest trinket');
+    }
+    if (!cs || !cs.title || !cs.subtitle) err(tag + ': cutscene needs title and subtitle');
+    else {
+      if (!cs.backdrop || !hexColor(cs.backdrop.top) || !hexColor(cs.backdrop.bottom) || !hexColor(cs.backdrop.accent)) err(tag + ': cutscene.backdrop needs top, bottom and accent #rrggbb');
+      if (!Array.isArray(cs.lines) || cs.lines.length < 2 || cs.lines.length > 4) err(tag + ': cutscene.lines needs 2-4 beats');
+      for (const l of cs.lines || []) {
+        if (!l.speaker || !l.text) err(tag + ': cutscene line needs speaker and text');
+        if (!['narrator', 'boss', 'party'].includes(l.who)) err(tag + ': cutscene line.who must be narrator, boss or party');
+        if ((l.text || '').length > 260) err(tag + ': cutscene line too long (max 260 chars)');
+      }
+    }
+  } else if (lv.boss || lv.cutscene) err(tag + ': boss/cutscene present without isBossMap:true');
   if (!(lv.enemies || []).length) err(tag + ': no enemies');
   if (!(lv.chests || []).length) err(tag + ': no chests');
 
@@ -145,6 +199,28 @@ manifest.levels.forEach((entry, i) => {
     door: lv.door ? lv.door.kind + ': ' + lv.door.label : '-', recruits: lv.recruitsCompanion || '-',
     recruitedBefore, switchOptions: Math.max(0, recruitedBefore - 1) });
 });
+
+// consumables (quick-action bar: slot 1 = bandage, 2-4 = buffs)
+{
+  const slots = new Set();
+  for (const [id, d] of Object.entries(consumables)) {
+    if (!d.name) err('consumable ' + id + ': missing name');
+    if (!Number.isInteger(d.slot) || d.slot < 1 || d.slot > 4) err('consumable ' + id + ': slot must be 1-4');
+    if (slots.has(d.slot)) err('consumable ' + id + ': duplicate slot ' + d.slot);
+    slots.add(d.slot);
+    if (!['heal', 'buff'].includes(d.kind)) err('consumable ' + id + ': kind must be heal or buff');
+    if (d.kind === 'buff' && !(d.duration > 0)) err('consumable ' + id + ': buff needs a duration in seconds');
+    if (!hexColor(d.color)) err('consumable ' + id + ': color must be #rrggbb');
+    if (!d.icon || !new RegExp("['\"\\s,]" + d.icon + "['\"\\s:]|" + d.icon + "\\s*[:,(]").test(artText)) err('consumable ' + id + ': icon ' + d.icon + ' is not defined in art.js/art2.js');
+  }
+  for (const need of ['bandage', 'haste', 'might', 'ward']) if (!consumables[need]) err('manifest.consumables missing ' + need);
+  for (const [id, it] of Object.entries(shop)) if (it.consumable && !consumables[it.consumable]) err('shopCatalog ' + id + ': unknown consumable ' + it.consumable);
+  const rules = manifest.consumableRules || {};
+  for (const pool of rules.dropPools || []) for (const it of pool.items || []) if (!consumables[it]) err('consumableRules.dropPools: unknown item ' + it);
+  const bossOrders = manifest.levels.filter((l) => JSON.parse(fs.readFileSync(path.join(DIR, path.basename(l.file)), 'utf8')).isBossMap).map((l) => l.order);
+  if (JSON.stringify(bossOrders) !== JSON.stringify([...bossMapList].sort((x, y) => x - y))) err('manifest.bossMaps ' + JSON.stringify(bossMapList) + ' does not match levels with isBossMap ' + JSON.stringify(bossOrders));
+  if (bossMapList.length < 6) err('expected at least 6 boss maps, found ' + bossMapList.length);
+}
 
 // slot challenge config
 const sc = manifest.slotChallenge;

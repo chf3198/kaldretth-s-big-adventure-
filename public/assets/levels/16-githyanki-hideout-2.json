@@ -4,8 +4,8 @@
   "region": "SIGIL · GITHYANKI HIDEOUT",
   "title": "Githyanki Hideout: Limbo Gate",
   "subtitle": "Rescuing Larthreel and Zoomria",
-  "introText": "At the Limbo gate, githyanki guards surround Larthreel and her daughter Zoomria.",
-  "winTitle": "Mother and child freed",
+  "introText": "At the Limbo gate, githyanki guards surround Larthreel and her daughter Zoomria. A campaign boss waits here.",
+  "winTitle": "The Red Slaad defeated",
   "winStory": "Larthreel and Zoomria escape through the portal toward Limbo. One of Many, a myconid druid, joins the party.",
   "loseTitle": "Kaldreth fell",
   "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
@@ -25,6 +25,9 @@
     "flavor": "A quiet camp near the Limbo gate, where the rift light flickers silver.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "planar_ward",
       "whetstone",
       "kaedryn_manual",
@@ -208,13 +211,6 @@
       "y": 838
     },
     {
-      "type": "fiend",
-      "name": "Red Slaad",
-      "hp": 8,
-      "x": 1346,
-      "y": 178
-    },
-    {
       "type": "planar_imp",
       "x": 1166,
       "y": 158
@@ -259,7 +255,10 @@
       "x": 166,
       "y": 218,
       "gold": 32,
-      "xp": 23
+      "xp": 23,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 1046,
@@ -272,7 +271,10 @@
       "x": 386,
       "y": 238,
       "gold": 36,
-      "xp": 23
+      "xp": 23,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 1146,
@@ -297,7 +299,113 @@
     },
     {
       "x": 586,
-      "y": 298
+      "y": 298,
+      "item": "might"
     }
-  ]
+  ],
+  "isBossMap": true,
+  "cutscene": {
+    "title": "The Red Slaad",
+    "subtitle": "Githyanki Hideout: Limbo Gate",
+    "source": "Journal, Jul 2 to Jul 23",
+    "backdrop": {
+      "top": "#3c1a2e",
+      "bottom": "#0a0509",
+      "accent": "#ff6a4a"
+    },
+    "lines": [
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "Jul 2-23. The party rescues Larthreel and her daughter Zoomria, a possible child of prophecy. Githyanki blood hunters and a knight attack."
+      },
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "Mother and child escape through a portal toward Limbo. A red slaad waits at the gate, and Kaldreth is infected with a slaad egg."
+      },
+      {
+        "speaker": "The Red Slaad",
+        "who": "boss",
+        "text": "The egg sings in your blood, mortal. Come closer. It wants to hatch."
+      }
+    ]
+  },
+  "boss": {
+    "id": "slaad",
+    "name": "The Red Slaad",
+    "title": "Egg-Bearer of Limbo",
+    "hp": 60,
+    "speed": 62,
+    "power": 3,
+    "r": 28,
+    "color": "#ff6a4a",
+    "keep": 70,
+    "xp": 420,
+    "worth": 140,
+    "phases": [
+      {
+        "from": 1,
+        "attacks": [
+          {
+            "kind": "charge",
+            "len": 260
+          },
+          {
+            "kind": "slam",
+            "radius": 96
+          },
+          {
+            "kind": "volley",
+            "count": 3,
+            "spread": 0.7
+          }
+        ]
+      },
+      {
+        "from": 0.5,
+        "banner": "Limbo seeps through the gate: chaos!",
+        "speedMult": 1.25,
+        "summon": {
+          "type": "imp",
+          "name": "Chaos Tadpole",
+          "count": 3,
+          "hp": 3,
+          "say": "Chaos spawn!"
+        },
+        "attacks": [
+          {
+            "kind": "storm",
+            "count": 4,
+            "radius": 40,
+            "color": "#c9a0ff"
+          },
+          {
+            "kind": "charge",
+            "len": 280
+          },
+          {
+            "kind": "nova",
+            "count": 12
+          },
+          {
+            "kind": "slam",
+            "radius": 104
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "coins": 110,
+      "xp": 300,
+      "items": {
+        "haste": 1,
+        "might": 1,
+        "ward": 1
+      },
+      "trinket": "astral_shard"
+    },
+    "x": 1252,
+    "y": 352
+  }
 }

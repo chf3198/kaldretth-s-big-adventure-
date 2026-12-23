@@ -37,6 +37,8 @@ docs/
 - **Privacy by Design:** Minimal scopes (`openid profile` / `read:user` / `identify`). Email addresses are never requested or stored, and provider subject IDs are HMAC-hashed server-side and never exposed publicly.
 - **Per-User Cloud Saves:** Signed-in players can save mid-run from the Pause menu and click **Continue Adventure** on the title screen to resume right where they left off.
 - **Validated High-Score Leaderboard:** Ranks each player's best run (Victory -> Gold -> Kills -> Chests -> Fastest Time -> HP Remaining). The server enforces all game rules (max gold `138`, `9` enemies, `5` chests, gold bounds matching kill/chest counts, win/loss HP invariants, minimum run time) plus D1 rate limiting.
+- **Buff Consumables and Quick Actions:** Bandage plus Haste, Might and Ward buffs live in a saved inventory (local and cloud) and a retro quick-action bar (keys 1-4 or tap). Nothing is ever auto-consumed. Stats and drop pools are config in `manifest.json`.
+- **Campaign Boss Maps:** Eight arc-ending maps open with a journal-based cut-scene and a telegraphed, multi-phase boss fight, all declared in level JSON (see `docs/LEVEL_AUTHORING_GUIDE.md`).
 - **Future-Proof Config:** No hardcoded OAuth client IDs, provider endpoints, issuer URLs, or Cloudflare account IDs. Google uses OIDC Discovery (`/.well-known/openid-configuration`).
 
 ## Local Development

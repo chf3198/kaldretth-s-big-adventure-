@@ -25,6 +25,9 @@
     "flavor": "An antechamber where a skeleton archivist records family lines, first regrets, and preferred burials.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "whetstone",
       "planar_ward",
       "kaedryn_manual",
@@ -255,7 +258,10 @@
       "x": 646,
       "y": 598,
       "gold": 43,
-      "xp": 28
+      "xp": 28,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 826,
@@ -268,7 +274,10 @@
       "x": 1106,
       "y": 538,
       "gold": 47,
-      "xp": 28
+      "xp": 28,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 1386,
@@ -293,7 +302,8 @@
     },
     {
       "x": 606,
-      "y": 238
+      "y": 238,
+      "item": "haste"
     }
   ]
 }

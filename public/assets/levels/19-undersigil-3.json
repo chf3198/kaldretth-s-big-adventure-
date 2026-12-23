@@ -25,6 +25,9 @@
     "flavor": "A camp beneath the gaze of the two great stone faces.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "whetstone",
       "planar_ward",
       "dargath_manual",
@@ -238,7 +241,10 @@
       "x": 446,
       "y": 378,
       "gold": 35,
-      "xp": 24
+      "xp": 24,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 686,
@@ -251,7 +257,10 @@
       "x": 1306,
       "y": 358,
       "gold": 39,
-      "xp": 24
+      "xp": 24,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 846,
@@ -276,7 +285,8 @@
     },
     {
       "x": 1406,
-      "y": 738
+      "y": 738,
+      "item": "might"
     }
   ]
 }

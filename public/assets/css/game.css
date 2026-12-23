@@ -191,3 +191,63 @@ kbd{font:inherit;color:#ffcd7a;font-size:.92em;border:2px solid #626379;box-shad
 .legend i.lg-rift{background:#c9a0ff}
 .tavern-slot-note{margin:.2em 0 .6em}
 .tavern-level-btns{max-height:34dvh;overflow:auto}
+
+/* ---------- v4: quick-action bar, buff chips, boss bar, boss cut-scene ---------- */
+#quick{position:absolute;right:var(--right);bottom:var(--bottom);display:flex;gap:clamp(5px,.8vmin,10px);pointer-events:none;font-size:clamp(14px,2.2vmin,20px)}
+.qslot{--c:#ffe0a0;pointer-events:auto;position:relative;width:clamp(50px,7.8vmin,74px);aspect-ratio:1;padding:0;background:#111624ee;border:3px solid #a97b47;border-radius:3px;box-shadow:inset 0 0 0 2px #080914,0 0 0 2px #060711;overflow:hidden;color:#fff5dc;text-shadow:1px 1px #050818}
+.qslot i{position:absolute;left:19%;top:12%;width:62%;height:62%}
+.qslot .qk{position:absolute;left:3px;top:1px;font-size:.62em;color:#ffe0a0;line-height:1}
+.qslot .qn{position:absolute;right:3px;bottom:5px;font-size:.78em;line-height:1}
+.qslot .qs{position:absolute;right:3px;top:1px;font-style:normal;font-size:.58em;color:var(--c);line-height:1}
+.qslot .qbar{position:absolute;left:3px;right:3px;bottom:2px;height:4px;background:#05060d;display:block;text-decoration:none}
+.qslot .qbar s{display:block;height:100%;width:0;background:var(--c);text-decoration:none}
+.qslot.active{border-color:var(--c);box-shadow:inset 0 0 0 2px #080914,0 0 0 2px #060711,0 0 12px 2px var(--c)}
+.qslot.empty{opacity:.42;filter:grayscale(.85);border-color:#5a4a3a}
+.qslot.pressed{transform:translateY(2px);background:#41362a}
+@media (hover:hover){.qslot:not(.empty):hover{filter:brightness(1.25)}}
+.mobile #quick{flex-direction:column;right:calc(var(--right) + clamp(14px,3.6vmin,22px));bottom:calc(var(--bottom) + clamp(74px,20vmin,118px) + 26px);gap:6px}
+.mobile .qslot{width:clamp(44px,11.4vmin,56px)}
+#status{position:absolute}
+#buffChips{position:absolute;left:0;top:calc(100% + 8px);display:flex;gap:6px;flex-wrap:wrap;font-size:.74em;white-space:nowrap;pointer-events:none}
+.chip{--c:#fff;padding:.12em .5em .2em;border:2px solid var(--c);color:var(--c);background:#080b17e6;box-shadow:0 0 8px var(--c)}
+@media (max-width:590px){#buffChips{top:calc(100% + 54px)}}
+#bossBar{position:absolute;top:calc(var(--top) + clamp(50px,7.4vmin,70px));left:50%;translate:-50% 0;width:min(560px,52vw);padding:.35em .6em .5em;background:#0b0710ea;border:2px solid #c97a4a;box-shadow:0 0 0 2px #090812,0 0 16px #ff6a4a55,0 4px 0 1px #09091399;text-align:center}
+.boss-names{display:flex;align-items:baseline;justify-content:center;gap:.7em;flex-wrap:wrap;line-height:1.15}
+.boss-names strong{font-size:1.02em;color:#ffe0a0;letter-spacing:.04em}
+.boss-names small{font-size:.66em;color:#d9b9a0}
+.boss-names em{font-style:normal;font-size:.62em;color:#ffcb5b;border:1px solid #ffcb5b88;padding:0 .4em}
+.boss-track{height:.7em;margin-top:.3em;background:#1a0c10;border:2px solid #05040a;box-shadow:inset 0 0 0 1px #5b2330}
+#bossFill{height:100%;width:100%;background:linear-gradient(#ff7a52,#c02a2a);transition:width .18s linear}
+#bossBar.shield{border-color:#fff}
+#bossBar.won{border-color:#ffe179;background:#241a05f0;box-shadow:0 0 22px #ffe17999}
+#bossBar.won .boss-names strong{font-size:1.5em;color:#ffe179}
+@media (max-width:590px){#bossBar{top:calc(var(--top) + 150px);width:calc(100vw - var(--left) - var(--right));font-size:15px}}
+@media (max-height:520px) and (orientation:landscape){#bossBar{top:calc(var(--top) + 38px);width:min(420px,46vw);font-size:14px}}
+#cutscene{position:absolute;inset:0;z-index:6;display:grid;grid-template-rows:auto 1fr auto;align-items:end;justify-items:center;background:linear-gradient(color-mix(in srgb,var(--bgt,#1a1a2e) 92%,transparent),transparent 38%,transparent 52%,color-mix(in srgb,var(--bgb,#05060d) 95%,transparent));color:#fff5dc;font-size:clamp(15px,2.3vmin,24px);text-shadow:2px 2px #050818;touch-action:manipulation;cursor:pointer;padding:max(var(--pad),env(safe-area-inset-top)) var(--pad) max(var(--pad),env(safe-area-inset-bottom));animation:csin .45s ease-out}
+@keyframes csin{from{opacity:0}to{opacity:1}}
+.cs-bar{position:absolute;left:0;right:0;height:7vh;background:#000;z-index:-1}
+.cs-bar.top{top:0}.cs-bar.bot{bottom:0}
+#cutscene header{text-align:center;align-self:start;margin-top:3vh}
+#cutscene header small{letter-spacing:.5em;color:var(--acc,#ffc164);font-size:.7em}
+#cutscene header h2{margin:.12em 0 0;font-size:1.9em;color:var(--acc,#ffc164);text-shadow:0 3px #050818,0 0 16px var(--acc,#ffc164)}
+#cutscene header p{margin:.1em 0 0;font-size:.82em;color:#d8cbb3}
+#csBox{display:flex;gap:1em;align-items:stretch;width:min(820px,96vw);padding:.7em .9em;background:#080b17ee;border:3px solid var(--acc,#ffc164);box-shadow:0 0 0 3px #060711,inset 0 0 0 2px #292c38;margin-bottom:1.2em;cursor:pointer}
+#csPortrait{flex:0 0 auto;width:clamp(64px,15vmin,112px);display:grid;place-items:end center;background:#0b0f1f;border:2px solid #292c38}
+#csPortrait canvas{width:100%;height:auto;max-height:100%}
+#csBox[data-who="narrator"] #csPortrait canvas{filter:brightness(.55) saturate(.7)}
+.cs-body{flex:1;min-width:0}
+.cs-body strong{display:block;color:var(--acc,#ffc164);font-size:.95em;letter-spacing:.05em}
+#csBox[data-who="boss"] .cs-body strong{color:#ff8a6a}
+#csBox[data-who="narrator"] #csText{font-style:italic;color:#d8cbb3}
+.cs-body p{margin:.3em 0 0;min-height:4.2em;line-height:1.4}
+#cutscene footer{display:flex;align-items:center;justify-content:space-between;gap:1em;width:min(820px,96vw);margin-bottom:6vh;font-size:.7em;color:#b8ab95}
+#cutscene footer button{padding:.45em 1.1em;border:2px solid #d7a760;background:#191b2ed9;color:#ffe0a0;font-size:1.1em}
+#csNext{display:none!important}
+.mobile #csNext{display:inline-flex!important}
+#csSkip{border-color:#8a8a99!important;color:#c8c8d8!important}
+.cs-hint{flex:1;text-align:center}
+#csSource{max-width:40%;line-height:1.2}
+@media (max-width:590px){#cutscene header h2{font-size:1.45em}.cs-hint{display:none}#csSource{max-width:55%}.cs-body p{min-height:6.5em}}
+@media (max-height:520px) and (orientation:landscape){#cutscene header{margin-top:1vh}#cutscene header h2{font-size:1.3em}.cs-body p{min-height:2.8em}#csBox{margin-bottom:.4em;padding:.4em .6em}#cutscene footer{margin-bottom:2.5vh}.cs-bar{height:3vh}}
+.tavern-row canvas.tavern-portrait{flex:0 0 48px;width:48px;height:44px;background:#0b0f1f;border:1px solid #292c38}
+#bossBar.won .boss-track,#bossBar.won .boss-names em{display:none}

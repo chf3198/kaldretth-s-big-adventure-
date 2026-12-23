@@ -25,6 +25,9 @@
     "flavor": "A sheltered camp at the bridgehead, away from the lightning.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "whetstone",
       "planar_ward",
       "thorne_manual",
@@ -241,7 +244,10 @@
       "x": 1246,
       "y": 278,
       "gold": 39,
-      "xp": 26
+      "xp": 26,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 1286,
@@ -254,7 +260,10 @@
       "x": 926,
       "y": 858,
       "gold": 43,
-      "xp": 26
+      "xp": 26,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 1006,
@@ -279,7 +288,8 @@
     },
     {
       "x": 746,
-      "y": 778
+      "y": 778,
+      "item": "ward"
     }
   ]
 }

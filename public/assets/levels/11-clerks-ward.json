@@ -25,6 +25,9 @@
     "flavor": "The floating embers of Ignus light every mug in this famous bar near Harmonium headquarters.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "whetstone",
       "planar_ward",
       "dargath_manual",
@@ -245,7 +248,10 @@
       "x": 886,
       "y": 538,
       "gold": 27,
-      "xp": 20
+      "xp": 20,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 1126,
@@ -258,7 +264,10 @@
       "x": 466,
       "y": 838,
       "gold": 31,
-      "xp": 20
+      "xp": 20,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 306,
@@ -283,7 +292,8 @@
     },
     {
       "x": 486,
-      "y": 338
+      "y": 338,
+      "item": "ward"
     }
   ]
 }

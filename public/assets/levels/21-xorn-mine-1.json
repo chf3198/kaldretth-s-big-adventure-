@@ -25,6 +25,9 @@
     "flavor": "Hacketh's mining camp: lanterns, picks, and a kettle that never stops boiling.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "whetstone",
       "planar_ward",
       "kaedryn_manual",
@@ -241,7 +244,10 @@
       "x": 486,
       "y": 478,
       "gold": 37,
-      "xp": 25
+      "xp": 25,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 946,
@@ -254,7 +260,10 @@
       "x": 826,
       "y": 618,
       "gold": 41,
-      "xp": 25
+      "xp": 25,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 186,
@@ -279,7 +288,8 @@
     },
     {
       "x": 586,
-      "y": 718
+      "y": 718,
+      "item": "haste"
     }
   ]
 }

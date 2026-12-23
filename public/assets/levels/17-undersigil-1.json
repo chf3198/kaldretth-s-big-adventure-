@@ -25,6 +25,9 @@
     "flavor": "A small camp at the foot of the plea statue. Someone carved 'Justice is punishment!' into the stone.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "whetstone",
       "planar_ward",
       "ocosc_manual",
@@ -232,7 +235,10 @@
       "x": 886,
       "y": 198,
       "gold": 33,
-      "xp": 23
+      "xp": 23,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 1106,
@@ -245,7 +251,10 @@
       "x": 126,
       "y": 698,
       "gold": 37,
-      "xp": 23
+      "xp": 23,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 486,
@@ -270,7 +279,8 @@
     },
     {
       "x": 166,
-      "y": 178
+      "y": 178,
+      "item": "ward"
     }
   ]
 }

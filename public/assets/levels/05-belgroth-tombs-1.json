@@ -25,6 +25,7 @@
     "flavor": "A guttering campfire between sealed family vaults. Someone left supplies here long ago.",
     "stock": [
       "bandage",
+      "haste_tonic",
       "whetstone",
       "planar_ward",
       "thorne_manual",
@@ -256,7 +257,10 @@
       "x": 326,
       "y": 658,
       "gold": 21,
-      "xp": 17
+      "xp": 17,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 686,
@@ -269,7 +273,10 @@
       "x": 866,
       "y": 438,
       "gold": 25,
-      "xp": 17
+      "xp": 17,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 1406,
@@ -294,7 +301,8 @@
     },
     {
       "x": 866,
-      "y": 318
+      "y": 318,
+      "item": "haste"
     }
   ]
 }

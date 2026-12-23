@@ -78,6 +78,9 @@ function cleanStrArr(v: unknown, maxLen: number): string[] {
   return v.filter((x): x is string => typeof x === "string" && x.length > 0 && x.length <= 64).slice(0, maxLen);
 }
 
+// Campaign bosses carry far more hp than regular enemies (JSON-authored, see docs/LEVEL_AUTHORING_GUIDE.md).
+const MAX_ENEMY_HP = 300;
+
 function cleanNumMap(v: unknown, maxKeys: number): Record<string, number> {
   const out: Record<string, number> = {};
   if (!v || typeof v !== "object") return out;
@@ -146,7 +149,7 @@ export function validateSaveSnapshot(
       typeof e.type !== "string" || e.type.length === 0 || e.type.length > 40 ||
       typeof e.x !== "number" || !Number.isFinite(e.x) ||
       typeof e.y !== "number" || !Number.isFinite(e.y) ||
-      typeof e.hp !== "number" || !Number.isInteger(e.hp) || e.hp < 0 || e.hp > 50
+      typeof e.hp !== "number" || !Number.isInteger(e.hp) || e.hp < 0 || e.hp > MAX_ENEMY_HP
     ) {
       return { ok: false, error: `Invalid enemy at index ${i}` };
     }
@@ -233,6 +236,8 @@ export function validateSaveSnapshot(
     maxCompanionSlots: typeof rawCamp.maxCompanionSlots === "number" && Number.isInteger(rawCamp.maxCompanionSlots) && rawCamp.maxCompanionSlots >= 1 && rawCamp.maxCompanionSlots <= 3 ? rawCamp.maxCompanionSlots : 1,
     upgrades: cleanNumMap(rawCamp.upgrades, 30),
     trinkets: cleanNumMap(rawCamp.trinkets, 30),
+    // Buff consumables (haste, might, ward...). Optional: saves from before the quick-action bar have none.
+    items: cleanNumMap(rawCamp.items, 12),
     unlockedTaverns: unlockedTaverns.slice(0, 40),
     slot2Unlocked: rawCamp.slot2Unlocked === true,
     slot2Source: rawCamp.slot2Unlocked === true ? "rift" : null,

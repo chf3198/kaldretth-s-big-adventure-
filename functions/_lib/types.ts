@@ -93,6 +93,8 @@ export interface SaveSnapshotV2 {
     maxCompanionSlots: number;
     upgrades: Record<string, number>;
     trinkets: Record<string, number>;
+    /** Buff consumable stacks (haste, might, ward...). Missing on saves made before the quick-action bar. */
+    items?: Record<string, number>;
     unlockedTaverns: Array<{ id: string; name: string; keeper: string; flavor: string; stock: string[] }>;
     slot2Unlocked?: boolean;
     slot2Source?: string | null;

@@ -4,12 +4,12 @@
   "region": "SIGIL · HIVE WARD",
   "title": "Hive Ward: Dabus Conduits",
   "subtitle": "Pellas's escort through Terista's alleys",
-  "introText": "Escorting the witness Pellas Drovan through the Dabus conduits, the party walks into Terista's mercenaries.",
-  "winTitle": "Pellas delivered",
+  "introText": "Escorting the witness Pellas Drovan through the Dabus conduits, the party walks into Terista's mercenaries. A campaign boss waits here.",
+  "winTitle": "Terista defeated",
   "winStory": "Pellas is safe. Cog, a modron fixer, and SecUnit, its steel defender, offer their services — in exchange for 'doing violence' on their behalf.",
   "loseTitle": "Kaldreth fell",
   "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
-  "clearBonusXp": 90,
+  "clearBonusXp": 200,
   "recruitsCompanion": "cog",
   "door": {
     "x": 386,
@@ -25,6 +25,7 @@
     "flavor": "Warm hearthfire and spiced cider. Bruscilla keeps sharp blades and sturdy charms behind the bar.",
     "stock": [
       "bandage",
+      "haste_tonic",
       "whetstone",
       "planar_ward",
       "kaedryn_manual",
@@ -256,7 +257,10 @@
       "x": 1046,
       "y": 498,
       "gold": 20,
-      "xp": 17
+      "xp": 17,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 726,
@@ -269,7 +273,10 @@
       "x": 226,
       "y": 298,
       "gold": 24,
-      "xp": 17
+      "xp": 17,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 166,
@@ -294,7 +301,114 @@
     },
     {
       "x": 1266,
-      "y": 318
+      "y": 318,
+      "item": "haste"
     }
-  ]
+  ],
+  "isBossMap": true,
+  "cutscene": {
+    "title": "Terista, the Fading Blade",
+    "subtitle": "Hive Ward: Dabus Conduits",
+    "source": "Journal, Apr 1: Pellas Drovan's home",
+    "backdrop": {
+      "top": "#2a2540",
+      "bottom": "#0a0912",
+      "accent": "#ffe27a"
+    },
+    "lines": [
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "Apr 1. Pellas Drovan saw a human sign a contract for a robed figure who laughed about the fine print. Mercenaries guarded his home."
+      },
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "Their leader was Terista, a female aasimar assassin. When the fight turned, she escaped by fading away."
+      },
+      {
+        "speaker": "Terista",
+        "who": "boss",
+        "text": "Fine print, little blades. Everyone reads it too late."
+      },
+      {
+        "speaker": "Kaldreth",
+        "who": "party",
+        "text": "Then we read it with steel. Watch for that halo. She will not stay where you see her."
+      }
+    ]
+  },
+  "boss": {
+    "id": "terista",
+    "name": "Terista",
+    "title": "Aasimar Assassin of the Fine Print",
+    "hp": 34,
+    "speed": 70,
+    "power": 3,
+    "r": 22,
+    "color": "#ffe27a",
+    "keep": 90,
+    "cloak": true,
+    "xp": 220,
+    "worth": 90,
+    "phases": [
+      {
+        "from": 1,
+        "attacks": [
+          {
+            "kind": "blink",
+            "say": ""
+          },
+          {
+            "kind": "volley",
+            "count": 2,
+            "spread": 0.25,
+            "power": 2
+          },
+          {
+            "kind": "charge"
+          }
+        ]
+      },
+      {
+        "from": 0.5,
+        "banner": "Terista fades faster, and her mercenaries answer the whistle!",
+        "speedMult": 1.25,
+        "summon": {
+          "type": "tough",
+          "name": "Terista's Mercenary",
+          "count": 2,
+          "hp": 4,
+          "say": "Mercenaries!"
+        },
+        "attacks": [
+          {
+            "kind": "blink"
+          },
+          {
+            "kind": "charge"
+          },
+          {
+            "kind": "blink",
+            "windup": 0.7
+          },
+          {
+            "kind": "volley",
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "coins": 70,
+      "xp": 160,
+      "items": {
+        "haste": 1,
+        "ward": 1
+      },
+      "trinket": "sigil_token"
+    },
+    "x": 1300,
+    "y": 512
+  }
 }

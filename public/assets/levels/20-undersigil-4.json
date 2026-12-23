@@ -4,8 +4,8 @@
   "region": "UNDERSIGIL",
   "title": "Undersigil: The Founder's Door",
   "subtitle": "Unbound cultists and a Hezrou from the Abyss",
-  "introText": "At the Founder's door, the Unbound clash with the Finalists. The door opens onto the Abyss, and a Hezrou steps through.",
-  "winTitle": "Founder's door sealed",
+  "introText": "At the Founder's door, the Unbound clash with the Finalists. The door opens onto the Abyss, and a Hezrou steps through. A campaign boss waits here.",
+  "winTitle": "The Hezrou defeated",
   "winStory": "The Hezrou falls. Sister Caldress buys the door's portal key, and the party takes a Staff of the Unbound.",
   "loseTitle": "Kaldreth fell",
   "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
@@ -25,6 +25,9 @@
     "flavor": "A Finalist camp by the Founder's door, where the air smells of the Abyss.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "planar_ward",
       "whetstone",
       "thorne_manual",
@@ -199,16 +202,6 @@
       "y": 418
     },
     {
-      "type": "fiend",
-      "name": "Hezrou",
-      "hp": 12,
-      "xp": 120,
-      "power": 3,
-      "r": 16,
-      "x": 846,
-      "y": 858
-    },
-    {
       "type": "planar_imp",
       "name": "Abyssal Imp",
       "x": 526,
@@ -249,7 +242,10 @@
       "x": 866,
       "y": 318,
       "gold": 36,
-      "xp": 25
+      "xp": 25,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 1406,
@@ -262,7 +258,10 @@
       "x": 386,
       "y": 858,
       "gold": 40,
-      "xp": 25
+      "xp": 25,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 866,
@@ -287,7 +286,114 @@
     },
     {
       "x": 1006,
-      "y": 538
+      "y": 538,
+      "item": "ward"
     }
-  ]
+  ],
+  "isBossMap": true,
+  "cutscene": {
+    "title": "The Hezrou",
+    "subtitle": "Undersigil: The Founder's Door",
+    "source": "Journal, Aug 19",
+    "backdrop": {
+      "top": "#243a14",
+      "bottom": "#070b04",
+      "accent": "#9fe870"
+    },
+    "lines": [
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "Aug 19. At the Founder's door, Finalist Sister Caldress fights the tiefling Vero Threekeys of the Unbound. Then the door opens onto the Abyss."
+      },
+      {
+        "speaker": "Cog",
+        "who": "party",
+        "text": "Hezrou. Abyssal. Stench-bearing. Recommend not breathing."
+      },
+      {
+        "speaker": "The Hezrou",
+        "who": "boss",
+        "text": "GRRROOOOOAAAAGH!"
+      }
+    ]
+  },
+  "boss": {
+    "id": "hezrou",
+    "name": "The Hezrou",
+    "title": "Abyssal Guest at the Founder's Door",
+    "hp": 68,
+    "speed": 44,
+    "power": 3,
+    "r": 30,
+    "color": "#9fe870",
+    "keep": 70,
+    "xp": 480,
+    "worth": 160,
+    "phases": [
+      {
+        "from": 1,
+        "attacks": [
+          {
+            "kind": "slam",
+            "radius": 112
+          },
+          {
+            "kind": "pool",
+            "count": 3,
+            "radius": 48,
+            "color": "#9fe870"
+          },
+          {
+            "kind": "charge",
+            "len": 240
+          }
+        ]
+      },
+      {
+        "from": 0.5,
+        "banner": "The door tears wider: the Abyss answers!",
+        "speedMult": 1.25,
+        "summon": {
+          "type": "planar_imp",
+          "name": "Abyssal Imp",
+          "count": 3,
+          "hp": 3,
+          "say": "Abyssal imps!"
+        },
+        "attacks": [
+          {
+            "kind": "nova",
+            "count": 14
+          },
+          {
+            "kind": "slam",
+            "radius": 120
+          },
+          {
+            "kind": "pool",
+            "count": 3,
+            "radius": 52,
+            "color": "#9fe870"
+          },
+          {
+            "kind": "charge",
+            "len": 280
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "coins": 130,
+      "xp": 340,
+      "items": {
+        "haste": 1,
+        "might": 2,
+        "ward": 2
+      },
+      "trinket": "ledger_rubbing"
+    },
+    "x": 1364,
+    "y": 592
+  }
 }

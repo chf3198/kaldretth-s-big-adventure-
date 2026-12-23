@@ -25,6 +25,9 @@
     "flavor": "A camp beside a shimmering astral rift. Nothum studies his map of the Outlands.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "whetstone",
       "planar_ward",
       "cog_manual",
@@ -248,7 +251,10 @@
       "x": 706,
       "y": 618,
       "gold": 31,
-      "xp": 22
+      "xp": 22,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 1026,
@@ -261,7 +267,10 @@
       "x": 1166,
       "y": 638,
       "gold": 35,
-      "xp": 22
+      "xp": 22,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 1126,
@@ -286,7 +295,8 @@
     },
     {
       "x": 266,
-      "y": 698
+      "y": 698,
+      "item": "haste"
     }
   ]
 }

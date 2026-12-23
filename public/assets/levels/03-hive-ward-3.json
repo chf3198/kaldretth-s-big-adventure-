@@ -25,6 +25,7 @@
     "flavor": "The party's early home in the Hive: cheap ale, lantern oil, and a rented room (left, left, right — don't open the other door).",
     "stock": [
       "bandage",
+      "haste_tonic",
       "whetstone",
       "kaedryn_manual",
       "dargath_manual"
@@ -238,7 +239,10 @@
       "x": 706,
       "y": 438,
       "gold": 19,
-      "xp": 16
+      "xp": 16,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 1106,
@@ -251,7 +255,10 @@
       "x": 906,
       "y": 818,
       "gold": 23,
-      "xp": 16
+      "xp": 16,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 1206,

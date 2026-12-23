@@ -96,6 +96,10 @@ const Score=(()=>{
       case 'vanish':noise(t,.6,.16,1800,200);[79,74,69].forEach((m,i)=>n(hz(m),.5,.06,'sine',0,i*.1));break;
       case 'door':noise(t,.3,.16,240,90);n(196,.35,.07,'triangle',147);break;
       case 'tremor':noise(t,.45,.4,160,40);n(70,.5,.2,'sine',30);break;
+      case 'buff':noise(t,.35,.1,900,5200);[67,72,76,84].forEach((m,i)=>{n(hz(m),.55,.1,'triangle',0,i*.06);n(hz(m)*2,.3,.03,'sine',0,i*.06);});break;
+      case 'sting':noise(t,1.1,.22,90,2400);n(hz(38),1.9,.2,'sawtooth',hz(36));n(hz(45),1.9,.12,'sawtooth',hz(43));n(hz(50),1.6,.1,'square',0,.0);[62,61,58,57].forEach((m,i)=>n(hz(m),.5,.12,'triangle',0,.5+i*.24));n(60,1.6,.34,'sine',28,.05);break;
+      case 'phase':noise(t,.6,.25,3000,120);n(hz(36),.9,.2,'sawtooth',hz(31));n(hz(55),.5,.1,'square',hz(48),.1);n(70,.7,.3,'sine',28);break;
+      case 'bossdown':noise(t,.9,.3,2800,90);[50,57,62,66,69,74,78].forEach((m,i)=>n(hz(m),1.9,.1,'triangle',0,.15+i*.12));n(hz(38),1.8,.2,'sine',0,.1);break;
       case 'ward':[55,62,67].forEach((m,i)=>n(hz(m),.6,.07,'triangle',0,i*.06));break;
     }
   }

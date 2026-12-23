@@ -1,6 +1,6 @@
 'use strict';
 const Levels = (() => {
-  const ASSET_V = 'mod3';
+  const ASSET_V = 'mod4';
   const LOCAL_KEY = 'kaldreth_campaign_v3';
   let manifest = null;
   const levelCache = new Map();
@@ -71,6 +71,7 @@ const Levels = (() => {
       partyLevel: 1,
       coins: 0,
       cloth: 1,
+      items: {},
       currentLevelIndex: 0,
       unlockedLevels: 1,
       recruitedCompanions: [],
@@ -120,6 +121,32 @@ const Levels = (() => {
     return idx < 0 ? null : idx;
   }
 
+  function maxStack() {
+    return (manifest && manifest.consumableRules && manifest.consumableRules.maxStack) || 99;
+  }
+
+  function cleanItems(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    const defs = (manifest && manifest.consumables) || {};
+    for (const [id, n] of Object.entries(raw)) {
+      if (id === 'bandage' || (Object.keys(defs).length && !defs[id])) continue;
+      const v = Math.max(0, Math.min(maxStack(), Math.floor(Number(n) || 0)));
+      if (v > 0) out[id] = v;
+    }
+    return out;
+  }
+
+  // Quick-action consumables sorted by slot (1-4): bandage, then the buffs.
+  function getConsumables() {
+    const defs = (manifest && manifest.consumables) || {};
+    return Object.entries(defs).map(([id, d]) => Object.assign({ id }, d)).sort((a, b) => a.slot - b.slot);
+  }
+
+  function getItemCount(campaign, id) {
+    return id === 'bandage' ? (campaign.cloth || 0) : ((campaign.items && campaign.items[id]) || 0);
+  }
+
   function normalizeCampaign(rawInput) {
     const c = createFreshCampaign();
     const raw = migrateLegacy(rawInput);
@@ -128,6 +155,8 @@ const Levels = (() => {
     c.partyLevel = getPartyLevel(c.xp);
     c.coins = Math.max(0, Math.floor(Number(raw.coins) || 0));
     c.cloth = Math.max(0, Math.floor(Number(raw.cloth ?? 1)));
+    // Buff consumables (backward compatible: older saves have no 'items' and start empty). Bandages stay in 'cloth'.
+    c.items = cleanItems(raw.items);
     c.currentLevelIndex = Math.max(0, Math.floor(Number(raw.currentLevelIndex) || 0));
     c.unlockedLevels = Math.max(1, Math.floor(Number(raw.unlockedLevels) || 1));
     c.recruitedCompanions = Array.isArray(raw.recruitedCompanions) ? [...new Set(raw.recruitedCompanions.filter(Boolean))] : [];
@@ -170,6 +199,8 @@ const Levels = (() => {
     if (!item) return { ok: false, reason: 'Unknown item' };
     if (item.kind === 'slot') {
       return { ok: false, reason: 'Earned in the field' };
+    } else if (item.kind === 'consumable') {
+      if (getItemCount(campaign, item.consumable || itemId) >= maxStack()) return { ok: false, reason: 'Pack full' };
     } else if (item.kind === 'upgrade' || item.kind === 'companion_upgrade') {
       const rank = (campaign.upgrades && campaign.upgrades[itemId]) || 0;
       if (rank >= (item.maxRank || 1)) return { ok: false, reason: 'Maxed' };
@@ -187,8 +218,13 @@ const Levels = (() => {
     if (!check.ok) return check;
     const item = manifest.shopCatalog[itemId];
     campaign.coins -= check.price;
-    if (item.kind === 'consumable' && itemId === 'bandage') {
-      campaign.cloth = (campaign.cloth || 0) + 1;
+    if (item.kind === 'consumable') {
+      const cid = item.consumable || itemId;
+      if (cid === 'bandage') campaign.cloth = (campaign.cloth || 0) + 1;
+      else {
+        campaign.items = campaign.items || {};
+        campaign.items[cid] = (campaign.items[cid] || 0) + 1;
+      }
     } else {
       campaign.upgrades[itemId] = ((campaign.upgrades && campaign.upgrades[itemId]) || 0) + 1;
     }
@@ -273,6 +309,8 @@ const Levels = (() => {
     createFreshCampaign,
     normalizeCampaign,
     getItemPrice,
+    getConsumables,
+    getItemCount,
     canBuyItem,
     buyItem,
     sellTrinket,

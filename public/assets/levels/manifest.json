@@ -302,7 +302,7 @@
       "range": 118,
       "preferredDist": 66,
       "speed": 140,
-      "baseCooldown": 3.0,
+      "baseCooldown": 3,
       "minCooldown": 1.8,
       "baseDamage": 1,
       "boltColor": "#8fe3c0"
@@ -558,7 +558,8 @@
       "name": "Fresh Bandage",
       "kind": "consumable",
       "price": 12,
-      "desc": "Restores 2 hearts when used in battle."
+      "desc": "Restores 2 hearts. Goes to your quick-action bar (key 1 or H).",
+      "consumable": "bandage"
     },
     "whetstone": {
       "id": "whetstone",
@@ -637,6 +638,30 @@
       "price": 60,
       "priceStep": 42,
       "desc": "Boosts One of Many's Spore Cloud and Regenerative Spores."
+    },
+    "haste_tonic": {
+      "id": "haste_tonic",
+      "name": "Quicksilver Tonic",
+      "kind": "consumable",
+      "consumable": "haste",
+      "price": 22,
+      "desc": "+40% speed and faster swings for 18s. Quick-action slot 2."
+    },
+    "might_elixir": {
+      "id": "might_elixir",
+      "name": "Giant's Might Elixir",
+      "kind": "consumable",
+      "consumable": "might",
+      "price": 30,
+      "desc": "+60% sword and companion damage for 20s. Slot 3."
+    },
+    "stoneskin_salve": {
+      "id": "stoneskin_salve",
+      "name": "Stoneskin Salve",
+      "kind": "consumable",
+      "consumable": "ward",
+      "price": 28,
+      "desc": "Three ward hearts absorb damage for 20s. Slot 4."
     }
   },
   "combatRules": {
@@ -680,5 +705,97 @@
     "02-belgroth-tombs": "05-belgroth-tombs-1",
     "03-the-mortuary": "07-mortuary-1",
     "04-sigil-sewers": "12-sigil-sewers"
-  }
+  },
+  "consumables": {
+    "bandage": {
+      "name": "Bandage",
+      "slot": 1,
+      "icon": "wrap",
+      "kind": "heal",
+      "heal": 4,
+      "color": "#96ffa5",
+      "short": "HEAL",
+      "desc": "Instantly restores 2 hearts. Also on the H key."
+    },
+    "haste": {
+      "name": "Quicksilver Tonic",
+      "slot": 2,
+      "icon": "tonic_haste",
+      "kind": "buff",
+      "duration": 18,
+      "speedMult": 1.4,
+      "attackMult": 1.4,
+      "color": "#4fd6ff",
+      "short": "HASTE",
+      "desc": "+40% move speed and faster sword swings for 18 seconds."
+    },
+    "might": {
+      "name": "Giant's Might Elixir",
+      "slot": 3,
+      "icon": "elixir_might",
+      "kind": "buff",
+      "duration": 20,
+      "damageMult": 1.6,
+      "color": "#ff8a3a",
+      "short": "MIGHT",
+      "desc": "+60% sword and companion damage for 20 seconds."
+    },
+    "ward": {
+      "name": "Stoneskin Salve",
+      "slot": 4,
+      "icon": "salve_ward",
+      "kind": "buff",
+      "duration": 20,
+      "absorb": 6,
+      "color": "#d9a066",
+      "short": "WARD",
+      "desc": "Three ward hearts absorb damage for 20 seconds."
+    }
+  },
+  "consumableRules": {
+    "maxStack": 99,
+    "enemyDropChance": 0.1,
+    "dropPools": [
+      {
+        "fromMap": 1,
+        "items": [
+          "bandage"
+        ]
+      },
+      {
+        "fromMap": 3,
+        "items": [
+          "bandage",
+          "haste"
+        ]
+      },
+      {
+        "fromMap": 6,
+        "items": [
+          "bandage",
+          "haste",
+          "might"
+        ]
+      },
+      {
+        "fromMap": 9,
+        "items": [
+          "bandage",
+          "haste",
+          "might",
+          "ward"
+        ]
+      }
+    ]
+  },
+  "bossMaps": [
+    4,
+    6,
+    10,
+    12,
+    16,
+    20,
+    24,
+    28
+  ]
 }

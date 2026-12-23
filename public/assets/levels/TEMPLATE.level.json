@@ -127,7 +127,10 @@
       "x": 1320,
       "y": 800,
       "gold": 30,
-      "xp": 20
+      "xp": 20,
+      "items": {
+        "haste": 1
+      }
     }
   ],
   "supplies": [
@@ -137,7 +140,100 @@
     },
     {
       "x": 1100,
-      "y": 520
+      "y": 520,
+      "item": "ward"
     }
-  ]
+  ],
+  "_itemsHelp": "Optional. chests[].items = {haste|might|ward: 1-9} drops buff consumables into the quick-action bar. supplies[].item = 'haste'|'might'|'ward' (default bandage). Add 'haste_tonic', 'might_elixir', 'stoneskin_salve' to tavern.stock to sell them. Never auto-consumed.",
+  "_bossHelp": "OPTIONAL BOSS MAP: copy isBossMap, cutscene and boss from _bossExample to the top level and list the map order in manifest.bossMaps. See docs/LEVEL_AUTHORING_GUIDE.md. Attack kinds: slam, charge, volley, nova, pool, summon, storm, blink. Cut-scene: 2-4 lines, who = narrator | boss | party.",
+  "_bossExample": {
+    "isBossMap": true,
+    "cutscene": {
+      "title": "Boss Name",
+      "subtitle": "Arc: Location",
+      "source": "Journal, date",
+      "backdrop": {
+        "top": "#2a2540",
+        "bottom": "#0a0912",
+        "accent": "#ffe27a"
+      },
+      "lines": [
+        {
+          "speaker": "Journal",
+          "who": "narrator",
+          "text": "What happened in the session."
+        },
+        {
+          "speaker": "Boss Name",
+          "who": "boss",
+          "text": "A threatening line."
+        },
+        {
+          "speaker": "Kaldreth",
+          "who": "party",
+          "text": "A defiant answer."
+        }
+      ]
+    },
+    "boss": {
+      "id": "terista",
+      "name": "Boss Name",
+      "title": "Epithet",
+      "x": 1300,
+      "y": 512,
+      "hp": 40,
+      "speed": 60,
+      "power": 3,
+      "r": 24,
+      "color": "#ffe27a",
+      "keep": 90,
+      "xp": 300,
+      "worth": 100,
+      "phases": [
+        {
+          "from": 1,
+          "attacks": [
+            {
+              "kind": "slam",
+              "radius": 96
+            },
+            {
+              "kind": "volley",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "from": 0.5,
+          "banner": "The boss calls for help!",
+          "speedMult": 1.2,
+          "summon": {
+            "type": "tough",
+            "name": "Minion",
+            "count": 2,
+            "hp": 4
+          },
+          "attacks": [
+            {
+              "kind": "charge"
+            },
+            {
+              "kind": "nova",
+              "count": 12
+            }
+          ]
+        }
+      ],
+      "rewards": {
+        "coins": 100,
+        "xp": 250,
+        "items": {
+          "haste": 1,
+          "might": 1,
+          "ward": 1
+        },
+        "trinket": "sigil_token"
+      }
+    }
+  }
 }

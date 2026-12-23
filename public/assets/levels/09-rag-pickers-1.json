@@ -25,6 +25,9 @@
     "flavor": "Shelves of bottles and bitter smells. Murge wants Razorvine Sap, Refined Dustman Ash, Condensed Portal Soot and fresh Hive Sludge Culture.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "planar_ward",
       "whetstone",
       "ocosc_manual",
@@ -234,7 +237,10 @@
       "x": 1166,
       "y": 718,
       "gold": 25,
-      "xp": 19
+      "xp": 19,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 226,
@@ -247,7 +253,10 @@
       "x": 586,
       "y": 538,
       "gold": 29,
-      "xp": 19
+      "xp": 19,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 806,
@@ -272,7 +281,8 @@
     },
     {
       "x": 1366,
-      "y": 858
+      "y": 858,
+      "item": "haste"
     }
   ]
 }

@@ -5,6 +5,19 @@ const tau=Math.PI*2,dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y),aim=(a,b)=>Math.atan
 let activeBlockedFn = () => false;
 function blocked(x,y,r){return activeBlockedFn(x,y,r);}
 
+
+// Default numbers for each declarative boss attack kind (see docs/LEVEL_AUTHORING_GUIDE.md); any can be overridden per attack in JSON.
+const BOSS_DEFAULTS={
+  slam:{windup:1.0,radius:92,power:3},
+  charge:{windup:.9,len:270,width:34,dash:.45,power:3},
+  volley:{windup:.8,count:3,spread:.55,speed:175,power:2},
+  nova:{windup:1.0,count:12,speed:150,power:2},
+  pool:{windup:1.0,count:2,radius:46,life:6,every:.8,power:1},
+  summon:{windup:1.2,count:2,type:'tough',max:4},
+  storm:{windup:1.0,count:4,radius:38,power:3},
+  blink:{windup:.9,radius:66,power:3}
+};
+
 class Ward{
   constructor(levelData,campaign,playSound=()=>{},say=()=>{}){
     this.level=levelData;
@@ -37,7 +50,7 @@ class Ward{
       partyLevel:Levels.getPartyLevel(this.campaign.xp||0),
       kills:0,looted:0,runGold:0,runXp:0,
       angle:Math.PI/2,face:1,step:0,moving:false,
-      inv:0,cd:0,atk:0,kx:0,ky:0,buffer:0
+      inv:0,cd:0,atk:0,kx:0,ky:0,buffer:0,shield:0
     };
 
     this.enemies=(levelData.enemies||[]).map((entry,id)=>{
@@ -65,10 +78,19 @@ class Ward{
       };
     });
 
+    if(levelData.boss)this.enemies.push(this.makeBoss(levelData.boss,this.enemies.length));
+    this.boss=this.enemies.find(e=>e.isBoss)||null;
+
     this.boxes=(levelData.chests||[]).map((c)=>({
-      x:c.x,y:c.y,gold:c.gold||15,xp:c.xp||15,trinket:c.trinket||null,opened:false
+      x:c.x,y:c.y,gold:c.gold||15,xp:c.xp||15,trinket:c.trinket||null,items:c.items&&typeof c.items==='object'?c.items:null,opened:false
     }));
-    this.supply=(levelData.supplies||[]).map((s)=>({x:s.x,y:s.y,used:false}));
+    this.supply=(levelData.supplies||[]).map((s)=>({x:s.x,y:s.y,item:s.item||'bandage',used:false}));
+
+    // Consumables go to the quick-action bar (never auto-consumed); buffs tick only while the map is live.
+    if(!this.campaign.items||typeof this.campaign.items!=='object')this.campaign.items={};
+    this.buffs={haste:0,might:0,ward:0};
+    this.hazards=[];
+    this.bossIntroDone=false;
 
     // Spawn active companion(s) in tight formation near Kaldreth
     this.companions=[];
@@ -103,12 +125,239 @@ class Ward{
     this.riftDone=false;
     this.riftActiveTime=0;
     this.riftSchedule=null;
-    if(this.slotCfg&&(levelData.order||1)>=(this.slotCfg.firstMap||17)&&!(this.campaign.maxCompanionSlots>=2)){
+    if(this.slotCfg&&!levelData.boss&&(levelData.order||1)>=(this.slotCfg.firstMap||17)&&!(this.campaign.maxCompanionSlots>=2)){
       const d=this.slotCfg.delaySeconds||[12,28];
       this.riftSchedule=rand(d[0],d[1]);
       this.playTime=0;
     }
     this.playTime=0;
+  }
+
+  /* ---------- consumables & buffs ---------- */
+  consumableDef(id){const m=Levels.getManifest();return (m&&m.consumables&&m.consumables[id])||null;}
+  buffMult(id,key){const d=this.consumableDef(id);return this.buffs&&this.buffs[id]>0&&d&&d[key]?d[key]:1;}
+  dmgMult(n){const m=this.buffMult('might','damageMult');return m>1?Math.max(n+1,Math.ceil(n*m)):n;}
+  maxStack(){const m=Levels.getManifest();return (m&&m.consumableRules&&m.consumableRules.maxStack)||99;}
+
+  // Adds to the pack (never consumes). Returns a short label like "1 Quicksilver Tonic".
+  giveItem(id,n,at,show=true){
+    const def=this.consumableDef(id);if(!def||!(n>0))return '';
+    const p=this.p;
+    if(id==='bandage'){p.cloth=Math.min(this.maxStack(),p.cloth+n);this.campaign.cloth=p.cloth;}
+    else this.campaign.items[id]=Math.min(this.maxStack(),(this.campaign.items[id]||0)+n);
+    const label=n+' '+def.name;
+    if(show){this.word(at||p,'+'+label,def.color||'#ffffff',1.3,64);this.sound('bag');}
+    return label;
+  }
+
+  // Player-triggered only: quick-action slots 1-4 (H also heals).
+  useItem(id){
+    const p=this.p;
+    if(this.ending||p.hp<=0)return false;
+    const def=this.consumableDef(id);if(!def)return false;
+    if(id==='bandage')return this.heal();
+    const have=this.campaign.items[id]||0;
+    if(have<=0){this.note('No '+def.name+' left: find more in chests or buy at a tavern',1.8);this.sound('warn');return false;}
+    if(this.buffs[id]>def.duration*.5){this.note(def.name+' is still active',1.2);return false;}
+    this.campaign.items[id]=have-1;this.buffs[id]=def.duration;
+    if(id==='ward')p.shield=def.absorb||6;
+    this.flare=.3;this.sound('buff');
+    this.word(p,def.short||def.name,def.color||'#ffffff',1.3,70);
+    this.scatter(p,26,[def.color||'#ffffff','#ffffff','#ffe179'],95,22);
+    this.waves.push({x:p.x,y:p.y-6,r:10,maxR:56,color:def.color||'#ffffff',life:.45,max:.45});
+    return true;
+  }
+
+  rollDrop(e){
+    const m=Levels.getManifest(),rules=(m&&m.consumableRules)||{};
+    const chance=e.dropChance??this.level.dropChance??rules.enemyDropChance??.1;
+    if(e.temporary||!(chance>0)||Math.random()>=chance)return;
+    let pool=['bandage'];
+    for(const t of (rules.dropPools||[]))if((this.level.order||1)>=t.fromMap)pool=t.items;
+    if(Array.isArray(this.level.dropPool)&&this.level.dropPool.length)pool=this.level.dropPool;
+    this.giveItem(pool[Math.floor(Math.random()*pool.length)],1,e,true);
+  }
+
+  /* ---------- campaign boss fights (declarative: level.boss) ---------- */
+  makeBoss(b,id){
+    const hp=b.hp||30;
+    const phases=(b.phases&&b.phases.length?b.phases:[{from:1,attacks:[{kind:'slam'}]}]).slice().sort((x,y)=>(y.from??1)-(x.from??1));
+    return {
+      type:'boss',id,isBoss:true,cfg:b,bossId:b.id,name:b.name,title:b.title||'',
+      sprite:b.sprite||('boss_'+b.id),style:'boss',hp,max:hp,
+      range:80,aggro:640,spd:b.speed||50,reload:1,cast:.5,power:b.power||3,
+      temporary:false,r:b.r||26,worth:b.worth||100,xp:b.xp||300,
+      x:b.x,y:b.y,homeX:b.x,homeY:b.y,seed:rand(0,tau),angle:0,face:-1,step:0,moving:false,wake:false,atk:0,cd:1,wind:0,
+      stun:0,slow:0,flash:0,kx:0,ky:0,visible:0,
+      phases,phaseIdx:0,atkIdx:0,bossCd:2.2,meleeCd:1,act:null,inv:0,reveal:0,cloak:!!b.cloak,color:b.color||'#ff6a4a'
+    };
+  }
+  phaseFor(e){
+    const ratio=e.hp/e.max;let idx=0;
+    e.phases.forEach((ph,i)=>{if(ratio<=(ph.from??1)+1e-9)idx=i;});
+    return idx;
+  }
+  addRing(x,y,r,windup,power,color,extra){
+    this.hazards.push(Object.assign({kind:'ring',x,y,r,t:windup,dur:windup,power,color,done:false,damages:true},extra||{}));
+  }
+  enterPhase(e,idx){
+    e.phaseIdx=idx;const ph=e.phases[idx];e.act=null;e.bossCd=1.5;e.inv=1.1;
+    this.hazards=this.hazards.filter(h=>h.kind==='pool');
+    if(idx<=0)return;
+    this.sound('phase');this.shake=5;this.flare=.25;
+    if(ph.banner)this.note(ph.banner,3.4);
+    this.word(e,'PHASE '+(idx+1),'#ffdd77',1.9,96);
+    this.scatter(e,40,[e.color,'#ffffff','#ffe179'],150,30);
+    this.waves.push({x:e.x,y:e.y,r:10,maxR:150,color:e.color,life:.6,max:.6});
+    if(ph.summon)this.summon(e,ph.summon);
+  }
+  summon(e,cfg){
+    const alive=this.enemies.filter(o=>o.summoned&&o.hp>0).length;
+    const n=Math.min(cfg.count||2,Math.max(0,(cfg.max||5)-alive));
+    const def=Levels.getEnemyDef(this.level,cfg.type||'tough');
+    for(let i=0;i<n;i++){
+      let ang=tau*(i/Math.max(1,n))+rand(0,1),k=0,x=e.x+Math.cos(ang)*(e.r+36),y=e.y+Math.sin(ang)*(e.r+36);
+      while(this.blocked(x,y,12)&&k++<14){ang=rand(0,tau);x=e.x+Math.cos(ang)*(e.r+30+k*6);y=e.y+Math.sin(ang)*(e.r+30+k*6);}
+      if(this.blocked(x,y,12)){x=e.x;y=e.y;}
+      const hp=cfg.hp??def.hp;
+      this.enemies.push({type:cfg.type||'tough',id:this.enemies.length,name:cfg.name||def.name,sprite:def.sprite||cfg.type||'tough',style:cfg.style||def.style||'melee',
+        hp,max:hp,range:def.range,aggro:900,spd:def.spd,reload:def.reload,cast:def.cast,power:def.power,temporary:true,summoned:true,r:def.r||12,
+        worth:Math.max(0,Math.round((def.worth||2)*.5)),xp:Math.round((def.xp||10)*.5),x,y,homeX:x,homeY:y,seed:rand(0,tau),angle:0,face:1,step:0,
+        moving:false,wake:true,atk:0,cd:.9,wind:0,stun:0,slow:0,flash:0,kx:0,ky:0,visible:3});
+      this.scatter({x,y},12,[e.color,'#ffffff'],80,20);
+    }
+    if(n>0){this.sound('anomaly');this.word(e,cfg.say||'Reinforcements!',e.color,1.4,92);}
+  }
+  startAttack(e,atk,ph){
+    const c=Object.assign({},BOSS_DEFAULTS[atk.kind]||{},atk),p=this.p,a=aim(e,p),col=c.color||e.color;
+    this.sound('warn');
+    switch(atk.kind){
+      case 'slam':
+        this.addRing(e.x,e.y,c.radius,c.windup,c.power,col);
+        e.act={kind:'slam',t:c.windup+.5};break;
+      case 'charge':
+        this.hazards.push({kind:'line',x:e.x,y:e.y,angle:a,len:c.len,w:c.width,t:c.windup,dur:c.windup,color:col,done:false});
+        e.act={kind:'charge',t:c.windup+c.dash+.5,windup:c.windup,dash:c.dash,angle:a,speed:c.len/c.dash,power:c.power,hit:false};break;
+      case 'volley':
+        this.hazards.push({kind:'fan',x:e.x,y:e.y,angle:a,spread:c.spread,len:270,t:c.windup,dur:c.windup,color:col,done:false,
+          onFire:()=>{const n=c.count;for(let i=0;i<n;i++){const ang=a+(n>1?(i-(n-1)/2)*(c.spread/(n-1)):0);
+            this.bolts.push({x:e.x+Math.cos(ang)*18,y:e.y+Math.sin(ang)*18,vx:Math.cos(ang)*c.speed,vy:Math.sin(ang)*c.speed,life:2.4,friendly:false,power:c.power});}
+            this.sound('throw');}});
+        e.act={kind:'volley',t:c.windup+.55};break;
+      case 'nova':
+        this.addRing(e.x,e.y,64,c.windup,0,col,{damages:false,onFire:()=>{const n=c.count,off=rand(0,tau);for(let i=0;i<n;i++){const ang=off+tau*i/n;
+          this.bolts.push({x:e.x+Math.cos(ang)*20,y:e.y+Math.sin(ang)*20,vx:Math.cos(ang)*c.speed,vy:Math.sin(ang)*c.speed,life:2.6,friendly:false,power:c.power});}
+          this.sound('throw');this.shake=3;}});
+        e.act={kind:'nova',t:c.windup+.6};break;
+      case 'pool':
+        for(let i=0;i<c.count;i++){
+          let x=p.x,y=p.y;
+          if(i>0){for(let k=0;k<12;k++){const ang=rand(0,tau),rr=rand(60,120);x=p.x+Math.cos(ang)*rr;y=p.y+Math.sin(ang)*rr;if(!this.blocked(x,y,c.radius*.5))break;x=p.x;y=p.y;}}
+          this.addRing(x,y,c.radius,c.windup,0,col,{damages:false,onFire:(h)=>{this.hazards.push({kind:'pool',x:h.x,y:h.y,r:c.radius,life:c.life,age:0,tick:.25,every:c.every,power:c.power,color:col});this.sound('tremor');}});
+        }
+        e.act={kind:'pool',t:c.windup+.5};break;
+      case 'summon':
+        this.addRing(e.x,e.y,72,c.windup,0,col,{damages:false,sigil:true,onFire:()=>this.summon(e,c)});
+        e.act={kind:'summon',t:c.windup+.6};break;
+      case 'storm':
+        for(let i=0;i<c.count;i++){
+          let x=p.x,y=p.y;
+          if(i>0){for(let k=0;k<12;k++){const ang=rand(0,tau),rr=rand(50,150);x=p.x+Math.cos(ang)*rr;y=p.y+Math.sin(ang)*rr;if(!this.blocked(x,y,10))break;x=p.x;y=p.y;}}
+          this.addRing(x,y,c.radius,c.windup+i*.12,c.power,col,{bolt:true});
+        }
+        e.act={kind:'storm',t:c.windup+c.count*.12+.5};break;
+      case 'blink':{
+        let dx=p.x+Math.cos(a)*72,dy=p.y+Math.sin(a)*72,k=0;
+        while(this.blocked(dx,dy,e.r)&&k++<16){const ang=rand(0,tau);dx=p.x+Math.cos(ang)*80;dy=p.y+Math.sin(ang)*80;}
+        if(this.blocked(dx,dy,e.r)){dx=e.x;dy=e.y;}
+        this.addRing(dx,dy,c.radius,c.windup,c.power,col,{onFire:()=>{this.scatter(e,20,[col,'#ffffff'],90,24);e.x=dx;e.y=dy;e.reveal=1.4;this.scatter(e,24,[col,'#ffffff'],110,24);}});
+        e.act={kind:'blink',t:c.windup+.6};break;}
+      default:e.act={kind:'idle',t:.6};
+    }
+  }
+  bossAI(e,dt){
+    const p=this.p;
+    e.flash-=dt;e.inv=Math.max(0,e.inv-dt);e.reveal=Math.max(0,e.reveal-dt);e.slow=Math.max(0,(e.slow||0)-dt);
+    this.slide(e,e.kx*dt,e.ky*dt);e.kx*=Math.exp(-12*dt);e.ky*=Math.exp(-12*dt);
+    const d=dist(e,p),a=aim(e,p);
+    if(!e.wake){if(this.active&&d<700)e.wake=true;else return;}
+    e.visible=9;e.angle=a;
+    const want=this.phaseFor(e);
+    if(want>e.phaseIdx)this.enterPhase(e,want);
+    const ph=e.phases[e.phaseIdx],sm=(ph.speedMult||1)*(e.slow>0?.6:1);
+    if(Math.abs(Math.cos(a))>.1)e.face=Math.cos(a)<0?-1:1;
+    if(d<e.r+p.r-2)this.displace(p,a,Math.min(140*dt,e.r+p.r-d));
+    e.moving=false;
+    if(e.act){
+      const act=e.act;act.t-=dt;
+      if(act.kind==='charge'){
+        act.windup-=dt;
+        if(act.windup<=0&&act.dash>0){
+          act.dash-=dt;this.displace(e,act.angle,act.speed*dt);e.moving=true;e.step+=dt*12;
+          if(!act.hit&&dist(e,p)<e.r+p.r+4){act.hit=true;this.damage(act.power,act.angle);}
+        }
+      }
+      if(act.t<=0){e.act=null;e.bossCd=(ph.pause??1.5)/Math.max(.8,sm);}
+      return;
+    }
+    e.bossCd-=dt;e.meleeCd-=dt;
+    const keep=ph.keep??e.cfg.keep??80;
+    let speed=0;
+    if(d>keep+20)speed=e.spd*sm;else if(d<keep-30)speed=-e.spd*.55*sm;
+    if(speed){this.displace(e,a,dt*speed);e.moving=true;e.step+=dt*7;}
+    if(ph.melee!==false&&e.meleeCd<=0&&d<e.r+48){
+      e.meleeCd=2.4;
+      this.addRing(e.x,e.y,e.r+52,.55,e.power,e.color);
+      e.act={kind:'melee',t:.95};this.sound('warn');return;
+    }
+    if(e.bossCd<=0){
+      const list=ph.attacks||[];
+      if(!list.length){e.bossCd=2;return;}
+      const atk=list[e.atkIdx%list.length];e.atkIdx++;
+      this.startAttack(e,atk,ph);
+    }
+  }
+  updateHazards(dt){
+    const p=this.p;
+    for(const h of this.hazards){
+      if(h.kind==='pool'){
+        h.life-=dt;h.age+=dt;h.tick-=dt;
+        if(h.tick<=0){h.tick=h.every;if(p.hp>0&&dist(p,h)<h.r-4)this.damage(h.power||1,aim(h,p));}
+        continue;
+      }
+      h.t-=dt;
+      if(h.t<=0&&!h.done){
+        h.done=true;
+        if(h.kind==='ring'&&h.damages&&h.power>0&&p.hp>0&&dist(p,h)<h.r+6)this.damage(h.power,aim(h,p));
+        if(h.kind==='ring'){
+          this.waves.push({x:h.x,y:h.y-6,r:8,maxR:h.r,color:h.color||'#ff6a4a',life:.38,max:.38});
+          if(h.bolt){this.scatter(h,16,['#8ff3ff','#ffffff'],90,26);this.sound('tremor');}
+          else if(!h.sigil&&h.damages)this.sound('tremor');
+          this.shake=Math.max(this.shake,h.damages?3.5:1.5);
+        }
+        if(h.onFire)h.onFire(h);
+      }
+    }
+    this.hazards=this.hazards.filter(h=>h.kind==='pool'?h.life>0:!h.done);
+  }
+  bossDefeated(e){
+    const rw=(e.cfg&&e.cfg.rewards)||{};
+    this.hazards=[];
+    for(const o of this.enemies)if(o!==e&&o.temporary&&o.hp>0){o.hp=0;this.scatter(o,12,['#655775','#c9a0ff','#ffffff'],80,18);}
+    if(rw.coins){this.p.gold+=rw.coins;this.p.runGold+=rw.coins;this.campaign.coins=this.p.gold;}
+    if(rw.xp)this.awardXp(rw.xp,e);
+    const parts=[];
+    for(const [id,n] of Object.entries(rw.items||{})){const l=this.giveItem(id,n,e,false);if(l)parts.push(l);}
+    if(rw.trinket){
+      const m=Levels.getManifest(),t=m&&m.trinkets&&m.trinkets[rw.trinket];
+      this.campaign.trinkets[rw.trinket]=(this.campaign.trinkets[rw.trinket]||0)+1;
+      if(t)parts.push(t.name);
+    }
+    this.bossDown={name:e.name,cache:parts,coins:(rw.coins||0)+e.worth,xp:(rw.xp||0)+e.xp};
+    this.sound('bossdown');this.shake=7;this.flare=.6;
+    this.scatter(e,70,['#ffe179','#fffdd6','#c9a0ff','#72f3ff'],170,30);
+    this.word(e,'BOSS DEFEATED','#ffe179',2.6,90);
+    this.note(e.name+' falls! Cache: '+(parts.join(', ')||'coins and glory'),4.6);
   }
 
   goalEnemies(){return this.enemies.filter(e=>!e.temporary);}
@@ -315,6 +564,9 @@ class Ward{
     this.campaign.coins=this.p.gold;this.campaign.cloth=this.p.cloth;
     this.awardXp(b.xp||15,b);
     let extra='';
+    if(b.items){
+      for(const [iid,n] of Object.entries(b.items)){const got=this.giveItem(iid,Math.max(1,Math.floor(n)||1),b,false);if(got)extra+='  +'+got;}
+    }
     if(b.trinket){
       const m=Levels.getManifest();
       const tDef=m&&m.trinkets&&m.trinkets[b.trinket];
@@ -329,12 +581,13 @@ class Ward{
 
   heal(){
     const p=this.p;
-    if(this.ending||p.hp<=0)return;
-    if(p.hp>=p.maxHp)return this.note('Already at full health');
-    if(p.cloth<=0)return this.note('Find a bandage in a chest or buy at a tavern');
+    if(this.ending||p.hp<=0)return false;
+    if(p.hp>=p.maxHp){this.note('Already at full health');return false;}
+    if(p.cloth<=0){this.note('No bandages left: find one in a chest or buy at a tavern');this.sound('warn');return false;}
     let gain=Math.min(p.maxHp-p.hp,4);p.hp+=gain;p.cloth--;this.campaign.cloth=p.cloth;this.flare=.5;
     this.sound('heal');this.word(p,'+'+(gain/2)+' '+(gain===2?'heart':'hearts'),'#96ffa5',1,52);
     this.scatter(p,20,['#74ec9a','#a0ff79','#f1ffd6'],70,18);
+    return true;
   }
 
   word(u,msg,color,life=1,h=45){this.words.push({x:u.x,y:u.y-h,msg,color,life,max:life});}
@@ -354,6 +607,11 @@ class Ward{
       n=Math.max(1,n-1);
       this.word(p,'Stone Ward','#d9a066',.8,70);
     }
+    if(p.shield>0&&n>0){
+      const soak=Math.min(p.shield,n);p.shield-=soak;n-=soak;
+      this.word(p,'Ward -'+(soak/2)+'h','#ffd9a0',.8,74);this.scatter(p,8,['#d9a066','#ffe0a8','#ffffff'],60,20);
+      if(n<=0){p.inv=.5;this.sound('ward');return;}
+    }
     p.hp=Math.max(0,p.hp-n);p.inv=1.06;p.kx=159*Math.cos(a);p.ky=159*Math.sin(a);this.shake=4;this.heat=.36;
     this.scatter(p,11,['#f46e5c','#ffdca0','#d03139'],69,21);this.sound('hurt');
     if(!p.hp){this.finish='lost';this.ending=.94;}
@@ -362,10 +620,12 @@ class Ward{
 
   hurtEnemy(e,dmg,dir,knock=123,stunExtra=0,slowExtra=0){
     if(e.hp<=0)return;
+    if(e.isBoss&&e.inv>0)return;
     e.hp-=dmg;e.flash=.128;
     this.lastCombatT=this.t;
-    const isHeavy=e.type==='tough'||e.type==='bone'||e.type==='ooze';
-    e.stun=Math.max(e.stun,(isHeavy?.15:.25)+stunExtra);
+    const isHeavy=e.isBoss||e.type==='tough'||e.type==='bone'||e.type==='ooze';
+    if(e.isBoss){e.reveal=1.4;knock*=.25;stunExtra=0;if(slowExtra>0)slowExtra=Math.min(slowExtra,.8);}
+    e.stun=Math.max(e.stun,e.isBoss?0:(isHeavy?.15:.25)+stunExtra);
     if(slowExtra>0)e.slow=Math.max(e.slow,slowExtra);
     e.visible=2.4;e.wake=true;
     e.kx=Math.cos(dir)*knock;e.ky=Math.sin(dir)*knock;
@@ -380,13 +640,14 @@ class Ward{
       this.awardXp(e.xp||18,e);
       this.scatter(e,22,['#655775','#272030','#efb547','#cc5d45'],81,20);
       this.word(e,'+'+e.xp+' XP  +'+e.worth+'c','#ffdb75',1.0,47);
+      if(e.isBoss)this.bossDefeated(e);else this.rollDrop(e);
     }
   }
 
   swing(angle){
     const p=this.p;
     if(this.near&&!this.target){this.loot();p.cd=.32;return;}
-    p.atk=.275;p.cd=.401;p.hit=new Set();p.attackAngle=this.target?aim(p,this.target):angle??p.angle;
+    p.atk=.275;p.cd=.401/this.buffMult('haste','attackMult');p.hit=new Set();p.attackAngle=this.target?aim(p,this.target):angle??p.angle;
     p.angle=p.attackAngle;
     p.face=Math.cos(p.angle)<-.04?-1:Math.cos(p.angle)>.04?1:p.face;
     this.sound('swing');
@@ -399,7 +660,7 @@ class Ward{
       let dir=aim(p,e);
       if(Math.abs(turn(p.attackAngle,dir))>1.42&&dist(p,e)>27)continue;
       p.hit.add(e);this.shake=1.9;
-      this.hurtEnemy(e,p.damage,dir,123);
+      this.hurtEnemy(e,this.dmgMult(p.damage),dir,123);
     }
   }
 
@@ -413,7 +674,7 @@ class Ward{
 
     const lv=p.partyLevel||1;
     const upgRank=(this.campaign.upgrades&&this.campaign.upgrades[def.upgradeId])||0;
-    const abilityDmg=def.baseDamage+Math.floor((lv-1)/2)+upgRank;
+    const abilityDmg=this.dmgMult(def.baseDamage+Math.floor((lv-1)/2)+upgRank);
     const abilityCd=Math.max(def.minCooldown,def.baseCooldown-(lv-1)*.16-upgRank*.22);
 
     // Find nearest living enemy within sight of companion or Kaldreth
@@ -579,7 +840,7 @@ class Ward{
     const dx=input.dx||0,dy=input.dy||0,mag=Math.hypot(dx,dy);
     p.moving=mag>.1;
     if(p.moving){
-      let vel=dt*(p.atk>.12?91:147)/Math.max(1,mag);
+      let vel=dt*(p.atk>.12?91:147)*this.buffMult('haste','speedMult')/Math.max(1,mag);
       if(!p.atk){p.angle=Math.atan2(dy,dx);if(Math.abs(dx)>.1)p.face=Math.sign(dx);}
       this.slide(p,dx*vel,dy*vel);
       p.step+=dt*11;this.walkTimer-=dt;
@@ -593,8 +854,9 @@ class Ward{
       if(d<nearest&&this.clear(p,e)){nearest=d;this.target=e;}
     }
     for(let b of this.supply)if(!b.used&&dist(p,b)<29){
-      this.sound('bag');b.used=true;p.cloth++;this.campaign.cloth=p.cloth;
-      this.word(p,'+1 bandage','#fcf2cf',1,57);
+      this.sound('bag');b.used=true;
+      const got=this.giveItem(b.item||'bandage',1,p,false);
+      this.word(p,'+'+(got||'1 bandage'),'#fcf2cf',1,57);
       this.scatter(b,9,['#e9ead2','#a0f492'],44,12);
     }
     this.nearDoor=Boolean(this.door)&&dist(p,this.door)<=this.doorRange();
@@ -604,7 +866,8 @@ class Ward{
       }else if(!this.loot()&&!this.nearDoor)this.note('Move closer to a chest',1.2);
       else if(!this.near)this.loot();
     }
-    if(input.heal)this.heal();
+    if(input.heal)this.useItem('bandage');
+    if(input.item)this.useItem(input.item);
     if(input.tap)p.buffer=.147;else p.buffer-=dt;
     if((input.attack||p.buffer>0)&&p.cd<=0){
       this.swing(input.angle);p.buffer=0;
@@ -613,6 +876,7 @@ class Ward{
   }
 
   enemy(e,dt){
+    if(e.isBoss)return this.bossAI(e,dt);
     let p=this.p;
     let d=dist(e,p),a=aim(e,p),los=d<320&&this.clear(e,p,4);
     const ranged=e.style==='ranged',swarm=e.style==='swarm',heavy=e.type==='tough'||e.type==='bone'||e.type==='ooze';
@@ -709,11 +973,15 @@ class Ward{
       return;
     }
     if(input.dx||input.dy||input.use||input.attack||input.tap)this.active=true;
+    for(const k of Object.keys(this.buffs)){
+      if(this.buffs[k]>0){this.buffs[k]=Math.max(0,this.buffs[k]-dt);if(k==='ward'&&this.buffs[k]===0)this.p.shield=0;}
+    }
     this.player(dt,input);
     const p=this.p;
     for(let comp of this.companions)this.updateCompanion(comp,dt);
     for(let e of this.enemies)if(e.hp>0)this.enemy(e,dt);
     this.updateRift(dt);
+    this.updateHazards(dt);
     for(let f of this.bolts){
       f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt;
       if(this.blocked(f.x,f.y,2)){f.life=0;}
@@ -807,6 +1075,11 @@ class Ward{
         e.atk=0;e.cd=.6;e.wind=0;e.stun=0;e.slow=0;e.flash=0;e.kx=0;e.ky=0;e.visible=0;
       });
     }
+    if(this.boss){
+      this.boss.phaseIdx=this.phaseFor(this.boss);this.boss.act=null;this.boss.bossCd=1.6;this.boss.inv=0;
+      if(this.boss.hp<this.boss.max)this.boss.wake=true;
+    }
+    this.hazards=[];
     if(Array.isArray(snap.boxes)&&snap.boxes.length===this.boxes.length){
       snap.boxes.forEach((sb,i)=>{this.boxes[i].opened=Boolean(sb.opened);});
     }

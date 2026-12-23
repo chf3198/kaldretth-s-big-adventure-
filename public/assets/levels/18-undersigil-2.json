@@ -25,6 +25,9 @@
     "flavor": "The abandoned camp of Vex's crew, arrows still scratched into the walls.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "planar_ward",
       "whetstone",
       "kaedryn_manual",
@@ -250,7 +253,10 @@
       "x": 1126,
       "y": 258,
       "gold": 34,
-      "xp": 24
+      "xp": 24,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 826,
@@ -263,7 +269,10 @@
       "x": 766,
       "y": 178,
       "gold": 38,
-      "xp": 24
+      "xp": 24,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 126,
@@ -288,7 +297,8 @@
     },
     {
       "x": 1366,
-      "y": 738
+      "y": 738,
+      "item": "haste"
     }
   ]
 }

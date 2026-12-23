@@ -25,6 +25,9 @@
     "flavor": "An old temple where grey-hooded Priest Deveirth of Thanatos offers rest.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "whetstone",
       "planar_ward",
       "dargath_manual",
@@ -271,7 +274,10 @@
       "x": 1246,
       "y": 358,
       "gold": 41,
-      "xp": 27
+      "xp": 27,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 1246,
@@ -284,7 +290,10 @@
       "x": 1066,
       "y": 718,
       "gold": 45,
-      "xp": 27
+      "xp": 27,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 526,
@@ -309,7 +318,8 @@
     },
     {
       "x": 1006,
-      "y": 818
+      "y": 818,
+      "item": "might"
     }
   ]
 }

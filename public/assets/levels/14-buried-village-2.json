@@ -25,6 +25,9 @@
     "flavor": "A green hag's tattoo parlor: ink, bone needles, and charms tucked between the jars.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "planar_ward",
       "whetstone",
       "dargath_manual",
@@ -241,7 +244,10 @@
       "x": 266,
       "y": 338,
       "gold": 30,
-      "xp": 22
+      "xp": 22,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 166,
@@ -254,7 +260,10 @@
       "x": 646,
       "y": 238,
       "gold": 34,
-      "xp": 22
+      "xp": 22,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 826,
@@ -279,7 +288,8 @@
     },
     {
       "x": 666,
-      "y": 398
+      "y": 398,
+      "item": "ward"
     }
   ]
 }

@@ -25,6 +25,9 @@
     "flavor": "Rindra, a guardinal, keeps a warm inn at the edge of the Buried Village.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "whetstone",
       "planar_ward",
       "kaedryn_manual",
@@ -241,7 +244,10 @@
       "x": 1026,
       "y": 718,
       "gold": 29,
-      "xp": 21
+      "xp": 21,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 1226,
@@ -254,7 +260,10 @@
       "x": 746,
       "y": 298,
       "gold": 33,
-      "xp": 21
+      "xp": 21,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 346,
@@ -279,7 +288,8 @@
     },
     {
       "x": 666,
-      "y": 638
+      "y": 638,
+      "item": "might"
     }
   ]
 }

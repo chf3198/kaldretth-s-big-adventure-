@@ -4,12 +4,12 @@
   "region": "SIGIL · RAG PICKER'S SQUARE",
   "title": "Rag Picker's Square: The Warehouse",
   "subtitle": "The warehouse ooze and Talvert Marm's ambush",
-  "introText": "Inside the Rag Picker's warehouse a great ooze waits — and Talvert Marm's ambush is close behind.",
-  "winTitle": "Warehouse cleared",
+  "introText": "Inside the Rag Picker's warehouse a great ooze waits — and Talvert Marm's ambush is close behind. A campaign boss waits here.",
+  "winTitle": "The Warehouse Ooze defeated",
   "winStory": "Talvert Marm falls, claiming Sergeant Nameth was in on it. The Harmonium bounty is paid.",
   "loseTitle": "Kaldreth fell",
   "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
-  "clearBonusXp": 150,
+  "clearBonusXp": 200,
   "recruitsCompanion": null,
   "door": {
     "x": 406,
@@ -25,6 +25,9 @@
     "flavor": "Talok's Needs and Things: oddments, charms and salvage stacked to the rafters.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "whetstone",
       "planar_ward",
       "kaedryn_manual",
@@ -189,13 +192,6 @@
       "y": 778
     },
     {
-      "type": "ooze",
-      "name": "Warehouse Ooze",
-      "hp": 7,
-      "x": 646,
-      "y": 618
-    },
-    {
       "type": "tough",
       "name": "Talvert's Ambusher",
       "x": 726,
@@ -250,7 +246,10 @@
       "x": 266,
       "y": 738,
       "gold": 26,
-      "xp": 20
+      "xp": 20,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 526,
@@ -263,7 +262,10 @@
       "x": 1366,
       "y": 638,
       "gold": 30,
-      "xp": 20
+      "xp": 20,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 766,
@@ -288,7 +290,120 @@
     },
     {
       "x": 326,
-      "y": 238
+      "y": 238,
+      "item": "might"
     }
-  ]
+  ],
+  "isBossMap": true,
+  "cutscene": {
+    "title": "The Warehouse Ooze",
+    "subtitle": "Rag Picker's Square: The Warehouse",
+    "source": "Journal, May 6 and May 21",
+    "backdrop": {
+      "top": "#1d3a1c",
+      "bottom": "#060b06",
+      "accent": "#7af08a"
+    },
+    "lines": [
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "May 6. The Priest of Moander traded the party information for Lennik's bundle, and handed over a bottle of green goo scooped from the warehouse monster."
+      },
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "May 21. Talvert Marm's ambush at the warehouse. Cog tried to repair the warehouse door. The ooze did not respect the repair."
+      },
+      {
+        "speaker": "Cog",
+        "who": "party",
+        "text": "Door repair: unsuccessful. Recommending violence."
+      }
+    ]
+  },
+  "boss": {
+    "id": "ooze",
+    "name": "The Warehouse Ooze",
+    "title": "Moander's Green Goo",
+    "hp": 46,
+    "speed": 34,
+    "power": 3,
+    "r": 30,
+    "color": "#7af08a",
+    "keep": 40,
+    "xp": 320,
+    "worth": 110,
+    "sprite": "boss_ooze",
+    "phases": [
+      {
+        "from": 1,
+        "keep": 40,
+        "attacks": [
+          {
+            "kind": "slam",
+            "radius": 96
+          },
+          {
+            "kind": "pool",
+            "count": 2,
+            "radius": 48,
+            "color": "#7af08a"
+          },
+          {
+            "kind": "slam",
+            "radius": 104,
+            "windup": 0.9
+          }
+        ]
+      },
+      {
+        "from": 0.5,
+        "banner": "The ooze splits and spits!",
+        "speedMult": 1.3,
+        "summon": {
+          "type": "ooze",
+          "name": "Ooze Spawn",
+          "count": 2,
+          "hp": 3,
+          "say": "It splits!"
+        },
+        "attacks": [
+          {
+            "kind": "slam",
+            "radius": 110
+          },
+          {
+            "kind": "pool",
+            "count": 3,
+            "radius": 50,
+            "color": "#7af08a"
+          },
+          {
+            "kind": "charge",
+            "len": 240
+          },
+          {
+            "kind": "summon",
+            "type": "ooze",
+            "name": "Ooze Spawn",
+            "count": 2,
+            "hp": 3
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "coins": 90,
+      "xp": 220,
+      "items": {
+        "haste": 1,
+        "might": 1,
+        "ward": 1
+      },
+      "trinket": "moander_idol"
+    },
+    "x": 1236,
+    "y": 448
+  }
 }

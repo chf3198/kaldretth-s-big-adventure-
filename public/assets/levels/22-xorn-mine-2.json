@@ -25,6 +25,9 @@
     "flavor": "A hollow carved by xorn, lined with glinting silverite.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
       "planar_ward",
       "whetstone",
       "dargath_manual",
@@ -254,7 +257,10 @@
       "x": 1386,
       "y": 678,
       "gold": 38,
-      "xp": 26
+      "xp": 26,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 666,
@@ -267,7 +273,10 @@
       "x": 146,
       "y": 818,
       "gold": 42,
-      "xp": 26
+      "xp": 26,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 306,
@@ -292,7 +301,8 @@
     },
     {
       "x": 386,
-      "y": 338
+      "y": 338,
+      "item": "might"
     }
   ]
 }

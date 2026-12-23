@@ -4,12 +4,12 @@
   "region": "SIGIL · CATACOMBS",
   "title": "Belgroth Tombs: The Portal Archway",
   "subtitle": "A shadow demon claws at the dark door",
-  "introText": "A shadow demon claws at the portal archway. The Quiet Prince of the Dead Nation warns against Undersigil — but says Kaldreth may be of use to his people.",
-  "winTitle": "Archway sealed",
+  "introText": "A shadow demon claws at the portal archway. The Quiet Prince of the Dead Nation warns against Undersigil — but says Kaldreth may be of use to his people. A campaign boss waits here.",
+  "winTitle": "Necromancer of Gristral defeated",
   "winStory": "The shadow demon dissolves. Emeril's dream returns: find Mother Husk, deep beneath Sigil.",
   "loseTitle": "Kaldreth fell",
   "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
-  "clearBonusXp": 110,
+  "clearBonusXp": 200,
   "recruitsCompanion": null,
   "door": {
     "x": 366,
@@ -25,6 +25,8 @@
     "flavor": "A small camp beside the portal archway, watched by a silent Dustman.",
     "stock": [
       "bandage",
+      "haste_tonic",
+      "might_elixir",
       "planar_ward",
       "kaedryn_manual",
       "dargath_manual",
@@ -234,7 +236,10 @@
       "x": 1266,
       "y": 638,
       "gold": 22,
-      "xp": 18
+      "xp": 18,
+      "items": {
+        "haste": 1
+      }
     },
     {
       "x": 1226,
@@ -247,7 +252,10 @@
       "x": 826,
       "y": 618,
       "gold": 26,
-      "xp": 18
+      "xp": 18,
+      "items": {
+        "might": 1
+      }
     },
     {
       "x": 1086,
@@ -272,7 +280,118 @@
     },
     {
       "x": 226,
-      "y": 338
+      "y": 338,
+      "item": "haste"
     }
-  ]
+  ],
+  "isBossMap": true,
+  "cutscene": {
+    "title": "The Necromancer of Gristral",
+    "subtitle": "Belgroth Tombs: The Portal Archway",
+    "source": "Journal, Mar 5 and Mar 19: Emeril's dream",
+    "backdrop": {
+      "top": "#16301f",
+      "bottom": "#050a07",
+      "accent": "#7fff8a"
+    },
+    "lines": [
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "Mar 5. Kaldreth, last mortal of Navarith, is shoved through a portal into Sigil. Gristral's necromancer attacks with his undead warriors."
+      },
+      {
+        "speaker": "Necromancer of Gristral",
+        "who": "boss",
+        "text": "I know you, Kaldreth. My master wants you back in Navarith, walking or carried."
+      },
+      {
+        "speaker": "Kaldreth",
+        "who": "party",
+        "text": "Emeril warned me: Gristral cannot send too many at once. Let us see what he sent."
+      }
+    ]
+  },
+  "boss": {
+    "id": "necromancer",
+    "name": "Necromancer of Gristral",
+    "title": "Death-Priest of the Last Mortal Hunt",
+    "hp": 38,
+    "speed": 44,
+    "power": 3,
+    "r": 24,
+    "color": "#7fff8a",
+    "keep": 160,
+    "xp": 260,
+    "worth": 100,
+    "phases": [
+      {
+        "from": 1,
+        "attacks": [
+          {
+            "kind": "volley",
+            "count": 3
+          },
+          {
+            "kind": "pool",
+            "count": 2,
+            "radius": 42,
+            "color": "#6aff8a"
+          },
+          {
+            "kind": "volley",
+            "count": 4,
+            "spread": 0.8
+          }
+        ]
+      },
+      {
+        "from": 0.5,
+        "banner": "Gristral's power surges through the tomb!",
+        "speedMult": 1.2,
+        "summon": {
+          "type": "bone",
+          "name": "Undead Warrior",
+          "count": 2,
+          "hp": 4,
+          "say": "Rise!"
+        },
+        "attacks": [
+          {
+            "kind": "nova",
+            "count": 10
+          },
+          {
+            "kind": "volley",
+            "count": 5,
+            "spread": 0.9
+          },
+          {
+            "kind": "pool",
+            "count": 3,
+            "radius": 40,
+            "color": "#6aff8a"
+          },
+          {
+            "kind": "summon",
+            "type": "bone",
+            "name": "Undead Warrior",
+            "count": 2,
+            "hp": 4
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "coins": 80,
+      "xp": 180,
+      "items": {
+        "haste": 1,
+        "might": 1
+      },
+      "trinket": "tomb_seal"
+    },
+    "x": 1188,
+    "y": 752
+  }
 }

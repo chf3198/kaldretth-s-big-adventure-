@@ -1,4 +1,51 @@
-import type { SaveSnapshot, SaveSnapshotV2, ScoreSubmission } from "./types";
+import type { AiBounty, AiCampaignState, SaveSnapshot, SaveSnapshotV2, ScoreSubmission } from "./types";
+
+const AI_ITEMS = new Set(["haste", "might", "ward"]);
+const AI_OBJECTIVES = new Set(["kills", "chests", "buffed_kills"]);
+const LEVEL_ID_RE = /^[a-z0-9_-]{1,64}$/;
+function aiInt(v: unknown, lo: number, hi: number): number | null {
+  return typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi ? v : null;
+}
+/** Sanitize the optional AI campaign state (riddle outcomes + bounty). Old saves simply have none. */
+export function cleanAiState(raw: unknown): AiCampaignState {
+  const out: AiCampaignState = { riddles: {}, bountiesDone: {}, bounty: null };
+  if (!raw || typeof raw !== "object") return out;
+  const o = raw as Record<string, unknown>;
+  if (o.riddles && typeof o.riddles === "object") {
+    for (const [k, val] of Object.entries(o.riddles as Record<string, unknown>).slice(0, 60)) {
+      if (LEVEL_ID_RE.test(k) && (val === "won" || val === "lost")) out.riddles[k] = val;
+    }
+  }
+  if (o.bountiesDone && typeof o.bountiesDone === "object") {
+    for (const [k, val] of Object.entries(o.bountiesDone as Record<string, unknown>).slice(0, 60)) {
+      if (LEVEL_ID_RE.test(k) && val) out.bountiesDone[k] = 1;
+    }
+  }
+  const b = o.bounty && typeof o.bounty === "object" ? (o.bounty as Record<string, unknown>) : null;
+  if (b && typeof b.levelId === "string" && LEVEL_ID_RE.test(b.levelId) && typeof b.objective === "string" && AI_OBJECTIVES.has(b.objective)) {
+    const target = aiInt(b.target, 1, 14);
+    const progress = aiInt(b.progress, 0, 999);
+    const rw = (b.reward && typeof b.reward === "object" ? b.reward : {}) as Record<string, unknown>;
+    if (target !== null && progress !== null) {
+      const bounty: AiBounty = {
+        levelId: b.levelId,
+        title: typeof b.title === "string" ? b.title.slice(0, 40) : "Bounty",
+        text: typeof b.text === "string" ? b.text.slice(0, 200) : "",
+        objective: b.objective as AiBounty["objective"],
+        target,
+        progress: Math.min(progress, target),
+        done: b.done === true && progress >= target,
+        reward: {
+          coins: aiInt(rw.coins, 0, 150) ?? 0,
+          xp: aiInt(rw.xp, 0, 200) ?? 0,
+          item: typeof rw.item === "string" && AI_ITEMS.has(rw.item) ? rw.item : null,
+        },
+      };
+      out.bounty = bounty;
+    }
+  }
+  return out;
+}
 
 export const MAX_XP = 100_000;
 export const MAX_GOLD = 50_000;
@@ -238,6 +285,7 @@ export function validateSaveSnapshot(
     trinkets: cleanNumMap(rawCamp.trinkets, 30),
     // Buff consumables (haste, might, ward...). Optional: saves from before the quick-action bar have none.
     items: cleanNumMap(rawCamp.items, 12),
+    ai: cleanAiState(rawCamp.ai),
     unlockedTaverns: unlockedTaverns.slice(0, 40),
     slot2Unlocked: rawCamp.slot2Unlocked === true,
     slot2Source: rawCamp.slot2Unlocked === true ? "rift" : null,

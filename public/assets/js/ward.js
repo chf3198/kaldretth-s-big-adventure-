@@ -352,6 +352,7 @@ class Ward{
     if(rw.trinket){
       const m=Levels.getManifest(),t=m&&m.trinkets&&m.trinkets[rw.trinket];
       this.campaign.trinkets[rw.trinket]=(this.campaign.trinkets[rw.trinket]||0)+1;
+      if(typeof AI!=='undefined'&&t)AI.relicPickup(rw.trinket,t.name);
       if(t)parts.push(t.name);
     }
     this.bossDown={name:e.name,cache:parts,coins:(rw.coins||0)+e.worth,xp:(rw.xp||0)+e.xp};
@@ -572,6 +573,7 @@ class Ward{
       const m=Levels.getManifest();
       const tDef=m&&m.trinkets&&m.trinkets[b.trinket];
       this.campaign.trinkets[b.trinket]=(this.campaign.trinkets[b.trinket]||0)+1;
+      if(typeof AI!=='undefined'&&tDef)AI.relicPickup(b.trinket,tDef.name);
       if(tDef)extra='  +'+tDef.name;
     }
     this.sound('chest');

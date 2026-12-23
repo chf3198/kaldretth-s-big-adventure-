@@ -168,7 +168,15 @@
  }
  function startCutscene(lvl){
    const c=lvl.cutscene,bd=c.backdrop||{};
-   cs={lvl,i:0,chars:0,full:false,done:false};
+   const lines=c.lines.slice();
+   cs={lvl,i:0,chars:0,full:false,done:false,lines};
+   if(typeof AI!=='undefined'&&lvl.boss){
+     // Companion-aware AI taunt: instant offline line now, swapped for the live one if it lands before it is read.
+     const t=AI.taunt(lvl),line={speaker:lvl.boss.name,who:'boss',text:t.first.text};
+     const at=lines.length&&lines[lines.length-1].who==='party'?lines.length-1:lines.length;
+     lines.splice(at,0,line);
+     t.live.then(d=>{if(d&&d.text&&cs&&cs.lines===lines&&cs.i<lines.indexOf(line))line.text=d.text;}).catch(()=>{});
+   }
    const el=$('cutscene');
    el.style.setProperty('--bgt',bd.top||'#1a1a2e');el.style.setProperty('--bgb',bd.bottom||'#05060d');el.style.setProperty('--acc',bd.accent||'#ffc164');
    $('csTitle').textContent=c.title||lvl.boss.name;$('csSub').textContent=c.subtitle||lvl.title;
@@ -177,22 +185,22 @@
    showLine();
  }
  function showLine(){
-   const l=cs.lvl.cutscene.lines[cs.i];cs.chars=0;cs.full=false;
+   const l=cs.lines[cs.i];cs.chars=0;cs.full=false;
    $('csSpeaker').textContent=l.speaker||'';$('csBox').dataset.who=l.who||'narrator';
    const pt=$('csPortrait');pt.textContent='';pt.appendChild(portraitFor(l,cs.lvl));
    $('csText').textContent='';
-   $('csNext').textContent=cs.i>=cs.lvl.cutscene.lines.length-1?'Fight!':'Next';
+   $('csNext').textContent=cs.i>=cs.lines.length-1?'Fight!':'Next';
  }
  function csTick(dt){
    if(!cs||cs.full)return;
-   const l=cs.lvl.cutscene.lines[cs.i];cs.chars+=dt*62;
+   const l=cs.lines[cs.i];cs.chars+=dt*62;
    const n=Math.min(l.text.length,Math.floor(cs.chars));
    $('csText').textContent=l.text.slice(0,n);
    if(n>=l.text.length)cs.full=true;
  }
  function advanceCutscene(){
    if(!cs||mode!=='cutscene')return;
-   const lines=cs.lvl.cutscene.lines,l=lines[cs.i];
+   const lines=cs.lines,l=lines[cs.i];
    if(!cs.full){cs.chars=l.text.length;cs.full=true;$('csText').textContent=l.text;return;}
    Score.fx('menu');
    if(cs.i>=lines.length-1){endCutscene();return;}
@@ -203,7 +211,7 @@
    const lvl=cs.lvl;cs=null;
    $('cutscene').hidden=true;$('hud').hidden=false;
    mode='play';reset();prevUi='';last=performance.now();Score.damp(false);Score.fx('start');
-   if(ward){say('Defeat '+lvl.boss.name+'! Watch the red warnings.',3.4);}
+   if(ward){say('Defeat '+lvl.boss.name+'! Watch the red warnings.',3.4);if(typeof AI!=='undefined')AI.onBossFightStart();}
  }
  $('csSkip').addEventListener('pointerdown',e=>e.stopPropagation());
  $('csSkip').onclick=e=>{e.stopPropagation();if(mode==='cutscene')endCutscene();};
@@ -215,6 +223,15 @@
    $('stick').style.transform='none';$('strike').classList.remove('pressed');acc=0;
  }
 
+ function purseHtml(){
+   return '<span>Coins: <b>'+campaign.coins+'</b></span><span>Bandages: <b>'+campaign.cloth+'</b></span><span>Tonics: <b>'+(campaign.items.haste||0)+'</b></span><span>Elixirs: <b>'+(campaign.items.might||0)+'</b></span><span>Salves: <b>'+(campaign.items.ward||0)+'</b></span><span>Slots: <b>'+campaign.activeCompanions.length+'/'+campaign.maxCompanionSlots+'</b></span>';
+ }
+ let bountyTxt='';
+ function bountyHud(){
+   const t=AI.bountyChip(),b=$('bountyHud');
+   if(!b||t===bountyTxt)return;
+   bountyTxt=t;b.textContent=t;b.hidden=!t;
+ }
  function renderTavern(){
    const body=$('tavernBody');
    if(!body)return;
@@ -233,13 +250,14 @@
    keeper.textContent='Keeper: '+tavern.keeper+' · Party Lv '+campaign.partyLevel+' ('+campaign.xp+' XP)';
    const flav=document.createElement('p');flav.className='tavern-flavor';flav.textContent=tavern.flavor;
    const purse=document.createElement('div');purse.className='tavern-purse';
-   purse.innerHTML='<span>Coins: <b>'+campaign.coins+'</b></span><span>Bandages: <b>'+campaign.cloth+'</b></span><span>Tonics: <b>'+(campaign.items.haste||0)+'</b></span><span>Elixirs: <b>'+(campaign.items.might||0)+'</b></span><span>Salves: <b>'+(campaign.items.ward||0)+'</b></span><span>Slots: <b>'+campaign.activeCompanions.length+'/'+campaign.maxCompanionSlots+'</b></span>';
+   purse.innerHTML=purseHtml();
    head.append(keeper,flav,purse);
    body.appendChild(head);
 
    // Tabs
    const tabs=document.createElement('div');tabs.className='tavern-tabs';
    const tabDefs=[['companions','Companions'],['buy','Buy Goods'],['sell','Sell Loot']];
+   if(typeof AI!=='undefined')tabDefs.push(['talk','Talk / Rumors'],['riddle','Planar Riddle'],['bounty','Bounty Board']);
    for(const [id,label] of tabDefs){
      const b=document.createElement('button');b.type='button';
      b.className='tavern-tab'+(tavernTab===id?' active':'');
@@ -321,6 +339,18 @@
        row.append(info,btn);
        list.appendChild(row);
      }
+   }else if(tavernTab==='talk'||tavernTab==='riddle'||tavernTab==='bounty'){
+     AI.renderTab(tavernTab,list,{
+       campaign,tavern,fx:Score.fx,
+       status:(msg)=>{tavernStatus=msg;statusMsg.textContent=msg;},
+       rerender:()=>renderTavern(),
+       refreshHead:()=>{
+         const pe=document.querySelector('.tavern-purse'),ke=document.querySelector('.tavern-keeper');
+         if(pe)pe.innerHTML=purseHtml();
+         if(ke)ke.textContent='Keeper: '+tavern.keeper+' · Party Lv '+campaign.partyLevel+' ('+campaign.xp+' XP)';
+         if(typeof Cloud!=='undefined')Cloud.renderAccountBar();
+       }
+     });
    }else if(tavernTab==='sell'){
      const trinketEntries=Object.entries(campaign.trinkets||{}).filter(([,q])=>q>0);
      if(!trinketEntries.length){
@@ -336,6 +366,7 @@
          const nm=document.createElement('strong');nm.textContent=def.name+' ×'+qty;
          const desc=document.createElement('small');desc.textContent=def.desc+' ('+def.value+'c each)';
          info.append(nm,desc);
+         if(typeof AI!=='undefined')AI.attachLore(info,tid,def.name);
          const btn=document.createElement('button');btn.type='button';
          btn.className='cloud-btn tavern-act';
          btn.textContent='Sell (+'+def.value+'c)';
@@ -376,6 +407,7 @@
 
  function overlay(type){
    dialog=type;reset();shade.hidden=!type;
+   if(type&&typeof AI!=='undefined')AI.hideStrip();
    $('home').inert=!!type;$('hud').inert=!!type;document.querySelector('nav').inert=!!type;
    panel.classList.remove('paused','account-dialog','tavern-dialog');
    if(!type){if(document.activeElement)document.activeElement.blur();return;}
@@ -479,6 +511,7 @@
    if(ward){
      ward.syncCompanions();
      ward.p.gold=campaign.coins;ward.p.cloth=campaign.cloth;
+     ward.p.xp=campaign.xp;ward.p.partyLevel=campaign.partyLevel;
      ward.p.inv=Math.max(ward.p.inv,.6);
    }
    mode='play';overlay('');reset();prevUi='';last=performance.now();Score.damp(false);
@@ -542,7 +575,9 @@
      $('banner').hidden=true;locEl.hidden=false;
      imageFit();hud();last=performance.now();Score.start();Score.fx('start');
      const fresh=!(resumeSnap&&!resumeSnap.campaignOnly&&resumeSnap.t>1);
-     if(lvl.isBossMap&&lvl.cutscene&&lvl.boss&&fresh)startCutscene(lvl);
+     const cutsceneMap=Boolean(lvl.isBossMap&&lvl.cutscene&&lvl.boss&&fresh);
+     if(cutsceneMap)startCutscene(lvl);
+     if(typeof AI!=='undefined')AI.onMapStart(lvl,cutsceneMap);
    }catch(err){
      console.error(err);
      $('begin').querySelector('span').textContent='Retry';
@@ -711,6 +746,7 @@
       acc+=Math.max(0,dt);
       while(acc>=1/90&&mode==='play'){acc-=1/90;update(1/90);}
       hud();scene.world(ward,touch);syncDoorBtn();
+      if(typeof AI!=='undefined'){AI.tick();bountyHud();}
     }
     requestAnimationFrame(frame);
  }
@@ -737,6 +773,11 @@
      }
    });
  }
- if(/[?&]qa=1/.test(location.search))window.__qa={start:(i,s)=>startLevel(i,s),get ward(){return ward},get campaign(){return campaign},get mode(){return mode},advance:advanceCutscene,skip:endCutscene,pause,Levels};
+ if(typeof AI!=='undefined')AI.init({
+   campaign:()=>campaign,ward:()=>ward,manifest:()=>Levels.getManifest(),mode:()=>mode,
+   say:(s,sec)=>{if(ward)say(s,sec);},fx:(n)=>Score.fx(n),compDef:(id)=>Levels.getCompanionDef(id),
+   levelTitleById:(id)=>{const m=Levels.getManifest();const l=m&&m.levels&&m.levels.find(x=>x.id===id);return l?l.title:'';}
+ });
+ if(/[?&]qa=1/.test(location.search))window.__qa={AI:typeof AI!=='undefined'?AI:null,start:(i,s)=>startLevel(i,s),get ward(){return ward},get campaign(){return campaign},get mode(){return mode},advance:advanceCutscene,skip:endCutscene,pause,Levels};
  audioState();imageFit();requestAnimationFrame(frame);
 })();

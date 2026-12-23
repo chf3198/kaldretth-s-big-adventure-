@@ -1,6 +1,6 @@
 'use strict';
 const Levels = (() => {
-  const ASSET_V = 'mod5';
+  const ASSET_V = 'mod6';
   const LOCAL_KEY = 'kaldreth_campaign_v3';
   let manifest = null;
   const levelCache = new Map();
@@ -79,6 +79,7 @@ const Levels = (() => {
       maxCompanionSlots: 1,
       upgrades: {},
       trinkets: {},
+      ai: { riddles: {}, bountiesDone: {}, bounty: null },
       unlockedTaverns: [],
       latestTavern: null,
       totalKills: 0,
@@ -176,6 +177,7 @@ const Levels = (() => {
     }
     c.upgrades = raw.upgrades && typeof raw.upgrades === 'object' ? Object.assign({}, raw.upgrades) : {};
     c.trinkets = raw.trinkets && typeof raw.trinkets === 'object' ? Object.assign({}, raw.trinkets) : {};
+    c.ai = cleanAi(raw.ai);
     c.unlockedTaverns = Array.isArray(raw.unlockedTaverns) ? raw.unlockedTaverns.slice() : [];
     c.latestTavern = raw.latestTavern || (c.unlockedTaverns.length ? c.unlockedTaverns[c.unlockedTaverns.length - 1] : null);
     c.totalKills = Math.max(0, Math.floor(Number(raw.totalKills) || 0));
@@ -183,6 +185,36 @@ const Levels = (() => {
     c.totalTime = Math.max(0, Number(raw.totalTime) || 0);
     c.completedLevels = Array.isArray(raw.completedLevels) ? [...new Set(raw.completedLevels)] : [];
     return c;
+  }
+
+  // AI side-systems (riddle outcomes + bounty). Optional: saves from before the AI update simply have none.
+  function cleanAi(raw) {
+    const out = { riddles: {}, bountiesDone: {}, bounty: null };
+    if (!raw || typeof raw !== 'object') return out;
+    const idOk = (k) => /^[a-z0-9_-]{1,64}$/.test(k);
+    if (raw.riddles && typeof raw.riddles === 'object') {
+      for (const [k, v] of Object.entries(raw.riddles)) if (idOk(k) && (v === 'won' || v === 'lost')) out.riddles[k] = v;
+    }
+    if (raw.bountiesDone && typeof raw.bountiesDone === 'object') {
+      for (const [k, v] of Object.entries(raw.bountiesDone)) if (idOk(k) && v) out.bountiesDone[k] = 1;
+    }
+    const b = raw.bounty;
+    if (b && typeof b === 'object' && typeof b.levelId === 'string' && idOk(b.levelId) &&
+        ['kills', 'chests', 'buffed_kills'].includes(b.objective)) {
+      const target = Math.max(1, Math.min(14, Math.floor(Number(b.target) || 0)));
+      const progress = Math.max(0, Math.min(target, Math.floor(Number(b.progress) || 0)));
+      const rw = b.reward || {};
+      out.bounty = {
+        levelId: b.levelId, title: String(b.title || 'Bounty').slice(0, 40), text: String(b.text || '').slice(0, 200),
+        objective: b.objective, target, progress, done: b.done === true && progress >= target,
+        reward: {
+          coins: Math.max(0, Math.min(150, Math.floor(Number(rw.coins) || 0))),
+          xp: Math.max(0, Math.min(200, Math.floor(Number(rw.xp) || 0))),
+          item: ['haste', 'might', 'ward'].includes(rw.item) ? rw.item : null
+        }
+      };
+    }
+    return out;
   }
 
   function getItemPrice(itemId, campaign) {

@@ -7,8 +7,9 @@
 <meta name="theme-color" content="#080b17">
 <meta name="description" content="An original 16-bit Planescape adventure in Sigil. Draw your sword, recruit companions, trade in taverns, and explore modular levels.">
 <title>Kaldreth's Big Adventure</title>
-<link rel="stylesheet" href="/assets/css/game.css?v=mod5">
-<link rel="stylesheet" href="/assets/css/cloud.css?v=mod5">
+<link rel="stylesheet" href="/assets/css/game.css?v=mod6">
+<link rel="stylesheet" href="/assets/css/cloud.css?v=mod6">
+<link rel="stylesheet" href="/assets/css/ai.css?v=mod6">
 </head>
 <body>
 <main id="game" class="title">
@@ -47,6 +48,8 @@
     <div id="location" hidden><small>SIGIL</small><strong>The Hive Ward</strong></div>
     <div id="banner" aria-live="polite" hidden></div>
     <div id="riftHud" class="rift-hud" aria-live="polite" hidden></div>
+    <div id="bountyHud" class="chip" hidden aria-live="polite"></div>
+    <div id="barkStrip" hidden aria-live="polite" role="status"><div id="barkPortrait"></div><div class="bark-body"><strong id="barkWho"></strong><p id="barkText"></p></div></div>
     <div id="hint"><span><kbd>WASD</kbd> Move</span><span><kbd>Space</kbd> Swing</span><span><kbd>E</kbd> Open</span><span><kbd>1-4</kbd> Items</span><span><kbd>H</kbd> Heal</span><span><kbd>M</kbd> Map</span></div>
     <div id="touch">
       <div id="joystick"><div id="base"><b id="stick"></b></div></div>
@@ -125,16 +128,18 @@
     </section>
   </div>
 </main>
-<script src="/assets/js/logo.js?v=mod5"></script>
-<script src="/assets/js/art.js?v=mod5"></script>
-<script src="/assets/js/art2.js?v=mod5"></script>
-<script src="/assets/js/audio.js?v=mod5"></script>
-<script src="/assets/js/levels.js?v=mod5"></script>
-<script src="/assets/js/ward.js?v=mod5"></script>
-<script src="/assets/js/biome_art.js?v=mod5"></script>
-<script src="/assets/js/biome_props.js?v=mod5"></script>
-<script src="/assets/js/scene.js?v=mod5"></script>
-<script src="/assets/js/cloud.js?v=mod5"></script>
-<script src="/assets/js/main.js?v=mod5"></script>
+<script src="/assets/js/logo.js?v=mod6"></script>
+<script src="/assets/js/art.js?v=mod6"></script>
+<script src="/assets/js/art2.js?v=mod6"></script>
+<script src="/assets/js/audio.js?v=mod6"></script>
+<script src="/assets/js/levels.js?v=mod6"></script>
+<script src="/assets/js/ward.js?v=mod6"></script>
+<script src="/assets/js/biome_art.js?v=mod6"></script>
+<script src="/assets/js/biome_props.js?v=mod6"></script>
+<script src="/assets/js/scene.js?v=mod6"></script>
+<script src="/assets/js/cloud.js?v=mod6"></script>
+<script src="/assets/js/ai_offline.js?v=mod6"></script>
+<script src="/assets/js/ai.js?v=mod6"></script>
+<script src="/assets/js/main.js?v=mod6"></script>
 </body>
 </html>

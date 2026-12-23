@@ -10,6 +10,9 @@
       "database_id": "232b757d-29bd-4c8c-9081-3d9c589e2513"
     }
   ],
+  "ai": {
+    "binding": "AI"
+  },
   "vars": {
     "OAUTH_GOOGLE_ISSUER": "https://accounts.google.com",
     "OAUTH_GITHUB_AUTH_URL": "https://github.com/login/oauth/authorize",

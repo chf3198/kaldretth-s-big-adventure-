@@ -1,5 +1,11 @@
 export interface Env {
   DB: D1Database;
+  /** Cloudflare Workers AI binding (wrangler.jsonc "ai"). D1 ai_providers.secret_env names it. */
+  AI?: Ai;
+  // AI provider keys: Pages secrets whose NAMES live in D1 ai_providers.secret_env (never values)
+  GEMINI_API_KEY?: string;
+  OPENROUTER_API_KEY?: string;
+  NVIDIA_API_KEY?: string;
   SESSION_SECRET?: string;
 
   // Google OIDC (configured via Pages env vars / secrets — never hardcoded)
@@ -73,6 +79,24 @@ export interface SaveSnapshotV1 {
   supply: Array<{ used: boolean }>;
 }
 
+export interface AiBounty {
+  levelId: string;
+  title: string;
+  text: string;
+  objective: "kills" | "chests" | "buffed_kills";
+  target: number;
+  progress: number;
+  done: boolean;
+  reward: { coins: number; xp: number; item: string | null };
+}
+export interface AiCampaignState {
+  /** levelId -> outcome of that map's one planar riddle */
+  riddles: Record<string, "won" | "lost">;
+  /** levelId -> 1 once that map's bounty reward was claimed */
+  bountiesDone: Record<string, number>;
+  bounty: AiBounty | null;
+}
+
 export interface SaveSnapshotV2 {
   version: 2;
   levelId: string;
@@ -95,6 +119,8 @@ export interface SaveSnapshotV2 {
     trinkets: Record<string, number>;
     /** Buff consumable stacks (haste, might, ward...). Missing on saves made before the quick-action bar. */
     items?: Record<string, number>;
+    /** AI side-systems (riddle outcomes, bounty progress). Optional: saves from before the AI update have none. */
+    ai?: AiCampaignState;
     unlockedTaverns: Array<{ id: string; name: string; keeper: string; flavor: string; stock: string[] }>;
     slot2Unlocked?: boolean;
     slot2Source?: string | null;

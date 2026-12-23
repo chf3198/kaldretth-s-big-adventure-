@@ -166,6 +166,9 @@
    if(!name||line.who==='narrator')name=lvl.boss.sprite||('boss_'+lvl.boss.id);
    return Art.portrait(name,96,104);
  }
+ const CS_SEEN_KEY='kaldreth_cutscenes_seen_v1';
+ function cutsceneSeen(id){try{return (JSON.parse(localStorage.getItem(CS_SEEN_KEY)||'[]')||[]).includes(id);}catch{return false;}}
+ function markCutsceneSeen(id){try{const a=JSON.parse(localStorage.getItem(CS_SEEN_KEY)||'[]')||[];if(!a.includes(id)){a.push(id);localStorage.setItem(CS_SEEN_KEY,JSON.stringify(a));}}catch{}}
  function startCutscene(lvl){
    const c=lvl.cutscene,bd=c.backdrop||{};
    const lines=c.lines.slice();
@@ -208,7 +211,7 @@
  }
  function endCutscene(){
    if(!cs)return;
-   const lvl=cs.lvl;cs=null;
+   const lvl=cs.lvl;cs=null;markCutsceneSeen(lvl.id);
    $('cutscene').hidden=true;$('hud').hidden=false;
    mode='play';reset();prevUi='';last=performance.now();Score.damp(false);Score.fx('start');
    if(ward){say('Defeat '+lvl.boss.name+'! Watch the red warnings.',3.4);if(typeof AI!=='undefined')AI.onBossFightStart();}
@@ -569,13 +572,14 @@
      if(resumeSnap&&!resumeSnap.campaignOnly&&(resumeSnap.version===1||resumeSnap.version===2)){
        ward.restore(resumeSnap);locEnd=0;
      }else{
-       locEnd=2.5;
+       locEnd=2.0;   // mod7: ward title fades swiftly
      }
      prevUi='';noteEnd=0;
      $('banner').hidden=true;locEl.hidden=false;
      imageFit();hud();last=performance.now();Score.start();Score.fx('start');
      const fresh=!(resumeSnap&&!resumeSnap.campaignOnly&&resumeSnap.t>1);
-     const cutsceneMap=Boolean(lvl.isBossMap&&lvl.cutscene&&lvl.boss&&fresh);
+     // mod7: a boss cut-scene plays once per boss map; after it was watched or skipped, repeat visits go straight to the fight.
+     const cutsceneMap=Boolean(lvl.isBossMap&&lvl.cutscene&&lvl.boss&&fresh&&!cutsceneSeen(lvl.id));
      if(cutsceneMap)startCutscene(lvl);
      if(typeof AI!=='undefined')AI.onMapStart(lvl,cutsceneMap);
    }catch(err){

@@ -252,3 +252,30 @@ kbd{font:inherit;color:#ffcd7a;font-size:.92em;border:2px solid #626379;box-shad
 .tavern-row canvas.tavern-portrait{flex:0 0 48px;width:48px;height:44px;background:#0b0f1f;border:1px solid #292c38}
 #bossBar.won .boss-track,#bossBar.won .boss-names em{display:none}
 .mobile #banner{max-width:calc(100vw - 150px)}@media (max-height:520px) and (orientation:landscape){.mobile #banner{max-width:40vw}}
+
+/* ---------- mod7: slim, translucent, non-blocking banners/toasts + compact boss cut-scene ---------- */
+#banner{pointer-events:none;background:rgba(10,12,22,.72);border-width:1px;box-shadow:0 0 0 1px #09081299;padding:.22em .6em .28em;font-size:.86em;line-height:1.2;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mobile #banner{font-size:14px;max-width:min(62vw,260px)}
+/* ward title: small, pinned under the HUD at the top, fades within ~2s, never over Kaldreth */
+#location{top:calc(var(--top) + 58px);pointer-events:none;font-size:.9em}
+#location strong{font-size:1.2em}
+.mobile #location{top:calc(var(--top) + 136px);font-size:15px}
+@media (max-width:590px){#location{font-size:15px}.mobile #location{top:calc(var(--top) + 136px);font-size:15px}}
+@media (max-width:590px) and (orientation:portrait){.mobile #location{top:calc(var(--top) + 136px)}}
+@media (max-height:520px) and (orientation:landscape){#location,.mobile #location{top:calc(var(--top) + 54px);font-size:14px}.mobile #banner{font-size:13px;max-width:44vw}}
+#cutscene{z-index:7}
+/* cut-scene: compact dialogue panel pinned to the very bottom; arena and boss stay visible */
+#cutscene{background:linear-gradient(color-mix(in srgb,var(--bgt,#1a1a2e) 70%,transparent),transparent 26%,transparent 70%,color-mix(in srgb,var(--bgb,#05060d) 80%,transparent))}
+.cs-bar{height:3vh}
+.cs-body p{min-height:0}
+#csBox{background:rgba(8,11,23,.8);padding:.5em .7em;margin-bottom:.5em;border-width:2px}
+#cutscene footer{margin-bottom:1vh}
+#csPortrait{width:clamp(48px,11vmin,96px)}
+@media (max-width:590px){.cs-body p{min-height:0}#csBox{padding:.45em .6em;gap:.6em;margin-bottom:.4em}#csPortrait{width:56px}#cutscene header{margin-top:1vh}.cs-body p{font-size:.95em;line-height:1.3}#cutscene footer{margin-bottom:.5vh}}
+@media (max-height:520px) and (orientation:landscape){.cs-bar{height:0}#cutscene header{margin-top:.4vh}#cutscene header h2{font-size:1.15em}#csBox{padding:.3em .6em;margin-bottom:.25em;gap:.6em;background:rgba(8,11,23,.82)}#csPortrait{width:52px}.cs-body p{min-height:0;font-size:.92em;line-height:1.28}#cutscene footer{margin-bottom:.6vh}#cutscene footer button{padding:.3em .9em}}
+/* pause panel: keep Resume + footer reachable without scrolling on short screens */
+@media (max-height:520px) and (orientation:landscape){#panel.paused{display:flex;flex-direction:column;overflow:hidden}#panel.paused #mapblock{flex:1 1 auto;min-height:0;overflow:auto}#panel.paused #panelFooter{flex:0 0 auto}}
+@media (max-width:590px) and (orientation:portrait){#panel.paused{display:flex;flex-direction:column;overflow:hidden;max-height:94dvh}#panel.paused #mapblock{flex:1 1 auto;min-height:0;overflow:auto}#panel.paused #panelFooter{flex:0 0 auto}}
+/* mod7: hide the sound/fullscreen/pause buttons during the boss cut-scene (they showed through the translucent top) */
+#cutscene:not([hidden]) ~ nav{visibility:hidden}

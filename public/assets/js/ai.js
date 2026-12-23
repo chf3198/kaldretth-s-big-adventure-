@@ -7,7 +7,7 @@ const AI=(()=>{
   const REQUEST_TIMEOUT_MS=7000;      // client patience; the server has its own 9s budget and always answers
   const BARK_GAP_MS=28000;            // max one companion bark per ~28s (keeps free quota + feels natural)
   const BOSS_BARK_GAP_MS=12000;
-  const STRIP_MS=5200;
+  const STRIP_MS=3500;            // mod7: quick auto-fade so the strip never lingers over play
   const SEED_KEY='kaldreth_ai_seed',LORE_KEY='kaldreth_ai_lore_v1';
   const BUFF_NAME={haste:'Quicksilver Tonic',might:"Giant's Might Elixir",ward:'Stoneskin Salve'};
   let api=null,strikes=0,mutedUntil=0,lastBark=-1e9,stripTimer=0,fadeTimer=0,lastWard=null,seen={};

@@ -61,3 +61,7 @@ Then open `http://127.0.0.1:8788`. See [`docs/OAUTH_SETUP.md`](docs/OAUTH_SETUP.
 3. Deploy the Pages project:
    `npm run deploy`
 4. Set OAuth environment variables and secrets (see `docs/OAUTH_SETUP.md`).
+
+
+## AI features (v6)
+Companion barks, boss taunts, tavern Talk/Rumors, Planar Riddle, Bounty Board and relic lore run on a free multi-provider AI failover with an offline Planescape deck. See docs/AI_FAILOVER.md.

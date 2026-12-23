@@ -221,7 +221,7 @@ kbd{font:inherit;color:#ffcd7a;font-size:.92em;border:2px solid #626379;box-shad
 #bossBar.shield{border-color:#fff}
 #bossBar.won{border-color:#ffe179;background:#241a05f0;box-shadow:0 0 22px #ffe17999}
 #bossBar.won .boss-names strong{font-size:1.5em;color:#ffe179}
-@media (max-width:590px){#bossBar{top:calc(var(--top) + 150px);width:calc(100vw - var(--left) - var(--right));font-size:15px}}
+@media (max-width:590px){#bossBar{top:calc(var(--top) + 176px);width:calc(100vw - var(--left) - var(--right));font-size:15px}}
 @media (max-height:520px) and (orientation:landscape){#bossBar{top:calc(var(--top) + 38px);width:min(420px,46vw);font-size:14px}}
 #cutscene{position:absolute;inset:0;z-index:6;display:grid;grid-template-rows:auto 1fr auto;align-items:end;justify-items:center;background:linear-gradient(color-mix(in srgb,var(--bgt,#1a1a2e) 92%,transparent),transparent 38%,transparent 52%,color-mix(in srgb,var(--bgb,#05060d) 95%,transparent));color:#fff5dc;font-size:clamp(15px,2.3vmin,24px);text-shadow:2px 2px #050818;touch-action:manipulation;cursor:pointer;padding:max(var(--pad),env(safe-area-inset-top)) var(--pad) max(var(--pad),env(safe-area-inset-bottom));animation:csin .45s ease-out}
 @keyframes csin{from{opacity:0}to{opacity:1}}

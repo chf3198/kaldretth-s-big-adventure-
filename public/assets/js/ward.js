@@ -162,6 +162,7 @@ class Ward{
     this.campaign.items[id]=have-1;this.buffs[id]=def.duration;
     if(id==='ward')p.shield=def.absorb||6;
     this.flare=.3;this.sound('buff');
+    this.note(def.name+' active for '+def.duration+'s',2.2);
     this.word(p,def.short||def.name,def.color||'#ffffff',1.3,70);
     this.scatter(p,26,[def.color||'#ffffff','#ffffff','#ffe179'],95,22);
     this.waves.push({x:p.x,y:p.y-6,r:10,maxR:56,color:def.color||'#ffffff',life:.45,max:.45});

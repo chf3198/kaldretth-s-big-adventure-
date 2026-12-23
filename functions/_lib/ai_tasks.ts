@@ -134,7 +134,7 @@ export function buildTask(kind: AiKind, ctx: AiCtx): Task {
     case "riddle":
       return {
         kind, maxTokens: 320, cacheKey: "riddle:" + o + ":" + (ctx.variant % 3),
-        messages: [sys, user("Map: " + where + lore + "\nA mysterious Sigil patron poses one short Planescape riddle or faction bargain with exactly 3 answer options; exactly one is correct, the others plausible but wrong. Riddle max 28 words, each option max 7 words, win and lose lines max 18 words, patron name max 5 words. reward_type is one of coins, xp, item.\nSchema: {\"patron\":\"...\",\"text\":\"...\",\"options\":[\"...\",\"...\",\"...\"],\"answer\":0,\"win\":\"...\",\"lose\":\"...\",\"reward_type\":\"coins\"}")],
+        messages: [sys, user("Map: " + where + lore + "\nA mysterious Sigil patron poses one short Planescape riddle or faction bargain with exactly 3 answer options; exactly one is correct, the others plausible but wrong. Riddle 14 to 28 words, each option max 7 words, win and lose lines max 18 words, patron name max 5 words. reward_type is one of coins, xp, item.\nSchema: {\"patron\":\"...\",\"text\":\"...\",\"options\":[\"...\",\"...\",\"...\"],\"answer\":0,\"win\":\"...\",\"lose\":\"...\",\"reward_type\":\"coins\"}")],
       };
     case "bounty": {
       const obj = ctx.objective || objectiveFor(ctx.variant);
@@ -205,7 +205,7 @@ export function validateOutput(kind: AiKind, parsed: Record<string, unknown> | s
       const ans = typeof obj.answer === "number" ? obj.answer : Number(obj.answer);
       if (!Number.isInteger(ans) || ans < 0 || ans > 2) return null;
       const text = str(obj.text, 220), win = str(obj.win, 140), lose = str(obj.lose, 140);
-      if (!okText(text, 12) || !okText(win) || !okText(lose)) return null;
+      if (!okText(text, 28) || !okText(win, 8) || !okText(lose, 8)) return null;
       const rt = typeof obj.reward_type === "string" ? obj.reward_type : "coins";
       // models love putting the right answer first: shuffle, tracking where it lands
       const order = [0, 1, 2].sort(() => Math.random() - 0.5);

@@ -350,3 +350,8 @@ const Levels = (() => {
     sellTrinket,
     toggleCompanion,
     saveLocalCampaign,
+    loadLocalCampaign,
+    clearLocalCampaign,
+    legacyLevelIndex
+  };
+})();

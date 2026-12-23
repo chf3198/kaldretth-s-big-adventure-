@@ -279,3 +279,22 @@ kbd{font:inherit;color:#ffcd7a;font-size:.92em;border:2px solid #626379;box-shad
 @media (max-width:590px) and (orientation:portrait){#panel.paused{display:flex;flex-direction:column;overflow:hidden;max-height:94dvh}#panel.paused #mapblock{flex:1 1 auto;min-height:0;overflow:auto}#panel.paused #panelFooter{flex:0 0 auto}}
 /* mod7: hide the sound/fullscreen/pause buttons during the boss cut-scene (they showed through the translucent top) */
 #cutscene:not([hidden]) ~ nav{visibility:hidden}
+
+/* JJ Rat King incorporation: boss intent, custom cutscene portraits, Crown of Whispers badge & spoils */
+.boss-intent{display:block;margin-top:3px;font-size:.74em;font-weight:700;letter-spacing:.03em;color:#f3d2ff;text-shadow:0 1px 3px rgba(0,0,0,.85);text-align:center}
+#crownBadge{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:2px 8px;border-radius:999px;background:rgba(48,22,74,.78);border:1px solid rgba(232,175,255,.5);color:#f5dbff;font-size:.72em;font-weight:700;backdrop-filter:blur(4px)}
+#crownBadge[hidden]{display:none}
+#crownBadge i{display:inline-flex;width:16px;height:12px}
+#crownBadge i canvas,#crownBadge i img{width:100%;height:100%;image-rendering:pixelated;object-fit:contain}
+#csPortrait img.cs-custom-art{width:100%;height:100%;max-height:96px;object-fit:cover;border-radius:6px;border:1px solid rgba(232,175,255,.45);display:block}
+#ratKingSpoils{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(28,16,44,.75);border:1px solid rgba(226,174,104,.45);text-align:left}
+#ratKingSpoils[hidden]{display:none}
+.rk-prize{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;color:#ffe296;margin-bottom:8px;font-size:.92em}
+.rk-prize i{display:inline-flex;width:16px;height:16px}
+.rk-relic{display:flex;align-items:center;gap:10px;padding:6px 8px;margin:5px 0;border-radius:8px;background:rgba(12,10,24,.62);border:1px solid rgba(255,220,130,.2)}
+.rk-relic i{display:inline-flex;flex:0 0 34px;width:34px;height:34px;align-items:center;justify-content:center;background:rgba(38,24,58,.7);border-radius:6px;padding:4px}
+.rk-relic i canvas,.rk-relic i img{width:100%;height:100%;image-rendering:pixelated;object-fit:contain}
+.rk-relic b{display:block;color:#ffdf85;font-size:.92em}
+.rk-relic span{display:block;color:#ddd8ec;font-size:.82em;line-height:1.25}
+.rk-inscription{margin:8px 0 0;text-align:center;font-style:italic;color:#9cf8ef;font-size:.9em}
+@media (max-width:590px){.boss-intent{font-size:.68em}#crownBadge{font-size:.66em;padding:2px 6px}#csPortrait img.cs-custom-art{max-height:56px}}

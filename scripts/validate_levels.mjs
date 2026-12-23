@@ -46,7 +46,7 @@ const trinkets = manifest.trinkets || {};
 const shop = manifest.shopCatalog || {};
 const consumables = manifest.consumables || {};
 const bossMapList = manifest.bossMaps || [];
-const BOSS_KINDS = ['slam', 'charge', 'volley', 'nova', 'pool', 'summon', 'storm', 'blink'];
+const BOSS_KINDS = ['slam', 'charge', 'volley', 'nova', 'pool', 'summon', 'storm', 'blink', 'blast', 'brood'];
 const artText = fs.readFileSync(path.join(ROOT, 'public', 'assets', 'js', 'art2.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'public', 'assets', 'js', 'art.js'), 'utf8');
 const bossSpriteIds = new Set(Object.keys(eval('(' + (artText.match(/const bossDefs=(\{[^}]*\})/) || ['', '{}'])[1].replace(/\[[^\]]*\]/g, '0') + ')')));
 const hexColor = (c) => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c);

@@ -117,6 +117,8 @@ export interface SaveSnapshotV2 {
     maxCompanionSlots: number;
     upgrades: Record<string, number>;
     trinkets: Record<string, number>;
+    crownOfWhispers?: boolean;
+    portalKey?: boolean;
     /** Buff consumable stacks (haste, might, ward...). Missing on saves made before the quick-action bar. */
     items?: Record<string, number>;
     /** AI side-systems (riddle outcomes, bounty progress). Optional: saves from before the AI update have none. */

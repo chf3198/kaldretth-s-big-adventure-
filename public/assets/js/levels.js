@@ -1,6 +1,6 @@
 'use strict';
 const Levels = (() => {
-  const ASSET_V = 'mod7';
+  const ASSET_V = 'mod8';
   const LOCAL_KEY = 'kaldreth_campaign_v3';
   let manifest = null;
   const levelCache = new Map();
@@ -79,6 +79,8 @@ const Levels = (() => {
       maxCompanionSlots: 1,
       upgrades: {},
       trinkets: {},
+      crownOfWhispers: false,
+      portalKey: false,
       ai: { riddles: {}, bountiesDone: {}, bounty: null },
       unlockedTaverns: [],
       latestTavern: null,
@@ -348,8 +350,3 @@ const Levels = (() => {
     sellTrinket,
     toggleCompanion,
     saveLocalCampaign,
-    loadLocalCampaign,
-    clearLocalCampaign,
-    legacyLevelIndex
-  };
-})();

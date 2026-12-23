@@ -4,7 +4,7 @@ const scene=(()=>{
  city.src="/assets/img/hive-ward.png";
  const pics=Art.pics,reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
  const defaultLanterns=[[139,84],[352,87],[842,84],[1153,96],[1333,84],[1460,181],[110,246],[295,344],[566,306],[1076,328],[1183,327],[1455,473],[84,490],[346,714],[507,716],[1134,724],[1441,694],[144,969],[577,983],[891,984],[1329,984]];
- let currentLevel=null;
+ let currentLevel=null,currentBossRef=null;
  const mapCache=new Map(),artCache=new Map();
  const imgCache=new Map();
  imgCache.set("/assets/img/hive-ward.png",city);
@@ -294,9 +294,16 @@ const scene=(()=>{
     const hh=img.height*m.scale;
     light(sx,sy-hh*.42,26,comp.def.color,comp.castFx>0?.42:.16);
     feetSprite(img,m,sx,sy+bob,comp.face<0);
+    if(comp.id==='dargath'&&typeof JJArt!=='undefined'){
+      JJArt.drawLance(c,comp,t,{light,star,sprite,draw,shadow,reduce,wedge});
+    }
     if(comp.castFx>0)star(sx,sy-hh*.95,5*comp.castFx,comp.def.color);
  }
  function bossActor(e,t){
+    if(e.kind==='rat_king'&&typeof JJArt!=='undefined'){
+      JJArt.Tyrant.body(c,e,{light,star,sprite,draw,shadow,reduce,wedge});
+      return;
+    }
     const sx=round(e.x),sy=round(e.y),frame=e.moving?(Math.floor(e.step)%2):(Math.floor(t*2)%2);
     const img=pics[e.sprite+frame]||pics[e.sprite+'0'],m=(Art.meta&&Art.meta[e.sprite])||{scale:1.7,feet:(img?img.height-3:40)};
     if(!img)return;
@@ -349,6 +356,10 @@ const scene=(()=>{
  }
  function actor(e,t,player=false){
     if(e.isBoss){bossActor(e,t);return;}
+    if(e.healer&&typeof JJArt!=='undefined'){
+      JJArt.Tyrant.mender(c,e,currentBossRef,t,{light,star,sprite,draw,shadow,reduce,wedge});
+      return;
+    }
     const spr=player?'hero':(e.sprite||e.type);
     const style=player?'hero':(e.style||'melee');
     let sx=round(e.x),sy=round(e.y),step=e.moving?Math.floor(e.step)%4:0,act=e.atk>0;
@@ -538,9 +549,30 @@ const scene=(()=>{
     }
     light(p.x,p.y-15,86,'#e2edff',.095);
     const onScreen=u=>u.x>x-98&&u.x<x+W+98&&u.y>y-64&&u.y<y+H+115;
+    currentBossRef=game.boss||null;
+    const jjApi={light,star,sprite,draw,shadow,reduce,wedge};
+    if(typeof JJArt!=='undefined'){
+      if(game.brassDoor)JJArt.drawBrassDoor(c,game.brassDoor,t,game.brassDoor.glow||0,game.enteringBrassDoor,jjApi);
+      for(const g of (game.gates||[]))JJArt.drawGate(c,g,t,jjApi);
+      if(game.boss&&game.boss.kind==='rat_king'){
+        JJArt.Tyrant.floor(c,game,game.boss,jjApi);
+        if(game.boss.wellCenter)JJArt.drawOldWell(c,game.boss.wellCenter,t,jjApi,game.boss.rkMode==='charge'&&game.boss.aimAtWell);
+      }else if(game.gates&&game.gates.length){
+        JJArt.drawGuidance(c,game,jjApi);
+      }
+      if(game.dargathNpc&&!game.dargathNpc.joined&&onScreen(game.dargathNpc)){
+        const dn=game.dargathNpc;
+        c.save();c.beginPath();c.ellipse(round(dn.x),round(dn.y-1),17,5,0,0,tau);
+        c.strokeStyle='#ffcf54cc';c.lineWidth=1.5;c.stroke();c.restore();
+        const img=pics.comp_dargath0,m=(Art.meta&&Art.meta.comp_dargath)||{scale:1.85,feet:img?img.height-2:28};
+        if(img)feetSprite(img,m,round(dn.x),round(dn.y),dn.face<0);
+        JJArt.drawLance(c,dn,t,jjApi);
+        JJArt.marker(c,dn.x,dn.y-64,t,'#ffdf76',jjApi);
+      }
+    }
     if(game.door)doorSprite(game.door,t,game.nearDoor&&game.inCombat&&game.inCombat());
     if(game.anomaly)riftSprite(game.anomaly,t);
-    const mobs=game.enemies.filter(e=>e.hp&&onScreen(e)),chests=game.boxes.filter(onScreen);
+    const mobs=game.enemies.filter(e=>(e.hp||(e.kind==='rat_king'&&e.rkMode==='death'))&&onScreen(e)),chests=game.boxes.filter(onScreen);
     const comps=(game.companions||[]).filter(onScreen);
     for(let e of mobs)if(!e.isBoss)forecast(e);
     if(game.hazards&&game.hazards.length)hazards(game.hazards,t);
@@ -592,9 +624,22 @@ const scene=(()=>{
       c.globalAlpha=reduce?.08:u;c.fillStyle=game.flare&&!game.heat?'#36e27c':'#ad1222';c.fillRect(0,0,W,H);c.restore();
     }
     c.save();c.translate(-x,-y);
-    mobs.forEach(e=>{if(!e.isBoss)enemyInfo(e,t);});
+    mobs.forEach(e=>{
+      if(!e.isBoss){
+        enemyInfo(e,t);
+        if(e.gateId&&typeof JJArt!=='undefined'){
+          const g=(game.gates||[]).find(x=>x.id===e.gateId);
+          if((g&&!g.open)||(e.gateId===3&&game.brassDoor&&!game.brassDoor.open)){
+            JJArt.marker(c,e.x,e.y-58,t,'#ffdf76',{light,star,sprite,draw,shadow,reduce,wedge});
+          }
+        }
+      }
+    });
     if(game.nearAnomaly&&game.anomaly)text(mobile?'Open reliquary':'E  Open reliquary',game.anomaly.x,game.anomaly.y-58,pxScale<1.48?16:13,'#e6ccff',true);
     else if(game.near&&(!game.target||!mobile))text(mobile?'Open chest':'E  Open chest',game.near.x,Math.min(game.near.y-51,p.y-68),pxScale<1.48?16:13,'#ffdc81',true);
+    else if(game.nearBrassDoor&&game.brassDoor){
+      text((mobile?'Tap: ':'E: ')+game.brassDoor.label,game.brassDoor.x,game.brassDoor.y-108,pxScale<1.48?16:13,'#96fff5',true);
+    }
     else if(game.nearDoor&&game.door){
       const combat=game.inCombat();
       text(combat?'In combat - cannot enter':((mobile?'Tap Enter: ':'E: Enter ')+game.door.label),game.door.x,game.door.y-(game.door.kind==='camp'?62:90),pxScale<1.48?16:13,combat?'#ff9a8a':'#ffe0a0',true);
@@ -612,7 +657,14 @@ const scene=(()=>{
      let x=round(e.x/4)-sz/2,y=round(e.y/4)-sz/2;
      m.fillStyle='#0d0c17';m.fillRect(x-2,y-2,sz+4,sz+4);m.fillStyle=col;m.fillRect(x,y,sz,sz);
    };
-   for(let e of g.enemies)if(e.hp)pin(e,e.isBoss?'#ffd84a':'#ff5156',e.isBoss?14:8);
+   if(g.goldRoute&&g.goldRoute.length>1){
+     m.save();m.strokeStyle='#ffcf54';m.lineWidth=2.2;m.setLineDash([5,4]);
+     m.beginPath();g.goldRoute.forEach((pt,idx)=>{const rx=round(pt.x/4),ry=round(pt.y/4);if(idx===0)m.moveTo(rx,ry);else m.lineTo(rx,ry);});
+     m.stroke();m.restore();
+   }
+   if(g.dargathNpc&&!g.dargathNpc.joined)pin(g.dargathNpc,'#6ef0ff',10);
+   if(g.brassDoor)pin(g.brassDoor,g.brassDoor.open?'#5bffde':'#e8a84a',11);
+   for(let e of g.enemies)if(e.hp)pin(e,e.isBoss?'#ffd84a':e.healer?'#5eff9b':'#ff5156',e.isBoss?14:8);
    for(let b of g.boxes)if(!b.opened)pin(b,'#ffd254');
    for(let b of g.supply)if(!b.used)pin(b,'#8ff3a5',6);
    for(let comp of (g.companions||[]))pin(comp,comp.def.color||'#b48cff',8);

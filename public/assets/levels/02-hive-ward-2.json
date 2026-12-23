@@ -1,31 +1,57 @@
 {
   "id": "02-hive-ward-2",
   "order": 2,
-  "region": "SIGIL · HIVE WARD",
-  "title": "Hive Ward: Grimblade Alley",
-  "subtitle": "Nux, the Grimblades and a Necromancer of Gristral",
-  "introText": "Kaedryn falls in beside Kaldreth as Nux and the Grimblades close off the rain-slick alleys.",
-  "winTitle": "Alley cleared",
-  "winStory": "The Grimblades scatter. Dar'gath, a gith monk, steps from the shadows and offers to fight at Kaldreth's side.",
+  "region": "SIGIL \u00b7 HIVE WARD",
+  "title": "Hive Ward: The Old Well",
+  "subtitle": "Herald of the Many-as-One \u00b7 The Rat King rises from the Old Well",
+  "introText": "Beyond the brass door lies the Old Well. A familiar voice echoes from the dark shaft \u2014 and the crowned Rat King rises.",
+  "winTitle": "King defeated",
+  "winStory": "Crown of Whispers equipped. Psychic damage is halved. The portal key bears a message. Meet at the Mortuary's back gate at the third bell.",
   "loseTitle": "Kaldreth fell",
-  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
-  "clearBonusXp": 70,
+  "loseStory": "Lure the Rat King's Devouring Charge into the Old Well to stun him, keep Dar'gath close to interrupt Psychic Blast, and cut down green healing rats.",
+  "clearBonusXp": 180,
   "recruitsCompanion": "dargath",
+  "isBossMap": true,
   "door": null,
   "tavern": null,
   "theme": {
     "backdrop": null,
     "style": "hive",
     "wallStyle": "tenement",
-    "bgColor": "#0b0c14",
-    "ambientTint": "#0a122a3a",
+    "bgColor": "#090814",
+    "ambientTint": "#0c08223d",
     "rain": true,
-    "rainColor": "#9bbce8",
-    "floorBase": "#3f4152",
-    "wallTop": "#5a2f2c",
-    "wallTrim": "#9a7a58",
+    "rainColor": "#a8b8e8",
+    "floorBase": "#363649",
+    "wallTop": "#4a2730",
+    "wallTrim": "#8f7154",
     "lanternColor": "#ffb54a",
-    "lanterns": []
+    "lanterns": [
+      [
+        440,
+        290
+      ],
+      [
+        1080,
+        290
+      ],
+      [
+        440,
+        690
+      ],
+      [
+        1080,
+        690
+      ],
+      [
+        761,
+        250
+      ],
+      [
+        761,
+        730
+      ]
+    ]
   },
   "map": {
     "width": 1536,
@@ -37,466 +63,287 @@
       896
     ],
     "spawn": {
-      "x": 200,
-      "y": 376
+      "x": 500,
+      "y": 527
     },
-    "layout": "Alleys and Market Square",
+    "layout": "The Old Well Square",
+    "circles": [
+      {
+        "x": 761,
+        "y": 489,
+        "rx": 55,
+        "ry": 46,
+        "kind": "old_well"
+      }
+    ],
     "walls": [
       [
         96,
         128,
-        350,
-        330
-      ],
-      [
-        450,
-        128,
-        700,
-        300
-      ],
-      [
-        800,
-        128,
-        1050,
-        300
-      ],
-      [
-        1150,
-        128,
-        1440,
-        330
-      ],
-      [
-        96,
-        430,
-        330,
-        630
-      ],
-      [
-        1180,
-        430,
-        1440,
-        630
-      ],
-      [
-        96,
-        730,
         380,
-        896
+        300
       ],
       [
-        480,
-        770,
+        1156,
+        128,
+        1440,
+        300
+      ],
+      [
+        96,
         720,
+        380,
         896
       ],
       [
-        820,
-        750,
-        1060,
-        896
-      ],
-      [
-        1160,
-        730,
+        1156,
+        720,
         1440,
         896
-      ],
-      [
-        340,
-        640,
-        380,
-        730,
-        "vine"
-      ],
-      [
-        1100,
-        330,
-        1150,
-        370,
-        "vine"
       ]
+    ]
+  },
+  "boss": {
+    "id": "rat_king",
+    "name": "The Rat King",
+    "title": "Herald of the Many-as-One",
+    "kind": "rat_king",
+    "sprite": "boss_rat_king",
+    "x": 960,
+    "y": 489,
+    "hp": 84,
+    "r": 24,
+    "spd": 88,
+    "color": "#c95bff",
+    "xp": 180,
+    "worth": 150,
+    "well": {
+      "x": 761,
+      "y": 489,
+      "rx": 55,
+      "ry": 46
+    },
+    "arena": {
+      "x": 761,
+      "y": 489,
+      "rx": 278,
+      "ry": 174
+    },
+    "spoils": {
+      "gold": 150,
+      "cloth": 3,
+      "crownOfWhispers": true,
+      "portalKey": true,
+      "inscription": "Meet at the Mortuary's back gate at the third bell."
+    },
+    "phases": [
+      {
+        "from": 1,
+        "label": "Phase I \u00b7 Armored",
+        "speedMult": 1.0,
+        "pause": 0.96,
+        "attacks": [
+          {
+            "kind": "charge",
+            "name": "Devouring Charge",
+            "dmg": 3
+          },
+          {
+            "kind": "slam",
+            "name": "Crushing Blow",
+            "dmg": 3,
+            "r": 105
+          },
+          {
+            "kind": "blast",
+            "name": "Psychic Blast",
+            "dmg": 2,
+            "len": 287
+          },
+          {
+            "kind": "brood",
+            "name": "Swarm Release"
+          }
+        ]
+      },
+      {
+        "from": 0.5,
+        "label": "Phase II \u00b7 Exposed",
+        "speedMult": 1.25,
+        "pause": 0.63,
+        "attacks": [
+          {
+            "kind": "brood",
+            "name": "Stop the healing rats"
+          },
+          {
+            "kind": "charge",
+            "name": "Devouring Charge",
+            "dmg": 3
+          },
+          {
+            "kind": "slam",
+            "name": "Crushing Blow",
+            "dmg": 3,
+            "r": 105
+          },
+          {
+            "kind": "blast",
+            "name": "Psychic Blast",
+            "dmg": 2,
+            "len": 287
+          }
+        ],
+        "summon": {
+          "type": "rat",
+          "count": 2
+        }
+      }
     ],
-    "circles": [
+    "rewards": {
+      "coins": 150,
+      "xp": 180,
+      "trinket": "crown_of_whispers",
+      "items": {
+        "bandage": 3
+      }
+    }
+  },
+  "cutscene": {
+    "title": "The Rat King",
+    "subtitle": "Herald of the Many-as-One \u00b7 The Old Well",
+    "tactic": "Lure his charge into the well. Strike while he's stunned. Keep Dar'gath close to interrupt Psychic Blast.",
+    "backdrop": {
+      "top": "#1c0e32",
+      "bottom": "#080612",
+      "accent": "#d07eff",
+      "theme": "hive"
+    },
+    "lines": [
       {
-        "x": 768,
-        "y": 525,
-        "rx": 44,
-        "ry": 30,
-        "kind": "cistern"
+        "who": "boss",
+        "speaker": "Kaldreth's voice from the well",
+        "portrait": "/assets/img/jj-rat-king.webp",
+        "text": "Dargath, there you are! Let's go."
       },
       {
-        "x": 590,
-        "y": 440,
-        "rx": 36,
-        "ry": 20,
-        "kind": "stall"
+        "who": "party",
+        "speaker": "Dar'gath",
+        "portrait": "/assets/img/jj-dargath-portrait.webp",
+        "text": "That wasn't you, was it?"
       },
       {
-        "x": 946,
-        "y": 440,
-        "rx": 36,
-        "ry": 20,
-        "kind": "stall"
+        "who": "boss",
+        "speaker": "The Rat King",
+        "portrait": "/assets/img/jj-rat-king.webp",
+        "text": "We have been listening. We know where your friends are."
       },
       {
-        "x": 590,
-        "y": 640,
-        "rx": 36,
-        "ry": 20,
-        "kind": "stall"
-      },
-      {
-        "x": 946,
-        "y": 640,
-        "rx": 36,
-        "ry": 20,
-        "kind": "stall"
-      },
-      {
-        "x": 700,
-        "y": 372,
-        "rx": 12,
-        "ry": 9,
-        "kind": "crate"
-      },
-      {
-        "x": 836,
-        "y": 372,
-        "rx": 12,
-        "ry": 9,
-        "kind": "crate"
-      },
-      {
-        "x": 700,
-        "y": 704,
-        "rx": 10,
-        "ry": 7,
-        "kind": "barrel"
-      },
-      {
-        "x": 836,
-        "y": 704,
-        "rx": 10,
-        "ry": 7,
-        "kind": "barrel"
+        "who": "narrator",
+        "speaker": "Battle Tactics",
+        "portrait": "/assets/img/jj-rat-king.webp",
+        "text": "Lure his Devouring Charge into the Old Well to stun him. Keep Dar'gath close for Lance Interrupt on Psychic Blast, cut down green healing rats, and step out of the red circle slam."
       }
     ]
   },
   "enemies": [
     {
-      "type": "tough",
-      "name": "Grimblade Thug",
-      "x": 544,
-      "y": 544
-    },
-    {
-      "type": "tough",
-      "name": "Grimblade Thug",
-      "x": 744,
-      "y": 464
-    },
-    {
-      "type": "tough",
-      "name": "Nux of the Grimblades",
-      "hp": 5,
-      "xp": 30,
-      "x": 896,
-      "y": 392
+      "type": "rat",
+      "x": 960,
+      "y": 400
     },
     {
       "type": "rat",
-      "x": 984,
-      "y": 504
-    },
-    {
-      "type": "rat",
-      "x": 1048,
-      "y": 368
-    },
-    {
-      "type": "imp",
-      "x": 1272,
-      "y": 384
-    },
-    {
-      "type": "cultist",
-      "name": "Gristral's Undead Warrior",
-      "x": 1160,
-      "y": 664
-    },
-    {
-      "type": "cultist",
-      "name": "Gristral's Undead Warrior",
-      "x": 1312,
-      "y": 688
-    },
-    {
-      "type": "cultist",
-      "name": "Necromancer of Gristral",
-      "hp": 7,
-      "xp": 55,
-      "style": "ranged",
-      "range": 190,
-      "aggro": 240,
-      "x": 1056,
-      "y": 704
+      "x": 960,
+      "y": 590
     }
   ],
   "chests": [
     {
-      "x": 768,
-      "y": 800,
-      "gold": 16,
-      "xp": 16,
-      "trinket": "sigil_token"
+      "x": 450,
+      "y": 489,
+      "gold": 25,
+      "xp": 20,
+      "items": {
+        "bandage": 1
+      }
     },
     {
-      "x": 384,
-      "y": 536,
-      "gold": 18,
-      "xp": 16
-    },
-    {
-      "x": 1096,
-      "y": 848,
-      "gold": 20,
-      "xp": 16,
-      "trinket": "sigil_token"
-    },
-    {
-      "x": 1384,
-      "y": 384,
-      "gold": 22,
-      "xp": 16
-    },
-    {
-      "x": 1152,
-      "y": 488,
-      "gold": 24,
-      "xp": 16,
-      "trinket": "sigil_token"
+      "x": 1072,
+      "y": 489,
+      "gold": 25,
+      "xp": 20,
+      "items": {
+        "haste": 1
+      }
     }
   ],
   "supplies": [
     {
-      "x": 408,
-      "y": 696
-    },
-    {
-      "x": 664,
-      "y": 736
-    },
-    {
-      "x": 1104,
-      "y": 264
-    },
-    {
-      "x": 1088,
-      "y": 160
-    }
-  ],
-  "biome": "hive",
-  "zones": [
-    {
-      "t": "road",
-      "r": [
-        96,
-        330,
-        1440,
-        430
-      ]
-    },
-    {
-      "t": "road",
-      "r": [
-        96,
-        630,
-        1440,
-        730
-      ]
-    },
-    {
-      "t": "road",
-      "r": [
-        350,
-        128,
-        450,
-        896
-      ]
-    },
-    {
-      "t": "road",
-      "r": [
-        700,
-        128,
-        800,
-        330
-      ]
-    },
-    {
-      "t": "road",
-      "r": [
-        1050,
-        128,
-        1150,
-        896
-      ]
-    },
-    {
-      "t": "plaza",
-      "r": [
-        450,
-        300,
-        1050,
-        750
-      ],
-      "style": "sunkcobble"
-    },
-    {
-      "t": "inlay",
-      "x": 768,
-      "y": 525,
-      "r": 96,
-      "color": "#7a6648",
-      "squash": 0.72
-    }
-  ],
-  "props": [
-    {
-      "t": "lamp",
-      "x": 393,
-      "y": 184
-    },
-    {
-      "t": "lamp",
-      "x": 452,
-      "y": 832
-    },
-    {
-      "t": "lamp",
-      "x": 494,
-      "y": 320
-    },
-    {
-      "t": "lamp",
-      "x": 749,
-      "y": 280
-    },
-    {
-      "t": "lamp",
-      "x": 1178,
-      "y": 400
-    },
-    {
-      "t": "lamp",
-      "x": 528,
-      "y": 744
-    },
-    {
-      "t": "puddle",
-      "x": 994,
-      "y": 616
-    },
-    {
-      "t": "puddle",
-      "x": 322,
-      "y": 368
-    },
-    {
-      "t": "puddle",
-      "x": 589,
-      "y": 528
-    },
-    {
-      "t": "puddle",
-      "x": 572,
+      "x": 620,
       "y": 360
     },
     {
-      "t": "puddle",
-      "x": 970,
-      "y": 704
-    },
-    {
-      "t": "puddle",
-      "x": 411,
-      "y": 344
-    },
-    {
-      "t": "puddle",
-      "x": 781,
-      "y": 392
-    },
-    {
-      "t": "puddle",
-      "x": 1058,
-      "y": 656
-    },
-    {
-      "t": "puddle",
-      "x": 879,
-      "y": 480
-    },
-    {
-      "t": "vine",
-      "x": 745,
-      "y": 168
-    },
-    {
-      "t": "vine",
-      "x": 659,
-      "y": 320
-    },
-    {
-      "t": "vine",
-      "x": 1409,
-      "y": 696
-    },
-    {
-      "t": "vine",
-      "x": 867,
-      "y": 720
-    },
-    {
-      "t": "vine",
-      "x": 842,
-      "y": 320
-    },
-    {
-      "t": "vine",
-      "x": 960,
-      "y": 320
-    },
-    {
-      "t": "rubble",
-      "x": 1038,
-      "y": 464
-    },
-    {
-      "t": "rubble",
-      "x": 662,
-      "y": 400
-    },
-    {
-      "t": "rubble",
-      "x": 1125,
-      "y": 800
-    },
-    {
-      "t": "rubble",
-      "x": 1096,
-      "y": 624
-    },
-    {
-      "t": "rubble",
-      "x": 946,
-      "y": 536
+      "x": 900,
+      "y": 620
     }
   ],
+  "biome": "hive",
   "atmosphere": {
     "kind": "rain",
-    "color": "#9bbce8",
-    "count": 150
-  }
+    "color": "#a8b8e8",
+    "density": 1.0
+  },
+  "props": [
+    {
+      "t": "puddle",
+      "x": 500,
+      "y": 420
+    },
+    {
+      "t": "puddle",
+      "x": 1020,
+      "y": 580
+    },
+    {
+      "t": "crate",
+      "x": 420,
+      "y": 330
+    },
+    {
+      "t": "crate",
+      "x": 1100,
+      "y": 330
+    },
+    {
+      "t": "barrel",
+      "x": 420,
+      "y": 680
+    },
+    {
+      "t": "barrel",
+      "x": 1100,
+      "y": 680
+    },
+    {
+      "t": "lamp",
+      "x": 440,
+      "y": 290
+    },
+    {
+      "t": "lamp",
+      "x": 1080,
+      "y": 290
+    },
+    {
+      "t": "lamp",
+      "x": 440,
+      "y": 690
+    },
+    {
+      "t": "lamp",
+      "x": 1080,
+      "y": 690
+    }
+  ]
 }

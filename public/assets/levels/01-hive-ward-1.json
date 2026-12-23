@@ -3,10 +3,10 @@
   "order": 1,
   "region": "SIGIL",
   "title": "The Hive Ward",
-  "subtitle": "Rain-slick streets where Kaldreth searches for his companions",
+  "subtitle": "Follow the gold route past the East and West gates, find Dar'gath, and enter the brass door",
   "introText": "Oh no! Kaldreth has gotten separated from his companions and must survive the Hive Ward.",
-  "winTitle": "Hive survived",
-  "winStory": "A familiar voice calls from the alley. Kaedryn steps out of the shadows to join Kaldreth—one companion found, and word of a missing-persons job at the Belgroth Tombs awaits.",
+  "winTitle": "Brass Door Reached",
+  "winStory": "Dar'gath's double-ended lance clears the way as Kaedryn slips in from the shadows. Beyond the lit brass door between the braziers lies the Old Well.",
   "loseTitle": "Kaldreth fell",
   "loseStory": "The Hive claims another soul. Try stepping aside when an enemy prepares to strike.",
   "clearBonusXp": 50,
@@ -310,7 +310,8 @@
     {
       "type": "tough",
       "x": 440,
-      "y": 480
+      "y": 480,
+      "gateId": 2
     },
     {
       "type": "rat",
@@ -325,7 +326,8 @@
     {
       "type": "tough",
       "x": 1168,
-      "y": 163
+      "y": 163,
+      "gateId": 3
     },
     {
       "type": "rat",
@@ -340,17 +342,20 @@
     {
       "type": "rat",
       "x": 1095,
-      "y": 819
+      "y": 819,
+      "gateId": 1
     },
     {
       "type": "tough",
       "x": 353,
-      "y": 820
+      "y": 820,
+      "gateId": 2
     },
     {
       "type": "imp",
       "x": 767,
-      "y": 713
+      "y": 713,
+      "gateId": 1
     }
   ],
   "chests": [
@@ -404,5 +409,64 @@
       "x": 686,
       "y": 796
     }
+  ],
+  "gates": [
+    {
+      "id": 1,
+      "name": "East gate",
+      "left": 1284,
+      "right": 1434,
+      "y": 580
+    },
+    {
+      "id": 2,
+      "name": "West gate",
+      "left": 102,
+      "right": 244,
+      "y": 420
+    }
+  ],
+  "dargathSpot": {
+    "x": 910,
+    "y": 175
+  },
+  "brassDoor": {
+    "x": 1300,
+    "y": 172,
+    "label": "Brass Door to the Old Well"
+  },
+  "goldRoute": [
+    [
+      570,
+      477
+    ],
+    [
+      1095,
+      795
+    ],
+    [
+      1355,
+      760
+    ],
+    [
+      1355,
+      500
+    ],
+    [
+      175,
+      480
+    ],
+    [
+      175,
+      220
+    ],
+    [
+      910,
+      175
+    ],
+    [
+      1300,
+      172
+    ]
   ]
 }

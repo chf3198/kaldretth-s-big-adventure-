@@ -69,6 +69,7 @@ class Ward{
         cast:entry.cast??def.cast,
         power:entry.power??def.power,
         temporary:Boolean(entry.temporary),
+        gateId:entry.gateId||0,
         r:entry.r??def.r??12,
         worth:entry.worth??def.worth??4,
         xp:entry.xp??def.xp??18,
@@ -111,6 +112,28 @@ class Ward{
 
     this.bolts=[];this.particles=[];this.words=[];this.waves=[];
     this.near=null;this.target=null;this.walkTimer=0;
+
+    // JJ Map 1 progression: East/West gates, gold route, Dar'gath NPC meeting, lit brass door
+    this.gates=(levelData.gates||[]).map(g=>({...g,open:false,lift:0}));
+    this.goldRoute=(levelData.goldRoute||[]).map(([x,y])=>({x,y}));
+    const hasDargath=(this.campaign.recruitedCompanions||[]).includes('dargath');
+    this.dargathNpc=levelData.dargathSpot?{x:levelData.dargathSpot.x,y:levelData.dargathSpot.y,face:-1,joined:hasDargath,angle:Math.PI,lanceAtk:0,step:0,moving:false}:null;
+    this.brassDoor=levelData.brassDoor?{...levelData.brassDoor,open:false,glow:0}:null;
+    this.nearBrassDoor=false;
+    this.enteringBrassDoor=false;
+    this.ratKingSpoils=false;
+
+    // On Level 2 (The Rat King at the Old Well), ensure Dar'gath fights beside Kaldreth for Lance Interrupt
+    if(this.boss&&this.boss.kind==='rat_king'){
+      if(!this.campaign.recruitedCompanions.includes('dargath'))this.campaign.recruitedCompanions.push('dargath');
+      if(!this.companions.some(c=>c.id==='dargath')){
+        const dDef=Levels.getCompanionDef('dargath');
+        if(dDef){
+          const dx=spawn.x+20,dy=spawn.y-46;
+          this.companions.push({id:'dargath',def:dDef,slotIdx:this.companions.length,x:this.blocked(dx,dy,9)?spawn.x:dx,y:this.blocked(dx,dy,9)?spawn.y:dy,r:9,angle:0,face:1,step:0,moving:false,cd:.6,healCd:4,castFx:0,atk:0,lanceAtk:0,lanceAngle:0});
+        }
+      }
+    }
 
     // In-map tavern / camp door (maps 3-28)
     this.door=levelData.door&&typeof levelData.door.x==='number'?levelData.door:null;
@@ -190,7 +213,12 @@ class Ward{
       temporary:false,r:b.r||26,worth:b.worth||100,xp:b.xp||300,
       x:b.x,y:b.y,homeX:b.x,homeY:b.y,seed:rand(0,tau),angle:0,face:-1,step:0,moving:false,wake:false,atk:0,cd:1,wind:0,
       stun:0,slow:0,flash:0,kx:0,ky:0,visible:0,
-      phases,phaseIdx:0,atkIdx:0,bossCd:2.2,meleeCd:1,act:null,inv:0,reveal:0,cloak:!!b.cloak,color:b.color||'#ff6a4a'
+      phases,phaseIdx:0,atkIdx:0,bossCd:2.2,meleeCd:1,act:null,inv:0,reveal:0,cloak:!!b.cloak,color:b.color||'#ff6a4a',
+      kind:b.kind||'standard',
+      rkPhase:1,rkMode:'stalk',rkTime:0,rkDur:.9,rkTurn:0,rkReach:105,
+      clock:0,trail:[],burst:[],pulse:null,aimAtWell:false,lanceReady:0,rammed:false,recoil:false,
+      wellCenter:b.well||{x:761,y:489,rx:55,ry:46},
+      arenaRx:(b.arena&&b.arena.rx)||278,arenaRy:(b.arena&&b.arena.ry)||174
     };
   }
   phaseFor(e){
@@ -276,7 +304,285 @@ class Ward{
       default:e.act={kind:'idle',t:.6};
     }
   }
+
+  /* ---------- JJ Map 1 route, gates, Dar'gath meeting & brass door ---------- */
+  getRouteGoal(){
+    if(!this.gates.length&&!this.brassDoor)return null;
+    for(const g of this.gates){
+      if(!g.open){
+        const guard=this.enemies.find(e=>e.hp>0&&e.gateId===g.id);
+        if(guard)return {to:guard,title:'Defeat '+g.name+' guards'};
+      }
+    }
+    if(this.dargathNpc&&!this.dargathNpc.joined){
+      return {to:this.dargathNpc,title:"Find Dar'gath"};
+    }
+    if(this.brassDoor&&!this.brassDoor.open){
+      const guard=this.enemies.find(e=>e.hp>0&&e.gateId===3)||this.enemies.find(e=>e.hp>0);
+      if(guard)return {to:guard,title:'Clear guards for the brass door'};
+    }
+    if(this.brassDoor&&this.brassDoor.open){
+      return {to:this.brassDoor,title:'Enter the Brass Door'};
+    }
+    return null;
+  }
+
+  updateMap1Progression(dt,input){
+    const p=this.p;
+    for(const g of this.gates){
+      if(!g.open&&!this.enemies.some(e=>e.hp>0&&e.gateId===g.id)){
+        g.open=true;this.sound('chest');this.note(g.name+' opens!',2.1);
+      }
+      if(g.open&&g.lift<1)g.lift=Math.min(1,g.lift+dt*2.2);
+    }
+    if(this.dargathNpc&&!this.dargathNpc.joined&&dist(p,this.dargathNpc)<78){
+      this.dargathNpc.joined=true;
+      if(!this.campaign.recruitedCompanions.includes('dargath'))this.campaign.recruitedCompanions.push('dargath');
+      if(!this.campaign.activeCompanions.includes('dargath')){
+        if(this.campaign.activeCompanions.length<(this.campaign.maxCompanionSlots||1))this.campaign.activeCompanions.push('dargath');
+        else this.campaign.activeCompanions[0]='dargath';
+      }
+      this.syncCompanions();
+      this.sound('chest');
+      this.word(p,"Dar'gath joined!",'#8cf3ff',1.8,66);
+      this.note("Dar'gath joined with his double-ended lance! Head to the brass door.",2.8);
+      Levels.saveLocalCampaign(this.campaign,null);
+    }
+    if(this.brassDoor){
+      const dargathOk=!this.dargathNpc||this.dargathNpc.joined;
+      const guard3Alive=this.enemies.some(e=>e.hp>0&&e.gateId===3);
+      if(!this.brassDoor.open&&dargathOk&&!guard3Alive){
+        this.brassDoor.open=true;this.sound('chest');this.note('The brass door opens between the braziers!',2.5);
+      }
+      if(this.brassDoor.open)this.brassDoor.glow=Math.min(1,this.brassDoor.glow+dt*1.35);
+      this.nearBrassDoor=this.brassDoor.open&&dist(p,this.brassDoor)<82;
+      if(this.nearBrassDoor&&!this.enteringBrassDoor&&(input.use||input.tap||(input.dy<-.25&&Math.abs(p.x-this.brassDoor.x)<48&&p.y<this.brassDoor.y+36))){
+        this.enteringBrassDoor=true;this.brassDoor.glow=1;this.sound('chest');
+        this.finish='won';this.ending=.35;this.applyLevelVictoryRewards();
+      }
+    }
+  }
+
+  /* ---------- JJ Rat King at the Old Well ---------- */
+  bossIntent(){
+    const b=this.boss;
+    if(!b||b.kind!=='rat_king')return '';
+    const m=b.rkMode;
+    if(m==='brood'&&b.rkPhase===2)return 'Stop the healing rats';
+    const map={omen:'The well stirs',rise:'Herald of the Many-as-One',slam:'Crushing Blow — Step out!',blast:'Psychic Blast — Keep Dar\x27gath close!',charge:'Devouring Charge — Lure to the Well!',dash:'Devouring Charge',brood:'Swarm Release',break:'Armor shattered!',stunned:'Stunned — Strike now!',death:'The swarm scatters'};
+    return map[m]||(b.rkPhase===1?'Armored':'Exposed');
+  }
+
+  rkInWell(b,x,y,r){
+    const w=b.wellCenter||{x:761,y:489,rx:55,ry:46};
+    return ((x-w.x)/((w.rx||55)+r))**2+((y-w.y)/((w.ry||46)+r))**2<=1;
+  }
+
+  rkSetMode(b,name,seconds){b.rkMode=name;b.rkTime=0;b.rkDur=seconds;b.moving=false;}
+
+  ratKingStun(b,seconds,label){
+    b.recoil=seconds>2;
+    this.rkSetMode(b,'stunned',seconds);
+    this.shake=4.5;this.sound('phase');
+    this.scatter(b,26,['#fbd687','#73f8ff','#fefad2'],130,54);
+    this.word(b,label|| 'Stunned!','#ffe890',1.4,110);
+  }
+
+  ratKingShatter(b){
+    if(b.rkPhase>=2)return;
+    b.rkPhase=2;b.phaseIdx=1;b.rkTurn=0;
+    this.rkSetMode(b,'break',1.15);
+    this.shake=6;this.sound('phase');
+    this.scatter(b,64,['#f8c879','#c27241','#75627a','#e38aff'],145,56);
+    this.word(b,'Armor shattered!','#ffda82',1.6,115);
+    this.note('Armor shattered! Watch for green healing rats!',2.6);
+  }
+
+  ratKingSpawnRat(b,healer,idx){
+    const sources=[[548,476],[957,519],[778,354],[782,617],[557,511],[946,459]];
+    const [x,y]=sources[idx%sources.length];
+    const hp=healer?1:2;
+    const def=Levels.getEnemyDef(this.level,'rat');
+    const e={
+      type:'rat',id:this.enemies.length,name:healer?'Healing Rat':'Swarm Rat',
+      sprite:'rat',style:'swarm',hp,max:hp,range:44,aggro:650,spd:healer?54:86,
+      reload:.7,cast:.4,power:1,temporary:true,summoned:true,healer:Boolean(healer),
+      r:9,worth:0,xp:4,x,y,homeX:x,homeY:y,seed:rand(0,tau),angle:0,face:1,
+      step:0,moving:false,wake:true,atk:0,cd:.5,wind:0,stun:0,slow:0,flash:0,kx:0,ky:0,visible:1
+    };
+    this.enemies.push(e);
+    this.scatter(e,9,healer?['#5eff9b','#a8ffc8']:['#e38aff','#8342f0'],50,6);
+  }
+
+  ratKingSummon(b){
+    this.enemies=this.enemies.filter(e=>!e.temporary||e.hp>0);
+    const count=this.enemies.filter(e=>e.temporary&&e.hp>0).length;
+    const c=b.wellCenter||{x:761,y:489};
+    if(b.rkPhase===2){
+      const side=b.x>c.x?0:1;
+      if(count<4)this.ratKingSpawnRat(b,true,side);
+      if(count<3)this.ratKingSpawnRat(b,true,b.y>c.y?2:3);
+      if(count<2)this.ratKingSpawnRat(b,false,5-side);
+      this.note('Stop the green healing rats!',2.2);
+    }else{
+      if(count<3)this.ratKingSpawnRat(b,false,0);
+      if(count<2)this.ratKingSpawnRat(b,false,1);
+    }
+    this.sound('rat');
+  }
+
+  ratKingWindup(b){
+    const rage=b.rkPhase===2,p=this.p,d=dist(b,p);
+    const moves=rage?['brood','charge','slam','blast','slam','charge','brood','blast']:
+      ['charge','slam','blast','brood','slam','charge','blast'];
+    let name=moves[b.rkTurn++%moves.length];
+    if(name==='slam'&&d>135)name=this.clear(p,b)?'blast':'charge';
+    if(name==='blast'&&!this.clear(p,b))name='charge';
+    b.angle=aim(b,p);b.face=Math.cos(b.angle)<0?-1:1;
+    const secs={charge:.95,slam:.87,blast:1.25,brood:.82}[name];
+    this.rkSetMode(b,name,secs*(rage?.82:1));
+    b.rkReach=name==='slam'?105:287;
+    if(name==='charge'){
+      b.rkReach=0;b.aimAtWell=false;
+      for(let i=0;i<=395;i+=4){
+        const nx=b.x+Math.cos(b.angle)*i,ny=b.y+Math.sin(b.angle)*i;
+        if(this.rkInWell(b,nx,ny,b.r)){b.aimAtWell=true;break;}
+        if(this.blocked(nx,ny,b.r))break;
+        b.rkReach=i;
+      }
+    }
+    this.sound(name==='brood'?'rat':'warn');
+  }
+
+  ratKingStartDeath(b){
+    if(b.rkMode==='death')return;
+    b.hp=0;b.rkMode='death';b.rkTime=0;b.rkDur=2.1;b.burst=[];
+    this.shake=6;this.sound('bossdown');this.bolts=[];
+    this.enemies.forEach(o=>{if(o.temporary)o.hp=0;});
+    this.scatter(b,90,['#e38aff','#8342f0','#f7dbff','#ffdb65'],160,55);
+    for(let i=0;i<180;i++){
+      const a=rand(0,tau),sp=rand(85,320);
+      b.burst.push({vx:sp*Math.cos(a),vy:sp*Math.sin(a)*.78,delay:rand(0,.7),size:rand(.52,1.1)});
+    }
+    // Award JJ spoils immediately into campaign so cloud/local save records them
+    this.p.gold+=150;this.p.runGold+=150;this.p.cloth=Math.min(this.maxStack(),this.p.cloth+3);
+    this.campaign.coins=this.p.gold;this.campaign.cloth=this.p.cloth;
+    this.campaign.crownOfWhispers=true;this.campaign.portalKey=true;
+    this.campaign.trinkets.crown_of_whispers=1;
+    this.ratKingSpoils=true;
+    this.bossDown={name:b.name,cache:['Crown of Whispers','Brass Portal Key','3 Bandages'],coins:150,xp:b.xp||180};
+    this.word(b,'KING DEFEATED','#ffe179',2.2,100);
+  }
+
+  ratKingAI(b,dt){
+    b.clock=(b.clock||0)+dt;
+    b.flash=Math.max(0,(b.flash||0)-dt);
+    b.trail=(b.trail||[]).filter(v=>(v.life-=dt)>0);
+    if(b.pulse&&(b.pulse.time+=dt)>.44)b.pulse=null;
+    if(b.rkMode==='death'){
+      b.rkTime+=dt;
+      if(b.rkTime>=b.rkDur&&!this.ending){
+        this.finish='won';this.ending=.25;this.applyLevelVictoryRewards();
+      }
+      return;
+    }
+    if(b.rkMode==='break'){
+      b.rkTime+=dt;
+      if(b.rkTime>=b.rkDur)this.rkSetMode(b,'stalk',.35);
+      return;
+    }
+    if(!this.p.hp)return;
+    const p=this.p,d=dist(b,p),a=aim(b,p),rage=b.rkPhase===2;
+    b.rkTime+=dt;
+
+    if(b.rkMode==='dash'){
+      const speed=rage?530:433,dx=Math.cos(b.angle),dy=Math.sin(b.angle);
+      const nx=b.x+dx*speed*dt,ny=b.y+dy*speed*dt;
+      if(this.rkInWell(b,nx,ny,b.r)){
+        if(b.rkPhase===1){
+          this.ratKingShatter(b);
+          this.ratKingStun(b,2.4,'Armor shattered & stunned!');
+        }else{
+          this.ratKingStun(b,2.35,'Well crash! Stunned!');
+        }
+        this.scatter(b.wellCenter,38,['#e38aff','#ffda82','#f7dbff'],134,24);
+        return;
+      }
+      if(this.blocked(nx,ny,b.r)||b.rkTime>b.rkDur){
+        this.rkSetMode(b,'rest',.7);this.sound('tremor');this.shake=3;return;
+      }
+      if(!b.trail.length||dist(b,b.trail[b.trail.length-1])>13)b.trail.push({x:b.x,y:b.y,life:.61,seed:rand(0,6)});
+      b.x=nx;b.y=ny;
+      if(d<45&&!b.rammed&&this.clear(b,p)){b.rammed=true;this.damage(3,b.angle,false);}
+      return;
+    }
+
+    if(b.rkMode==='recoil'){
+      const k=Math.min(1,b.rkTime/Math.max(.01,b.rkDur));
+      b.x=b.from.x+(b.to.x-b.from.x)*k;b.y=b.from.y+(b.to.y-b.from.y)*k;
+      if(k>=1){this.shake=2;this.rkSetMode(b,'stalk',.63);}
+      return;
+    }
+
+    if(b.rkMode==='stunned'&&b.recoil&&b.rkTime>=b.rkDur){
+      b.recoil=false;
+      const outward=aim(b.wellCenter,b);
+      for(const shift of [0,1,-1,.5,-.5,1.4,-1.4]){
+        const ang=outward+shift;
+        const to={x:b.x+Math.cos(ang)*106,y:b.y+Math.sin(ang)*106};
+        if(!this.blocked(to.x,to.y,b.r)&&this.clear(b,to,b.r)){
+          b.from={x:b.x,y:b.y};b.to=to;this.rkSetMode(b,'recoil',.44);this.sound('swing');return;
+        }
+      }
+    }
+
+    if(d<44&&this.clear(b,p))this.displace(p,a,Math.min(44-d,110*dt));
+
+    if(b.rkMode==='stalk'){
+      b.angle=a;b.face=Math.cos(a)<0?-1:1;
+      if(d>72){
+        this.displace(b,a,dt*(rage?105:74));b.step+=dt*7;b.moving=true;
+      }else b.moving=false;
+      if(b.rkTime>=b.rkDur)this.ratKingWindup(b);
+      return;
+    }
+
+    if(b.rkTime<b.rkDur)return;
+    if(b.rkMode==='rest'||b.rkMode==='stunned'){this.rkSetMode(b,'stalk',rage?.63:.96);return;}
+    if(b.rkMode==='charge'){
+      this.rkSetMode(b,'dash',395/(rage?530:433));b.rammed=false;this.sound('swing');return;
+    }
+    if(b.rkMode==='brood')this.ratKingSummon(b);
+    if(b.rkMode==='slam'||b.rkMode==='blast'){
+      const mind=b.rkMode==='blast';
+      b.pulse={x:b.x,y:b.y,mind,a:b.angle,time:0,r:b.rkReach};
+      this.sound(mind?'bolt':'tremor');this.shake=mind?3:5;
+      if(d<b.rkReach+6&&(!mind||Math.abs(turn(b.angle,a))<.58)&&this.clear(b,p)&&p.inv<=0){
+        this.damage(mind?2:3,a,mind);
+        if(mind&&p.hp>0)this.word(p,'Psychic shock!','#efd5ff',.7,68);
+      }
+    }
+    this.rkSetMode(b,'rest',rage?.48:.79);
+  }
+
+  menderAI(e,dt){
+    const b=this.boss;
+    if(!b||b.hp<=0||b.rkMode==='death'){e.hp=0;return;}
+    e.flash=Math.max(0,(e.flash||0)-dt);e.stun=Math.max(0,(e.stun||0)-dt);
+    if(e.stun>0)return;
+    if(dist(e,b)<36){
+      e.hp=0;
+      const gain=Math.min(3,Math.max(0,b.max-b.hp));
+      if(gain>0){b.hp+=gain;this.word(b,'+'+gain+' HP','#81ffb8',.9,98);this.sound('heal');}
+      this.scatter(b,16,['#9cffac','#b669ff'],89,36);
+      return;
+    }
+    const a=aim(e,b);e.face=Math.cos(a)<0?-1:1;e.moving=true;e.step+=dt*10;
+    this.displace(e,a,dt*54);
+  }
+
   bossAI(e,dt){
+    if(e.kind==='rat_king')return this.ratKingAI(e,dt);
     const p=this.p;
     e.flash-=dt;e.inv=Math.max(0,e.inv-dt);e.reveal=Math.max(0,e.reveal-dt);e.slow=Math.max(0,(e.slow||0)-dt);
     this.slide(e,e.kx*dt,e.ky*dt);e.kx*=Math.exp(-12*dt);e.ky*=Math.exp(-12*dt);
@@ -602,9 +908,13 @@ class Ward{
     }
   }
 
-  damage(n,a){
+  damage(n,a,psychic=false){
     let p=this.p;
     if(p.inv>0||p.hp<=0||this.ending)return;
+    if(psychic&&this.campaign&&this.campaign.crownOfWhispers){
+      n=Math.ceil(n/2);
+      this.word(p,'Crown halves psychic!','#e4b8ff',.95,78);
+    }
     this.lastCombatT=this.t;
     if(this.stoneWard>0&&n>1){
       n=Math.max(1,n-1);
@@ -624,6 +934,15 @@ class Ward{
   hurtEnemy(e,dmg,dir,knock=123,stunExtra=0,slowExtra=0){
     if(e.hp<=0)return;
     if(e.isBoss&&e.inv>0)return;
+    if(e.kind==='rat_king'){
+      if(e.rkMode==='death'||e.rkMode==='break')return;
+      if(e.rkMode==='stunned')dmg=Math.max(dmg+1,dmg*2);
+      e.hp=Math.max(0,e.hp-dmg);e.flash=.128;this.lastCombatT=this.t;
+      this.sound('hit');this.scatter(e,11,['#ffda73','#ff7131','#fffbd4'],92,42);
+      if(e.hp<=0){this.ratKingStartDeath(e);return;}
+      if(e.rkPhase===1&&e.hp<=e.max/2)this.ratKingShatter(e);
+      return;
+    }
     e.hp-=dmg;e.flash=.128;
     this.lastCombatT=this.t;
     const isHeavy=e.isBoss||e.type==='tough'||e.type==='bone'||e.type==='ooze';
@@ -880,6 +1199,7 @@ class Ward{
 
   enemy(e,dt){
     if(e.isBoss)return this.bossAI(e,dt);
+    if(e.healer)return this.menderAI(e,dt);
     let p=this.p;
     let d=dist(e,p),a=aim(e,p),los=d<320&&this.clear(e,p,4);
     const ranged=e.style==='ranged',swarm=e.style==='swarm',heavy=e.type==='tough'||e.type==='bone'||e.type==='ooze';
@@ -982,7 +1302,8 @@ class Ward{
     this.player(dt,input);
     const p=this.p;
     for(let comp of this.companions)this.updateCompanion(comp,dt);
-    for(let e of this.enemies)if(e.hp>0)this.enemy(e,dt);
+    this.updateMap1Progression(dt,input);
+    for(let e of this.enemies)if(e.hp>0||(e.kind==='rat_king'&&e.rkMode==='death'))this.enemy(e,dt);
     this.updateRift(dt);
     this.updateHazards(dt);
     for(let f of this.bolts){

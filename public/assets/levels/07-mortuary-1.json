@@ -1,10 +1,10 @@
 {
   "id": "07-mortuary-1",
   "order": 7,
-  "region": "SIGIL · MORTUARY",
+  "region": "SIGIL \u00b7 MORTUARY",
   "title": "The Mortuary: Receiving Halls",
   "subtitle": "Disguised as Dustmen among the dead",
-  "introText": "Disguised as Dustmen, the party slips through the Mortuary receiving halls past silent guardians and bone constructs.",
+  "introText": "Following the Rat King's brass portal key ('Meet at the Mortuary's back gate at the third bell'), the party slips into the Mortuary receiving halls disguised as Dustmen.",
   "winTitle": "Receiving halls cleared",
   "winStory": "The halls are clear. Factoral Vesper's ledger lies somewhere deeper inside.",
   "loseTitle": "Kaldreth fell",

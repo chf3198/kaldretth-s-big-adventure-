@@ -417,7 +417,8 @@
     E(22,20,2,2,gold);P(20,20,gold);P(24,20,gold);P(22,18,gold);P(22,22,gold);P(22,20,'#0a140a');
     [[1,30],[42,32],[3,40],[40,42]].forEach(([x,y],i)=>{const yy=y-(i+f)%2*3;P(x,yy,grn);P(x+1,yy+1,'#4a9a30')});
   });
-  const bossDefs={necromancer:[42,1.75],terista:[42,1.75],ooze:[40,1.85],otyugh:[42,1.85],slaad:[44,1.75],hezrou:[46,1.75],stalker:[44,1.75],husk:[48,1.65]};
+  B.rat_king=f=>boss(44,44,(g,P,R,E,L)=>{const rb='#302039',dk='#1b1229',lt='#64516c',gd='#e89632',pk='#fc1aa0',pu='#9339db';E(22,30,15,12,dk);E(22,26,13,10,rb);E(22,15,9,8,lt);E(15,10,3,3,'#d3547c');E(29,10,3,3,'#d3547c');P(19,14,pk);P(25,14,pk);R(16,5,12,4,gd);P(18,4,'#ffdb65');P(22,3,'#eb76ff');P(26,4,'#ffdb65');E(22,24,4,4,pu);R(7,20+f,5,10,rb);R(32,20-f,5,10,rb);});
+  const bossDefs={rat_king:[44,1.8],necromancer:[42,1.75],terista:[42,1.75],ooze:[40,1.85],otyugh:[42,1.85],slaad:[44,1.75],hezrou:[46,1.75],stalker:[44,1.75],husk:[48,1.65]};
   for(const [id,[h,scale]] of Object.entries(bossDefs)){
     for(const f of [0,1]){const a=B[id](f);pics['boss_'+id+f]=a}
     const a0=pics['boss_'+id+'0'];

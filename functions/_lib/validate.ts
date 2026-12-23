@@ -283,6 +283,8 @@ export function validateSaveSnapshot(
     maxCompanionSlots: typeof rawCamp.maxCompanionSlots === "number" && Number.isInteger(rawCamp.maxCompanionSlots) && rawCamp.maxCompanionSlots >= 1 && rawCamp.maxCompanionSlots <= 3 ? rawCamp.maxCompanionSlots : 1,
     upgrades: cleanNumMap(rawCamp.upgrades, 30),
     trinkets: cleanNumMap(rawCamp.trinkets, 30),
+    crownOfWhispers: Boolean(rawCamp.crownOfWhispers),
+    portalKey: Boolean(rawCamp.portalKey),
     // Buff consumables (haste, might, ward...). Optional: saves from before the quick-action bar have none.
     items: cleanNumMap(rawCamp.items, 12),
     ai: cleanAiState(rawCamp.ai),

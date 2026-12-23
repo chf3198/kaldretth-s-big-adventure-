@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#080b17">
 <meta name="description" content="An original 16-bit Planescape adventure in Sigil. Draw your sword, recruit companions, trade in taverns, and explore modular levels.">
 <title>Kaldreth's Big Adventure</title>
-<link rel="stylesheet" href="/assets/css/game.css?v=mod7">
-<link rel="stylesheet" href="/assets/css/cloud.css?v=mod7">
-<link rel="stylesheet" href="/assets/css/ai.css?v=mod7">
+<link rel="stylesheet" href="/assets/css/game.css?v=mod8">
+<link rel="stylesheet" href="/assets/css/cloud.css?v=mod8">
+<link rel="stylesheet" href="/assets/css/ai.css?v=mod8">
 </head>
 <body>
 <main id="game" class="title">
@@ -38,8 +38,9 @@
       </div>
       <div id="partyHud" hidden></div>
       <div id="buffChips" hidden aria-live="polite"></div>
+      <div id="crownBadge" hidden title="Crown of Whispers equipped: Psychic damage is halved"><i id="crownHudIcon"></i><span>Crown of Whispers</span></div>
     </div>
-    <div id="bossBar" hidden aria-live="polite"><div class="boss-names"><strong id="bossName"></strong><small id="bossTitle"></small><em id="bossPhase"></em></div><div class="boss-track"><div id="bossFill"></div></div></div>
+    <div id="bossBar" hidden aria-live="polite"><div class="boss-names"><strong id="bossName"></strong><small id="bossTitle"></small><em id="bossPhase"></em></div><div class="boss-track"><div id="bossFill"></div></div><span id="bossIntent" class="boss-intent"></span></div>
     <div id="quick" role="toolbar" aria-label="Quick actions: bandage and buffs (keys 1 to 4)"></div>
     <button id="progress" title="View map and objectives (M)" aria-label="View map and objectives">
       <span><i data-art="skull"></i><b id="kills">0/9</b></span>
@@ -97,6 +98,12 @@
         </div>
       </div>
       <div id="result" hidden>
+        <div id="ratKingSpoils" hidden>
+          <div class="rk-prize"><i data-art="coin"></i>150 gold &nbsp; <i data-art="wrap"></i>3 bandages</div>
+          <div class="rk-relic"><i id="crownSpoilIcon"></i><div><b>Crown of Whispers</b><span>Equipped. Psychic damage is halved.</span></div></div>
+          <div class="rk-relic"><i id="keyArt"></i><div><b>Brass portal key</b><span>You recognize the handwriting on its tag.</span></div></div>
+          <p class="rk-inscription">“Meet at the Mortuary’s back gate at the third bell.”</p>
+        </div>
         <p id="story"></p>
         <div id="unlockNotices" hidden></div>
         <div class="totals">
@@ -128,18 +135,19 @@
     </section>
   </div>
 </main>
-<script src="/assets/js/logo.js?v=mod7"></script>
-<script src="/assets/js/art.js?v=mod7"></script>
-<script src="/assets/js/art2.js?v=mod7"></script>
-<script src="/assets/js/audio.js?v=mod7"></script>
-<script src="/assets/js/levels.js?v=mod7"></script>
-<script src="/assets/js/ward.js?v=mod7"></script>
-<script src="/assets/js/biome_art.js?v=mod7"></script>
-<script src="/assets/js/biome_props.js?v=mod7"></script>
-<script src="/assets/js/scene.js?v=mod7"></script>
-<script src="/assets/js/cloud.js?v=mod7"></script>
-<script src="/assets/js/ai_offline.js?v=mod7"></script>
-<script src="/assets/js/ai.js?v=mod7"></script>
-<script src="/assets/js/main.js?v=mod7"></script>
+<script src="/assets/js/logo.js?v=mod8"></script>
+<script src="/assets/js/art.js?v=mod8"></script>
+<script src="/assets/js/art2.js?v=mod8"></script>
+<script src="/assets/js/jj_art.js?v=mod8"></script>
+<script src="/assets/js/audio.js?v=mod8"></script>
+<script src="/assets/js/levels.js?v=mod8"></script>
+<script src="/assets/js/ward.js?v=mod8"></script>
+<script src="/assets/js/biome_art.js?v=mod8"></script>
+<script src="/assets/js/biome_props.js?v=mod8"></script>
+<script src="/assets/js/scene.js?v=mod8"></script>
+<script src="/assets/js/cloud.js?v=mod8"></script>
+<script src="/assets/js/ai_offline.js?v=mod8"></script>
+<script src="/assets/js/ai.js?v=mod8"></script>
+<script src="/assets/js/main.js?v=mod8"></script>
 </body>
 </html>

@@ -28,7 +28,7 @@
     {
       "id": "02-hive-ward-2",
       "order": 2,
-      "title": "Hive Ward: Grimblade Alley",
+      "title": "Hive Ward: The Old Well",
       "file": "/assets/levels/02-hive-ward-2.json"
     },
     {
@@ -211,10 +211,10 @@
     {
       "id": "dargath",
       "name": "Dar'gath",
-      "title": "Gith Monk",
+      "title": "Githyanki Lancer \u00b7 Monk",
       "sprite": "comp_dargath",
       "color": "#ffd166",
-      "abilityName": "Flurry of Blows",
+      "abilityName": "Lance Interrupt & Stunning Strike",
       "abilityDesc": "Dashes in with rapid monk strikes that stun and knock back enemies. Scales with Party Level.",
       "upgradeId": "dargath_manual",
       "upgradeName": "Githzerai Kata Scroll",
@@ -225,7 +225,8 @@
       "baseCooldown": 2,
       "minCooldown": 1.05,
       "baseDamage": 1,
-      "boltColor": "#ffd166"
+      "boltColor": "#ffd166",
+      "desc": "A disciplined githyanki wielding a double-ended steel lance. Lunges to trigger Lance Interrupt against boss Psychic Blasts."
     },
     {
       "id": "thorne",
@@ -550,6 +551,12 @@
       "name": "Crystalline Shard",
       "value": 44,
       "desc": "A shard of crystal from the ancient tomb."
+    },
+    "crown_of_whispers": {
+      "id": "crown_of_whispers",
+      "name": "Crown of Whispers",
+      "desc": "Equipped. Psychic damage is halved.",
+      "rarity": "unique"
     }
   },
   "shopCatalog": {
@@ -789,6 +796,7 @@
     ]
   },
   "bossMaps": [
+    2,
     4,
     6,
     10,

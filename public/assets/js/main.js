@@ -142,20 +142,27 @@
      if(performance.now()>bossWonUntil){bar.hidden=true;return;}
      bar.hidden=false;bar.classList.add('won');
      $('bossName').textContent='VICTORY';$('bossTitle').textContent=ward.bossDown.name+' defeated · '+ward.bossDown.coins+' coins · '+ward.bossDown.xp+' XP';
-     $('bossPhase').textContent='';$('bossFill').style.width='0%';return;
+     $('bossPhase').textContent='';$('bossFill').style.width='0%';if($('bossIntent')){$('bossIntent').textContent='';$('bossIntent').hidden=true;}return;
    }
    bossWonUntil=0;
-   if(!b.wake&&!b.act){bar.hidden=true;return;}
+   if(b.kind!=='rat_king'&&!b.wake&&!b.act){bar.hidden=true;return;}
    bar.hidden=false;bar.classList.remove('won');
    $('bossName').textContent=b.name;$('bossTitle').textContent=b.title||'';
-   $('bossPhase').textContent='Phase '+(b.phaseIdx+1)+'/'+b.phases.length;
+   $('bossPhase').textContent=b.kind==='rat_king'?(b.rkPhase===2?'Phase II · Exposed':'Phase I · Armored'):('Phase '+(b.phaseIdx+1)+'/'+b.phases.length);
    $('bossFill').style.width=Math.max(0,Math.round(100*b.hp/b.max))+'%';
+   const intentEl=$('bossIntent');
+   if(intentEl){const it=ward.bossIntent?ward.bossIntent():'';intentEl.textContent=it;intentEl.hidden=!it;}
    bar.classList.toggle('shield',b.inv>0);
  }
 
  /* ---------- boss cut-scene overlay ---------- */
  let cs=null;
  function portraitFor(line,lvl){
+   if(line.portrait){
+     const img=document.createElement('img');
+     img.src=line.portrait;img.alt=line.speaker||'';img.className='cs-custom-art';
+     return img;
+   }
    const spr=line.who==='boss'?(lvl.boss.sprite||('boss_'+lvl.boss.id)):null;
    let name=spr;
    if(line.who==='party'){
@@ -175,7 +182,7 @@
    cs={lvl,i:0,chars:0,full:false,done:false,lines};
    if(typeof AI!=='undefined'&&lvl.boss){
      // Companion-aware AI taunt: instant offline line now, swapped for the live one if it lands before it is read.
-     const t=AI.taunt(lvl),line={speaker:lvl.boss.name,who:'boss',text:t.first.text};
+     const t=AI.taunt(lvl),line={speaker:lvl.boss.name,who:'boss',portrait:lvl.boss.kind==='rat_king'?'/assets/img/jj-rat-king.webp':undefined,text:t.first.text};
      const at=lines.length&&lines[lines.length-1].who==='party'?lines.length-1:lines.length;
      lines.splice(at,0,line);
      t.live.then(d=>{if(d&&d.text&&cs&&cs.lines===lines&&cs.i<lines.indexOf(line))line.text=d.text;}).catch(()=>{});
@@ -463,6 +470,14 @@
      document.querySelector('.mission').textContent=goals.length?(goals.join(' and ')+' to clear '+(lvl?lvl.title:'this area')+'.'):'Area cleared!';
    }
    if(end&&ward){
+     const rkSp=$('ratKingSpoils');
+     if(rkSp){
+       rkSp.hidden=!(won&&ward.ratKingSpoils);
+       if(!rkSp.hidden&&typeof Art!=='undefined'&&Art.pics){
+         if($('crownSpoilIcon')&&Art.pics.circlet)Art.set($('crownSpoilIcon'),'circlet');
+         if($('keyArt')&&Art.pics.portal)Art.set($('keyArt'),'portal');
+       }
+     }
      $('story').textContent=won?(lvl&&lvl.winStory?lvl.winStory:'Area cleared!'):(lvl&&lvl.loseStory?lvl.loseStory:'Try stepping aside when an enemy prepares to strike.');
      const notices=$('unlockNotices');
      notices.textContent='';

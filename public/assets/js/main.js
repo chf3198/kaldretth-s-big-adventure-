@@ -928,7 +928,7 @@
    difficulty:(campaign&&campaign.difficulty)||'standard',
    mode,
    dialog,
-   player:ward&&ward.p?{lv:campaign?Levels.levelForXp(campaign.xp||0):1,xp:campaign?campaign.xp||0:0,hp:ward.p.hp,maxHp:ward.p.maxHp,down:Boolean(ward.playerDown),x:Math.round(ward.p.x),y:Math.round(ward.p.y),gold:ward.p.gold,cloth:ward.p.cloth,kills:ward.p.kills,looted:ward.p.looted}:null,
+   player:ward&&ward.p?{lv:(campaign&&campaign.partyLevel)||1,xp:campaign?campaign.xp||0:0,hp:ward.p.hp,maxHp:ward.p.maxHp,down:Boolean(ward.playerDown),x:Math.round(ward.p.x),y:Math.round(ward.p.y),gold:ward.p.gold,cloth:ward.p.cloth,kills:ward.p.kills,looted:ward.p.looted}:null,
    companions:ward&&ward.companions?ward.companions.map(c=>c.id+':'+(c.downed?'DOWN':c.hp+'/'+c.maxHp)):[],
    secUnit:ward&&ward.secUnit?(ward.secUnit.offline?'SCRAP':ward.secUnit.hp+'/'+ward.secUnit.maxHp):null,
    enemiesAlive:ward&&ward.enemies?ward.enemies.filter(e=>e.hp>0).length:0,

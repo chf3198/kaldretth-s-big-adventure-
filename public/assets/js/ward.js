@@ -2153,12 +2153,12 @@ class Ward{
     }
     if(this.vitalsDirty){this.vitSaveT=(this.vitSaveT||0)+dt;if(this.vitSaveT>1.5){this.vitSaveT=0;this.saveCompVitals();}}
   }
-  // mod20: broken SecUnit in combat can only be repaired by Cog.
+  // mod21: broken SecUnit can't be repaired by anyone (not even Cog's 1-minute Mending) until combat ends.
   secLockedInCombat(u){return Boolean(u&&u.isSec&&u.offline&&this.inCombat());}
-  secLockMsg(){const m='Broken scrap — only Cog can repair SecUnit in combat!';this.note(m,2);if(this.secUnit)this.word(this.secUnit,'Only Cog can repair!','#ffbe7a',1.4,40);this.sound('warn');}
+  secLockMsg(){const m="Broken scrap — SecUnit can't be repaired until combat ends (1-min Mending)!";this.note(m,2);if(this.secUnit)this.word(this.secUnit,'No repairs in combat!','#ffbe7a',1.4,40);this.sound('warn');}
   reviveCompanion(u,hp,source){
     if(!u)return false;
-    if(this.secLockedInCombat(u)&&source!=='Cog Mending')return false;
+    if(this.secLockedInCombat(u))return false;
     if(u.isSec){u.offline=false;}
     else if(!u.downed&&u.hp>0)return false;
     u.downed=false;u.stabilized=false;u.critical=false;u.dsS=u.dsF=0;u.inv=1.0;
@@ -2370,8 +2370,9 @@ class Ward{
       }
     }else if(role==='fixer'){ // Cog: Mending / Repair on SecUnit
       const su=this.secUnit;
-      if(su&&comp.aidCd<=0&&(su.offline||su.hp<su.maxHp)){
-        const combat=this.inCombat();
+      // mod21: Mending takes 1 minute in 5e, so Cog only mends SecUnit out of combat.
+      if(su&&comp.aidCd<=0&&(su.offline||su.hp<su.maxHp)&&!this.inCombat()){
+        const combat=false;
         if(su.offline){
           su.repairT=(su.repairT||0)+0; // progress below
         }

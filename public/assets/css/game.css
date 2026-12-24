@@ -332,3 +332,17 @@ kbd{font:inherit;color:#ffcd7a;font-size:.92em;border:2px solid #626379;box-shad
 /* mod19: phone downed banner sits in the lower lane above the message banner, clear of objectives and roll pills */
 .mobile .player-down{top:auto;bottom:calc(var(--bottom) + 176px)}
 .mobile #hud:has(#compChips .comp-chip:nth-child(3)) .player-down{top:auto;bottom:calc(var(--bottom) + 176px)}
+
+/* ---------- mod22: narrow-phone top HUD anti-clip (keep #status clear of top-right nav buttons on 360-412px) ---------- */
+@media (max-width:590px){
+  nav{gap:5px}
+  nav .square{width:36px;padding:6px}
+  #status{max-width:calc(100vw - var(--left) - var(--right) - 124px);padding:.3em .42em .24em}
+  #hp{gap:.08em}
+  #hp canvas{width:1.02em;height:1.02em}
+  .resources{margin:.18em 0 0;gap:3px 6px;flex-wrap:wrap;justify-content:flex-start;font-size:.76em}
+  .resources span,.resources button{gap:.2em}
+  .resources i{width:1.12em;height:1.12em}
+  .diff-badge{padding:1px 4px;font-size:.82em}
+  .char-btn{padding:1px 5px;font-size:.84em}
+}

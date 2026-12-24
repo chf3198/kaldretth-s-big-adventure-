@@ -375,7 +375,7 @@ class Ward{
         else this.campaign.activeCompanions[0]='dargath';
       }
       this.syncCompanions();
-    this.initRpgFeatures(levelData);
+      if(typeof Telemetry!=='undefined')Telemetry.crumb('recruit',"Dar'gath joined on Map 1",{x:Math.round(p.x),y:Math.round(p.y)});
       this.sound('chest');
       this.word(p,"Dar'gath joined!",'#8cf3ff',1.8,66);
       this.note("Dar'gath joined with his double-ended lance! Head to the brass door.",2.8);
@@ -1839,6 +1839,7 @@ class Ward{
   }
 
   triggerTrapEffect(src,label,dc,saveKind,condId,dmg){
+    if(typeof Telemetry!=='undefined')Telemetry.crumb('trap',label,{dc,save:saveKind,cond:condId});
     if(typeof RPG5E==='undefined')return;
     const roll=RPG5E.rollCheck(this.campaign,saveKind,dc,saveKind+' Save');
     this.pushRoll(roll);
@@ -2088,6 +2089,7 @@ class Ward{
     return true;
   }
   downCompanion(u){
+    if(typeof Telemetry!=='undefined')Telemetry.crumb('combat_down',(u.isSec?'SecUnit':u.id)+' downed');
     u.hp=0;this.vitalsDirty=true;
     if(u.isSec){
       u.offline=true;u.repairT=0;
@@ -2157,6 +2159,7 @@ class Ward{
   secLockedInCombat(u){return Boolean(u&&u.isSec&&u.offline&&this.inCombat());}
   secLockMsg(){const m="Broken scrap — SecUnit can't be repaired until combat ends (1-min Mending)!";this.note(m,2);if(this.secUnit)this.word(this.secUnit,'No repairs in combat!','#ffbe7a',1.4,40);this.sound('warn');}
   reviveCompanion(u,hp,source){
+    if(typeof Telemetry!=='undefined')Telemetry.crumb('revive',(u.isSec?'SecUnit':u.id)+' revived',{hp,source});
     if(!u)return false;
     if(this.secLockedInCombat(u))return false;
     if(u.isSec){u.offline=false;}
@@ -2476,6 +2479,7 @@ class Ward{
     if(reason)this.note(reason,2);
   }
   revivePlayer(hp,source,byName){
+    if(typeof Telemetry!=='undefined')Telemetry.crumb('revive','Kaldreth revived',{hp,source,by:byName});
     const p=this.p;
     p.downed=false;p.dsS=0;p.dsF=0;
     p.hp=Math.max(1,Math.min(p.maxHp,Math.round(hp)));

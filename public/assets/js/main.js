@@ -498,7 +498,8 @@
  }
 
  function overlay(type){
-   dialog=type;reset();shade.hidden=!type;
+   dialog=type;
+   if(typeof Telemetry!=='undefined'&&type)Telemetry.crumb('overlay','open '+type,{mode});reset();shade.hidden=!type;
    if(type&&typeof AI!=='undefined')AI.hideStrip();
    if(type){if($('rollPill'))$('rollPill').hidden=true;if($('specBar'))$('specBar').hidden=true;}
    $('home').inert=!!type;$('hud').inert=!!type;document.querySelector('nav').inert=!!type;
@@ -685,9 +686,11 @@
      // mod7: a boss cut-scene plays once per boss map; after it was watched or skipped, repeat visits go straight to the fight.
      const cutsceneMap=Boolean(lvl.isBossMap&&lvl.cutscene&&lvl.boss&&fresh&&!cutsceneSeen(lvl.id));
      if(cutsceneMap)startCutscene(lvl);
+     if(typeof Telemetry!=='undefined')Telemetry.crumb('map_load',lvl.id||'map',{order:lvl.order||1,diff:campaign.difficulty||'standard',resumed:Boolean(resumeSnap)});
      if(typeof AI!=='undefined')AI.onMapStart(lvl,cutsceneMap);
    }catch(err){
      console.error(err);
+     if(typeof Telemetry!=='undefined')Telemetry.captureError(err,'js_error',{phase:'startLevel',levelIndex});
      $('begin').querySelector('span').textContent='Retry';
    }finally{
      waiting=false;
@@ -866,22 +869,30 @@
    }
    if(ward.ready){
      mode='end';Score.damp(true);Score.fx(ward.finish==='won'?'win':'fail');
+     if(typeof Telemetry!=='undefined')Telemetry.crumb('mode_change','end:'+ward.finish,{kills:ward.p.kills,looted:ward.p.looted});
      syncTitleTavernBtn();
      overlay(ward.finish);
      if(typeof Cloud!=='undefined')Cloud.onRunEnd(ward);
    }
  }
  function frame(now){
-    let dt=Math.min(.09,(now-last)/1000);last=now;
-    if(mode==='title'){if(now-clicked>32){scene.title(now/1000);clicked=now;}}
-    else if(mode==='cutscene'){csTick(dt);scene.world(ward,touch);}
-    else if(mode==='play'){
-      acc+=Math.max(0,dt);
-      while(acc>=1/90&&mode==='play'){acc-=1/90;update(1/90);}
-      hud();scene.world(ward,touch);syncDoorBtn();
-      if(typeof AI!=='undefined'){AI.tick();bountyHud();}
-    }
     requestAnimationFrame(frame);
+    const rawDtMs=last?now-last:0;
+    let dt=Math.min(.09,Math.max(0,rawDtMs)/1000);last=now;
+    if(typeof Telemetry!=='undefined')Telemetry.heartbeat(mode,rawDtMs);
+    try{
+      if(mode==='title'){if(now-clicked>32){scene.title(now/1000);clicked=now;}}
+      else if(mode==='cutscene'){csTick(dt);scene.world(ward,touch);}
+      else if(mode==='play'){
+        acc+=Math.max(0,dt);
+        while(acc>=1/90&&mode==='play'){acc-=1/90;update(1/90);}
+        hud();scene.world(ward,touch);syncDoorBtn();
+        if(typeof AI!=='undefined'){AI.tick();bountyHud();}
+      }
+    }catch(err){
+      console.error('Game loop error:',err);
+      if(typeof Telemetry!=='undefined')Telemetry.captureError(err,'raf_tick');
+    }
  }
 
  // Preload manifest & any saved local campaign
@@ -912,5 +923,15 @@
    levelTitleById:(id)=>{const m=Levels.getManifest();const l=m&&m.levels&&m.levels.find(x=>x.id===id);return l?l.title:'';}
  });
  if(/[?&]qa=1/.test(location.search))window.__qa={AI:typeof AI!=='undefined'?AI:null,RPG5E:typeof RPG5E!=='undefined'?RPG5E:null,RPGUI:typeof RPGUI!=='undefined'?RPGUI:null,overlay,switchDifficulty,start:(i,s)=>startLevel(i,s),get ward(){return ward},get campaign(){return campaign},get mode(){return mode},advance:advanceCutscene,skip:endCutscene,pause,Levels};
+ if(typeof Telemetry!=='undefined')Telemetry.setContextProvider(()=>({
+   map_index:ward&&ward.level?((ward.level.order||1)-1):(campaign?campaign.currentLevelIndex:null),
+   difficulty:(campaign&&campaign.difficulty)||'standard',
+   mode,
+   dialog,
+   player:ward&&ward.p?{lv:campaign?Levels.levelForXp(campaign.xp||0):1,xp:campaign?campaign.xp||0:0,hp:ward.p.hp,maxHp:ward.p.maxHp,down:Boolean(ward.playerDown),x:Math.round(ward.p.x),y:Math.round(ward.p.y),gold:ward.p.gold,cloth:ward.p.cloth,kills:ward.p.kills,looted:ward.p.looted}:null,
+   companions:ward&&ward.companions?ward.companions.map(c=>c.id+':'+(c.downed?'DOWN':c.hp+'/'+c.maxHp)):[],
+   secUnit:ward&&ward.secUnit?(ward.secUnit.offline?'SCRAP':ward.secUnit.hp+'/'+ward.secUnit.maxHp):null,
+   enemiesAlive:ward&&ward.enemies?ward.enemies.filter(e=>e.hp>0).length:0,
+ }));
  if(typeof RPGUI!=='undefined')RPGUI.renderTitleDifficulty(campaign,(id)=>switchDifficulty(id,false));audioState();imageFit();requestAnimationFrame(frame);
 })();

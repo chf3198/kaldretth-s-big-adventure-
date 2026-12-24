@@ -70,12 +70,70 @@
       Art.set($('strike').firstElementChild,open?'chest':'sword');
       $('strike').setAttribute('aria-label',open?'Open chest':'Swing sword');
     }
-    quickHud();bossHud();
+    quickHud();bossHud();compHud();
     if(typeof RPGUI!=='undefined'){RPGUI.updateHud5e(ward);RPGUI.renderSpecialBar(ward,(id)=>{special=id;});}
     if(ward.t>noteEnd)$('banner').hidden=true;
     if(ward.t>locEnd||ward.active)$('location').hidden=true;
     else $('location').style.opacity=limit((locEnd-ward.t)*2,0,1);
  }
+
+ /* ---------- mod17: companion HP chips + contextual Revive pill ---------- */
+ let compChipSig='';
+ const compShortName=(u)=>u.isSec?'SecUnit':(u.def.name==='Thorne Thunderhoof'?'Thorne':u.def.name==='One of Many'?'Many':u.def.name==='Cog & SecUnit'?'Cog':u.def.name);
+ function compUnits(){
+   if(!ward||!ward.compName)return [];
+   const list=(ward.companions||[]).map(c=>({u:c,id:c.id,isSec:false}));
+   if(ward.secUnit)list.push({u:ward.secUnit,id:'secunit',isSec:true});
+   return list;
+ }
+ function compHud(){
+   const box=$('compChips');if(!box)return;
+   const units=compUnits();
+   if(!units.length){if(compChipSig!==''){compChipSig='';box.hidden=true;box.textContent='';}const rp=$('revivePill');if(rp)rp.hidden=true;return;}
+   const sig=units.map(({u,id})=>[id,u.hp,u.maxHp,u.downed?1:0,u.offline?1:0,u.critical?1:0,u.stabilized?1:0,u.temp||0].join(':')).join('|');
+   if(sig!==compChipSig){
+     compChipSig=sig;
+     box.hidden=false;box.textContent='';
+     for(const {u,id,isSec} of units){
+       const down=Boolean(u.downed||u.offline);
+       const b=document.createElement('button');b.type='button';
+       b.className='comp-chip'+(down?' down':'')+(u.critical?' crit':'');
+       b.dataset.id=id;
+       b.style.setProperty('--c',isSec?'#5ce1e6':(u.def.color||'#b48cff'));
+       const nm=document.createElement('span');nm.className='cc-n';nm.textContent=compShortName({...u,isSec});
+       const bar=document.createElement('i');bar.className='cc-bar';
+       const fill=document.createElement('s');fill.style.width=Math.round(100*Math.max(0,u.hp)/Math.max(1,u.maxHp))+'%';bar.appendChild(fill);
+       const hp=document.createElement('em');hp.className='cc-hp';
+       hp.textContent=down?(isSec?'OFF':u.critical?'CRIT':'DOWN'):(u.hp+'/'+u.maxHp);
+       b.append(nm,bar,hp);
+       const injured=down||u.hp<u.maxHp;
+       b.title=down?'Tap to revive '+nm.textContent+' with a bandage (or stand close and press E)':'Tap to share a bandage with '+nm.textContent;
+       b.setAttribute('aria-label',nm.textContent+' '+u.hp+' of '+u.maxHp+' HP'+(down?' downed':''));
+       b.classList.toggle('injured',injured);
+       box.appendChild(b);
+     }
+   }
+   const rp=$('revivePill');
+   if(rp){
+     const dn=ward.downedNear&&ward.p.hp>0&&!ward.ending?ward.downedNear():null;
+     if(!dn){rp.hidden=true;}
+     else{
+       rp.hidden=false;
+       const rc=ward.reviveChannel;
+       const txt=rc&&rc.target===dn?'Reviving '+ward.compName(dn)+'…':(ward.p.cloth>0?'✚ Revive '+ward.compName(dn)+' · Bandage [E]':'✚ Field Revive '+ward.compName(dn)+' [E]');
+       if(rp.textContent!==txt)rp.textContent=txt;
+     }
+   }
+ }
+ $('compChips')&&$('compChips').addEventListener('pointerdown',e=>{
+   const b=e.target.closest('.comp-chip');if(!b||mode!=='play'||!ward)return;
+   e.preventDefault();e.stopPropagation();
+   ward.chipHeal(b.dataset.id);compChipSig='';
+ });
+ $('revivePill')&&$('revivePill').addEventListener('pointerdown',e=>{
+   e.preventDefault();e.stopPropagation();
+   if(mode==='play'&&ward)ward.tryReviveInteract();
+ });
 
  /* ---------- quick-action bar (buff consumables never auto-consume), buff chips, boss bar ---------- */
  let quickBuilt='',quickState={};
@@ -300,13 +358,23 @@
          if(!def)continue;
          const isActive=campaign.activeCompanions.includes(cid);
          const upgRank=(campaign.upgrades&&campaign.upgrades[def.upgradeId])||0;
+         const vit=(campaign.compHp&&campaign.compHp[cid])||null;
+         const hpTag=document.createElement('small');hpTag.className='tavern-hp';
+         hpTag.textContent=!vit?'HP: full (rested)':(vit[1]>0||vit[0]<=0)?'HP: 0 · DOWNED'+(vit[1]===3?' (critical)':'')+' · revived by rest':'HP: '+vit[0]+(isActive?'':' · resting');
+         hpTag.classList.toggle('down',Boolean(vit&&(vit[1]>0||vit[0]<=0)));
          const row=document.createElement('div');row.className='tavern-row'+(isActive?' active-comp':'');
          const icon=Art.portrait(def.sprite,48,44);icon.className='tavern-portrait';
          const info=document.createElement('div');info.className='tavern-info';
          const nm=document.createElement('strong');nm.textContent=def.name+' — '+def.title;
          const ab=document.createElement('small');
          ab.textContent=def.abilityName+' (Tier '+(campaign.partyLevel+upgRank)+(upgRank?' · Upgraded':'')+') — '+def.abilityDesc;
-         info.append(nm,ab);
+         info.append(nm,ab,hpTag);
+         if(cid==='cog'){
+           const sv=(campaign.compHp&&campaign.compHp.secunit)||null;
+           const sec=document.createElement('small');sec.className='tavern-hp';
+           sec.textContent=!sv?'SecUnit HP: full':(sv[1]>0||sv[0]<=0)?'SecUnit: OFFLINE · 0 HP · repaired by rest':'SecUnit HP: '+sv[0];
+           info.appendChild(sec);
+         }
          const btn=document.createElement('button');btn.type='button';
          btn.className='cloud-btn tavern-act';
          btn.textContent=isActive?'Active':'Select';
@@ -527,7 +595,8 @@
  function openMidTavern(){
    if(mode!=='play'||!ward||!ward.door||!ward.level.tavern)return;
    midTavern=ward.level.tavern;
-   tavernReturnTo='mid';tavernStatus='';
+   if(ward.restParty)ward.restParty();
+   tavernReturnTo='mid';tavernStatus=(ward.level.tavern.kind==='camp'?'Camp':'Tavern')+' rest: Kaldreth\'s companions and SecUnit are fully healed.';
    mode='pause';reset();Score.damp(true);Score.fx('door');
    overlay('tavern');
  }
@@ -658,8 +727,8 @@
 
  $('begin').onclick=()=>startNewCampaign();
  $('how').onclick=$('help').onclick=()=>{Score.unlock();Score.fx('menu');overlay('guide');};
- $('tavernTitleBtn').onclick=()=>{Score.unlock();Score.fx('menu');tavernReturnTo='title';overlay('tavern');};
- $('endTavernBtn').onclick=()=>{Score.unlock();Score.fx('menu');tavernReturnTo='end';overlay('tavern');};
+ $('tavernTitleBtn').onclick=()=>{Score.unlock();Score.fx('menu');tavernReturnTo='title';campaign.compHp={};Levels.saveLocalCampaign(campaign);overlay('tavern');};
+ $('endTavernBtn').onclick=()=>{Score.unlock();Score.fx('menu');tavernReturnTo='end';campaign.compHp={};if(ward&&ward.restParty)ward.restParty();Levels.saveLocalCampaign(campaign);overlay('tavern');};
  $('pause').onclick=$('progress').onclick=pause;
  $('close').onclick=back;$('quit').onclick=home;
  $('primary').onclick=()=>{

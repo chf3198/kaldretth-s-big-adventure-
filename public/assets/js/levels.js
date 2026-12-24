@@ -196,6 +196,16 @@ const Levels = (() => {
     c.totalLooted = Math.max(0, Math.floor(Number(raw.totalLooted) || 0));
     c.totalTime = Math.max(0, Number(raw.totalTime) || 0);
     c.completedLevels = Array.isArray(raw.completedLevels) ? [...new Set(raw.completedLevels)] : [];
+    // mod17: companion / SecUnit vitals {id: [hp, state]} (state 0 up, 1 downed, 2 stabilized, 3 critical). Older saves have none = full HP.
+    c.compHp = {};
+    if (raw.compHp && typeof raw.compHp === 'object') {
+      for (const [id, v] of Object.entries(raw.compHp).slice(0, 8)) {
+        if (!/^[a-z0-9-]{1,24}$/.test(id) || !Array.isArray(v)) continue;
+        const hp = Math.max(0, Math.min(99, Math.floor(Number(v[0]) || 0)));
+        const st = [0, 1, 2, 3].includes(v[1]) ? v[1] : 0;
+        c.compHp[id] = [hp, st];
+      }
+    }
     return c;
   }
 

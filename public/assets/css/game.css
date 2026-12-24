@@ -298,3 +298,28 @@ kbd{font:inherit;color:#ffcd7a;font-size:.92em;border:2px solid #626379;box-shad
 .rk-relic span{display:block;color:#ddd8ec;font-size:.82em;line-height:1.25}
 .rk-inscription{margin:8px 0 0;text-align:center;font-style:italic;color:#9cf8ef;font-size:.9em}
 @media (max-width:590px){.boss-intent{font-size:.68em}#crownBadge{font-size:.66em;padding:2px 6px}#csPortrait img.cs-custom-art{max-height:56px}}
+
+/* ---------- mod17: companion HP chips + revive pill ---------- */
+.comp-chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;max-width:230px}
+.comp-chip{--c:#b48cff;pointer-events:auto;display:inline-flex;align-items:center;gap:3px;padding:1px 4px;background:rgba(10,12,22,.66);border:1px solid var(--c);border-radius:3px;color:#f3e9d2;font:700 9px/1.2 monospace;cursor:pointer;text-shadow:1px 1px #050818}
+.comp-chip .cc-bar{display:inline-block;position:relative;width:26px;height:4px;background:#1a1420;border:1px solid #05060c}
+.comp-chip .cc-bar s{display:block;height:100%;background:#6fe08a}
+.comp-chip .cc-hp{font-style:normal;color:#cfe8d2;font-size:8px}
+.comp-chip.down{border-color:#ff6b6b;animation:compPulse 1.1s ease-in-out infinite}
+.comp-chip.down .cc-hp{color:#ffb3a8}
+.comp-chip.crit .cc-hp{color:#ff6b6b}
+@keyframes compPulse{0%,100%{box-shadow:0 0 0 0 #ff6b6b00}50%{box-shadow:0 0 6px 1px #ff6b6b99}}
+.revive-pill{position:absolute;left:50%;bottom:calc(var(--bottom) + 118px);translate:-50% 0;z-index:7;pointer-events:auto;padding:3px 10px;background:rgba(12,20,16,.8);border:1px solid #96ffa5;border-radius:12px;color:#d8ffe4;font:700 11px/1.3 monospace;white-space:nowrap;box-shadow:0 0 8px #96ffa555}
+.mobile .revive-pill{bottom:calc(var(--bottom) + 150px);font-size:10px;padding:3px 8px}
+.tavern-hp{display:block;color:#9fe0ad;font-size:.78em}
+.tavern-hp.down{color:#ff9a8a}
+@media (max-width:590px){.comp-chips{max-width:176px}.comp-chip{font-size:8px;padding:1px 3px}.comp-chip .cc-bar{width:20px}}
+/* mod17: on phones the objectives box sits below the status panel once companion HP chips add a row or two */
+@media (max-width:590px){
+  #hud:has(#compChips:not([hidden])) #progress{top:calc(var(--top) + 124px)}
+  #hud:has(#compChips .comp-chip:nth-child(3)) #progress{top:calc(var(--top) + 140px)}
+}
+@media (max-width:590px){
+  #hud:has(#compChips:not([hidden])) .roll-pill{top:calc(var(--top) + 170px)}
+  #hud:has(#compChips .comp-chip:nth-child(3)) .roll-pill{top:calc(var(--top) + 186px)}
+}

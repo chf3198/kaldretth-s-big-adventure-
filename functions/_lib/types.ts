@@ -143,6 +143,8 @@ export interface SaveSnapshotV2 {
     totalLooted: number;
     totalTime: number;
     completedLevels: string[];
+    /** mod17 companion / SecUnit vitals {id: [hp, state]}. Optional on older saves. */
+    compHp?: Record<string, [number, number]>;
   };
   p: {
     x: number;

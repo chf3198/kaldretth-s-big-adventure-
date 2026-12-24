@@ -159,6 +159,20 @@ function cleanStrArr(v: unknown, maxLen: number): string[] {
 // Campaign bosses carry far more hp than regular enemies (JSON-authored, see docs/LEVEL_AUTHORING_GUIDE.md).
 const MAX_ENEMY_HP = 300;
 
+const COMP_ID_RE = /^[a-z0-9-]{1,24}$/;
+function cleanCompHp(v: unknown): Record<string, [number, number]> {
+  const out: Record<string, [number, number]> = {};
+  if (!v || typeof v !== "object" || Array.isArray(v)) return out;
+  for (const [id, val] of Object.entries(v as Record<string, unknown>).slice(0, 8)) {
+    if (!COMP_ID_RE.test(id) || !Array.isArray(val)) continue;
+    const hp = aiInt(val[0], 0, 99);
+    const st = aiInt(val[1], 0, 3);
+    if (hp === null) continue;
+    out[id] = [hp, st ?? 0];
+  }
+  return out;
+}
+
 function cleanNumMap(v: unknown, maxKeys: number): Record<string, number> {
   const out: Record<string, number> = {};
   if (!v || typeof v !== "object") return out;
@@ -329,6 +343,8 @@ export function validateSaveSnapshot(
     totalLooted: typeof rawCamp.totalLooted === "number" && Number.isInteger(rawCamp.totalLooted) && rawCamp.totalLooted >= 0 ? rawCamp.totalLooted : p.looted,
     totalTime: typeof rawCamp.totalTime === "number" && Number.isFinite(rawCamp.totalTime) && rawCamp.totalTime >= 0 ? Math.round(rawCamp.totalTime * 100) / 100 : Math.round(s.t * 100) / 100,
     completedLevels: cleanStrArr(rawCamp.completedLevels, 50),
+    // mod17: companion / SecUnit vitals {id: [hp, state]}. Optional: older saves have none (companions start at full HP).
+    compHp: cleanCompHp(rawCamp.compHp),
   };
 
   return {

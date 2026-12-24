@@ -180,6 +180,8 @@ class Ward{
     }
     this.playTime=0;
     this.initRpgFeatures(levelData);
+    this.syncSecUnit();
+    this.initPartyVitals(true);
   }
 
   /* ---------- consumables & buffs ---------- */
@@ -209,7 +211,11 @@ class Ward{
     if(have<=0){this.note('No '+def.name+' left: find more in chests or buy at a tavern',1.8);this.sound('warn');return false;}
     if(this.buffs[id]>def.duration*.5){this.note(def.name+' is still active',1.2);return false;}
     this.campaign.items[id]=have-1;this.buffs[id]=def.duration;
-    if(id==='ward')p.shield=def.absorb||6;
+    if(id==='ward'){
+      p.shield=def.absorb||6;
+      for(const c of this.companions)if(!c.downed&&dist(p,c)<170)c.temp=Math.max(c.temp||0,2);
+      if(this.secUnit&&!this.secUnit.offline)this.secUnit.temp=Math.max(this.secUnit.temp||0,2);
+    }
     this.flare=.3;this.sound('buff');
     this.note(def.name+' active for '+def.duration+'s',2.2);
     this.word(p,def.short||def.name,def.color||'#ffffff',1.3,70);
@@ -541,6 +547,7 @@ class Ward{
       if(!b.trail.length||dist(b,b.trail[b.trail.length-1])>13)b.trail.push({x:b.x,y:b.y,life:.61,seed:rand(0,6)});
       b.x=nx;b.y=ny;
       if(d<45&&!b.rammed&&this.clear(b,p)){b.rammed=true;this.damage(3,b.angle,false);}
+      for(const u of this.partyUnits(true)){if(!b.ramHits)b.ramHits=new Set();if(dist(b,u)<42&&!b.ramHits.has(u)){b.ramHits.add(u);this.damageCompanion(u,3,b.angle,b,true);}}
       return;
     }
 
@@ -577,13 +584,14 @@ class Ward{
     if(b.rkTime<b.rkDur)return;
     if(b.rkMode==='rest'||b.rkMode==='stunned'){this.rkSetMode(b,'stalk',rage?.63:.96);return;}
     if(b.rkMode==='charge'){
-      this.rkSetMode(b,'dash',395/(rage?530:433));b.rammed=false;this.sound('swing');return;
+      this.rkSetMode(b,'dash',395/(rage?530:433));b.rammed=false;b.ramHits=new Set();this.sound('swing');return;
     }
     if(b.rkMode==='brood')this.ratKingSummon(b);
     if(b.rkMode==='slam'||b.rkMode==='blast'){
       const mind=b.rkMode==='blast';
       b.pulse={x:b.x,y:b.y,mind,a:b.angle,time:0,r:b.rkReach};
       this.sound(mind?'bolt':'tremor');this.shake=mind?3:5;
+      this.aoeCompanions(b.x,b.y,b.rkReach+6,mind?2:3);
       if(d<b.rkReach+6&&(!mind||Math.abs(turn(b.angle,a))<.58)&&this.clear(b,p)&&p.inv<=0){
         this.damage(mind?2:3,a,mind);
         if(mind&&p.hp>0)this.word(p,'Psychic shock!','#efd5ff',.7,68);
@@ -629,6 +637,7 @@ class Ward{
         if(act.windup<=0&&act.dash>0){
           act.dash-=dt;this.displace(e,act.angle,act.speed*dt);e.moving=true;e.step+=dt*12;
           if(!act.hit&&dist(e,p)<e.r+p.r+4){act.hit=true;this.damage(act.power,act.angle);}
+          for(const u of this.partyUnits(true)){if(!act.chits)act.chits=new Set();if(dist(e,u)<e.r+(u.r||9)+4&&!act.chits.has(u)){act.chits.add(u);this.damageCompanion(u,act.power,act.angle,e,true);}}
         }
       }
       if(act.t<=0){e.act=null;e.bossCd=(ph.pause??1.5)/Math.max(.8,sm);}
@@ -656,13 +665,14 @@ class Ward{
     for(const h of this.hazards){
       if(h.kind==='pool'){
         h.life-=dt;h.age+=dt;h.tick-=dt;
-        if(h.tick<=0){h.tick=h.every;if(p.hp>0&&dist(p,h)<h.r-4)this.damage(h.power||1,aim(h,p));}
+        if(h.tick<=0){h.tick=h.every;if(p.hp>0&&dist(p,h)<h.r-4)this.damage(h.power||1,aim(h,p));for(const u of this.partyUnits(true)){if((u.poolTick||0)<=this.t&&dist(u,h)<h.r-2){u.poolTick=this.t+(h.every||.8);this.damageCompanion(u,h.power||1,aim(h,u),null,true);}}}
         continue;
       }
       h.t-=dt;
       if(h.t<=0&&!h.done){
         h.done=true;
         if(h.kind==='ring'&&h.damages&&h.power>0&&p.hp>0&&dist(p,h)<h.r+6)this.damage(h.power,aim(h,p));
+        if(h.kind==='ring'&&h.damages&&h.power>0)this.aoeCompanions(h.x,h.y,h.r+6,h.power);
         if(h.kind==='ring'){
           this.waves.push({x:h.x,y:h.y-6,r:8,maxR:h.r,color:h.color||'#ff6a4a',life:.38,max:.38});
           if(h.bolt){this.scatter(h,16,['#8ff3ff','#ffffff'],90,26);this.sound('tremor');}
@@ -731,8 +741,11 @@ class Ward{
 
   // Rebuild the active companions after a tavern/camp switch without touching the live map.
   syncCompanions(){
+    if(this.companions.length||this.secUnit)this.saveCompVitals();
     this._syncCompanionsInner();
     this.syncSecUnit();
+    for(const comp of this.companions)if(typeof comp.hp!=='number')this.initCompHp(comp,comp.id);
+    if(this.secUnit&&typeof this.secUnit.hp!=='number')this.initCompHp(this.secUnit,'secunit');
   }
   _syncCompanionsInner(){
     const want=(this.campaign.activeCompanions||[]).slice(0,this.campaign.maxCompanionSlots||1);
@@ -937,13 +950,21 @@ class Ward{
   heal(){
     const p=this.p;
     if(this.ending||p.hp<=0)return false;
-    if(p.hp>=p.maxHp){this.note('Already at full health');return false;}
+    const dn=this.downedNear();
+    if(dn&&p.cloth>0)return this.bandageTo(dn);
+    if(p.hp>=p.maxHp){
+      const hurt=this.companions.filter(c=>!c.downed&&c.hp<c.maxHp&&dist(p,c)<150).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
+      if(hurt&&p.cloth>0)return this.bandageTo(hurt);
+      this.note('Already at full health');return false;}
     if(p.cloth<=0){this.note('No bandages left: find one in a chest or buy at a tavern');this.sound('warn');return false;}
     const baseHeal=4+(this.stats&&this.stats.healBonus||0);
     let gain=Math.min(p.maxHp-p.hp,baseHeal);p.hp+=gain;p.cloth--;this.campaign.cloth=p.cloth;this.flare=.5;
     if(this.stats&&this.stats.cleanseOnHeal)this.cleanseConditions(['poisoned','burning']);
     this.sound('heal');this.word(p,'+'+(gain/2)+' '+(gain===2?'heart':'hearts'),'#96ffa5',1,52);
     this.scatter(p,20,['#74ec9a','#a0ff79','#f1ffd6'],70,18);
+    // Rallying Presence (Second Wind): nearby standing companions recover a little and gain 1 temp HP.
+    const mastery=Boolean(this.stats&&this.stats.cleanseOnHeal);
+    this.rallyCompanions(mastery?2:1,120,mastery);
     return true;
   }
 
@@ -970,7 +991,7 @@ class Ward{
       }
       return;
     }
-    if(this.secUnit&&this.secUnit.deflectCd<=0&&dist(this.secUnit,p)<150&&!psychic){
+    if(this.secUnit&&!this.secUnit.offline&&this.secUnit.deflectCd<=0&&dist(this.secUnit,p)<150&&!psychic){
       this.secUnit.deflectCd=(typeof RPG5E!=='undefined'&&RPG5E.hasCompanionAbility(this.campaign,'cog','flash_of_genius'))?2.6:3.8;
       this.secUnit.fx=.45;
       this.sound('ward');
@@ -978,6 +999,7 @@ class Ward{
       this.waves.push({x:p.x,y:p.y-10,r:8,maxR:54,life:.26,max:.26,color:'#5ce1e6'});
       this.scatter(p,14,['#5ce1e6','#ffffff','#72f3ff'],95,22);
       n=Math.max(0,n-2);
+      this.damageCompanion(this.secUnit,1,a,attacker,false);
       if(n<=0){p.inv=.55;return;}
     }
     if(psychic&&this.campaign&&this.campaign.crownOfWhispers){
@@ -1063,6 +1085,7 @@ class Ward{
   }
 
   updateCompanion(comp,dt){
+    if(comp.downed){comp.moving=false;comp.step=0;comp.castFx=0;return;}
     const p=this.p,def=comp.def;
     comp.cd=Math.max(0,comp.cd-dt);
     comp.healCd=Math.max(0,comp.healCd-dt);
@@ -1268,7 +1291,9 @@ class Ward{
     }
     this.nearDoor=Boolean(this.door)&&dist(p,this.door)<=this.doorRange();
     if(input.use){
-      if(this.tryInteract5e()){
+      if(this.tryReviveInteract()){
+        // revived / started field revive on a downed companion
+      }else if(this.tryInteract5e()){
         // handled sight-blocking door or trap disarm
       }else if(this.nearDoor&&!(this.near&&!this.target)&&!this.nearAnomaly){
         this.doorRequest=this.tryEnterDoor();
@@ -1290,6 +1315,8 @@ class Ward{
     if(e.healer)return this.menderAI(e,dt);
     let p=this.p;
     if(this.isShrouded(e.x,e.y))return;
+    const focus=this.foeTargetFor(e);
+    if(focus!==p)p=focus;
     let d=dist(e,p),a=aim(e,p),los=d<320&&this.clear(e,p,4);
     const ranged=e.style==='ranged',swarm=e.style==='swarm',heavy=e.type==='tough'||e.type==='bone'||e.type==='ooze';
     e.cd-=dt;e.atk-=dt;e.flash-=dt;e.stun-=dt;e.slow=Math.max(0,(e.slow||0)-dt);e.visible-=dt;e.dodgeCd=Math.max(0,(e.dodgeCd||0)-dt);
@@ -1318,7 +1345,7 @@ class Ward{
         }else{
           this.displace(e,e.angle,swarm?18:10);d=dist(e,p);
           const before=aim(e,p);
-          if(d<(swarm?47:55)&&this.clear(e,p)&&Math.abs(turn(e.angle,before))<1.68)this.damage(e.power,e.angle,false,e);
+          if(d<(swarm?47:55)&&this.clear(e,p)&&Math.abs(turn(e.angle,before))<1.68)this.hitFoeTarget(e,p,e.power,e.angle,false);
           else this.sound('swing');
         }
       }return;
@@ -1391,6 +1418,7 @@ class Ward{
     c.totalLooted=(c.totalLooted||0)+this.p.looted;
     c.totalTime=Math.round(((c.totalTime||0)+this.t)*100)/100;
     if(!c.completedLevels.includes(lvl.id))c.completedLevels.push(lvl.id);
+    this.saveCompVitals();
 
     const m=Levels.getManifest();
     const totalLevels=(m&&m.levels&&m.levels.length)||4;
@@ -1431,8 +1459,9 @@ class Ward{
     }
     this.player(dt,input);
     const p=this.p;
-    for(let comp of this.companions)this.updateCompanion(comp,dt);
+    for(let comp of this.companions){this.updateCompanion(comp,dt);this.companionHealAI(comp,dt);}
     if(this.secUnit)this.updateSecUnit(dt);
+    this.updatePartyVitals(dt);
     this.updateConditions(dt);
     this.updateTrapsAndDoors(dt);
     this.updateMap1Progression(dt,input);
@@ -1449,6 +1478,8 @@ class Ward{
             f.life=0;break;
           }
         }
+}else if(this.boltHitsCompanion(f)){
+        f.life=0;
       }else if(dist(f,p)<21){
         this.damage(f.power||2,Math.atan2(f.vy,f.vx),false,f.attacker||null);f.life=0;
       }
@@ -1585,6 +1616,7 @@ class Ward{
     const anchor=cog||this.p;
     if(!this.secUnit){
       this.secUnit={
+        isSec:true,
         x:anchor.x+24,y:anchor.y+12,r:10,angle:0,face:1,step:0,moving:false,
         rendCd:0.5,deflectCd:0,fx:0,rendFx:0,rendAngle:0
       };
@@ -1593,6 +1625,7 @@ class Ward{
 
   updateSecUnit(dt){
     const su=this.secUnit;if(!su)return;
+    if(su.offline){su.moving=false;return;}
     const p=this.p;
     const cog=this.companions.find(c=>c.id==='cog')||p;
     su.rendCd=Math.max(0,su.rendCd-dt);
@@ -1658,6 +1691,7 @@ class Ward{
         const rendDmg=this.dmgMult(2+Math.floor((p.partyLevel||1)/4)+(hasJolt?2:0));
         su.rendCd=2.1;su.rendFx=.34;su.rendAngle=dir;
         this.hurtEnemy(target,rendDmg,dir,135,hasJolt?.45:0);
+        if(hasJolt)this.arcaneJoltHeal();
         this.word(target,hasJolt?'Arcane Force Rend!':'Force Rend!','#5ce1e6',.95,52);
         this.scatter(target,12,['#5ce1e6','#72f3ff','#ffffff'],95,20);
       }
@@ -1724,6 +1758,12 @@ class Ward{
       this.word(p,'GODBLADE SURGE!',def.color,1.4,70);
       this.cleanseConditions(['poisoned','stunned','frightened','slowed','burning']);
       p.hp=Math.min(p.maxHp,p.hp+4);
+      for(const c of this.companions){
+        if(dist(p,c)>138)continue;
+        if(c.downed)this.reviveCompanion(c,Math.max(1,Math.round(c.maxHp*.3)),'Godblade Surge');
+        else this.healCompanion(c,3,'Godblade Surge');
+      }
+      if(this.secUnit&&dist(p,this.secUnit)<=138){if(this.secUnit.offline)this.reviveCompanion(this.secUnit,Math.round(this.secUnit.maxHp*.3),'Godblade Surge');else this.healCompanion(this.secUnit,3,'Godblade Surge');}
       for(const e of this.enemies)if(e.hp>0&&dist(p,e)<=138&&this.clear(p,e))this.hurtEnemy(e,baseDmg+3,aim(p,e),190*stag,1.3,1.8);
     }
     return true;
@@ -1786,6 +1826,7 @@ class Ward{
       this.damage(Math.max(1,Math.round(dmg*(this.diff.dmgMult||1))),aim(src,this.p));
       if(condId)this.applyCondition(condId,dc);
     }
+    this.aoeCompanions(src.x,src.y,64,Math.max(1,Math.round(dmg*(this.diff.dmgMult||1))));
   }
 
   updateTrapsAndDoors(dt){
@@ -1914,7 +1955,435 @@ class Ward{
     return false;
   }
 
+
+  /* ===================== mod17: companion HP, downed state, death saves, healing & revival ===================== */
+  // Tuning (class-appropriate base HP + growth per Character Level). Difficulty scales companion HP inversely to foe damage.
+  compHpCfg(){return {
+    base:{dargath:[12,1.0],ocosc:[13,1.0],kaedryn:[9,.8],thorne:[10,.9],cog:[10,.9],'one-of-many':[11,.9],secunit:[11,1.0]},
+    diffMult:{story:1.25,standard:1,planar:.85},
+    bandageRevive:.5,fieldRevive:.2,abilityRevive:.3,mapAdvance:.4,
+    deathSaveEvery:3.0,fieldCdCombat:12,fieldCdCalm:2,fieldChannel:1.5,reviveRange:58
+  };}
+  compName(u){return u&&u.isSec?'SecUnit':(u&&u.def?u.def.name:'Companion');}
+  compShort(u){if(u.isSec)return 'SecUnit';const n=u.def.name;return n==='Thorne Thunderhoof'?'Thorne':n==='One of Many'?'Many':n==='Cog & SecUnit'?'Cog':n;}
+  isDown(u){return Boolean(u&&(u.downed||u.offline));}
+  companionMaxHp(id){
+    const cfg=this.compHpCfg(),b=cfg.base[id]||[10,.9];
+    const lv=this.p.partyLevel||Levels.getPartyLevel(this.campaign.xp||0)||1;
+    const def=id==='secunit'?null:Levels.getCompanionDef(id);
+    const rank=def&&this.campaign.upgrades?(this.campaign.upgrades[def.upgradeId]||0):0;
+    const dm=cfg.diffMult[(this.diff&&this.diff.id)||'standard']||1;
+    return Math.max(4,Math.round((b[0]+Math.floor((lv-1)*b[1])+rank)*dm));
+  }
+  // Vitals persist in campaign.compHp = {id:[hp, state]} (state 0 up, 1 downed, 2 stabilized, 3 critical). Missing = full HP.
+  vitalsOf(id){const v=this.campaign.compHp;return v&&Array.isArray(v[id])?v[id]:null;}
+  saveCompVitals(){
+    const c=this.campaign;if(!c.compHp||typeof c.compHp!=='object')c.compHp={};
+    for(const comp of this.companions)c.compHp[comp.id]=[Math.max(0,comp.hp|0),comp.critical?3:comp.stabilized?2:comp.downed?1:0];
+    if(this.secUnit)c.compHp.secunit=[Math.max(0,this.secUnit.hp|0),this.secUnit.offline?1:0];
+    this.vitalsDirty=false;
+  }
+  initCompHp(u,id){
+    u.maxHp=this.companionMaxHp(id);
+    const v=this.vitalsOf(id);
+    u.hp=v?limit(Math.round(v[0]),0,u.maxHp):u.maxHp;
+    const st=v?v[1]:0;
+    if(u.isSec){u.offline=u.hp<=0;u.downed=false;}
+    else{u.downed=u.hp<=0||st>0;if(u.downed)u.hp=0;u.stabilized=u.downed&&st===2;u.critical=u.downed&&st===3;}
+    u.dsS=0;u.dsF=0;u.dsT=this.compHpCfg().deathSaveEvery;u.inv=0;u.temp=0;u.flash=0;u.hitTaken=false;
+  }
+  refreshCompMax(){
+    const fix=(u,id)=>{const m=this.companionMaxHp(id);if(m!==u.maxHp){const wasFull=u.hp>=u.maxHp;u.maxHp=m;u.hp=wasFull?m:Math.min(u.hp,m);this.vitalsDirty=true;}};
+    for(const comp of this.companions)fix(comp,comp.id);
+    if(this.secUnit)fix(this.secUnit,'secunit');
+  }
+  initPartyVitals(fresh){
+    if(!this.campaign.compHp||typeof this.campaign.compHp!=='object')this.campaign.compHp={};
+    this.vitalsMap=(this.level&&this.level.id)||'';
+    this.fieldCd=0;this.reviveChannel=null;this.compHealCd={};this.vitalsDirty=false;
+    for(const comp of this.companions)this.initCompHp(comp,comp.id);
+    if(this.secUnit)this.initCompHp(this.secUnit,'secunit');
+    if(fresh)this.mapAdvanceRevive();
+  }
+  // New map: downed companions rise at partial HP; critically downed rise at low HP (never soft-locked).
+  mapAdvanceRevive(){
+    const cfg=this.compHpCfg();let any=false;
+    for(const comp of this.companions){
+      if(!comp.downed)continue;
+      const frac=comp.critical?.25:cfg.mapAdvance;
+      comp.hp=Math.max(1,Math.round(comp.maxHp*frac));comp.downed=comp.stabilized=comp.critical=false;comp.dsS=comp.dsF=0;any=true;
+      this.word(comp,this.compName(comp)+' is back up','#96ffa5',1.6,60);
+    }
+    if(this.secUnit&&this.secUnit.offline){this.secUnit.offline=false;this.secUnit.hp=Math.max(1,Math.round(this.secUnit.maxHp*cfg.mapAdvance));any=true;}
+    if(any)this.saveCompVitals();
+  }
+  // Tavern / Camp rest: everyone (including benched companions and SecUnit) returns to full HP.
+  restParty(reason){
+    this.campaign.compHp={};
+    for(const comp of this.companions){comp.maxHp=this.companionMaxHp(comp.id);comp.hp=comp.maxHp;comp.downed=comp.stabilized=comp.critical=false;comp.dsS=comp.dsF=0;comp.temp=0;}
+    if(this.secUnit){this.secUnit.maxHp=this.companionMaxHp('secunit');this.secUnit.hp=this.secUnit.maxHp;this.secUnit.offline=false;}
+    this.vitalsDirty=false;
+    if(reason)this.note(reason,2.2);
+  }
+  partyUnits(includeDown){
+    const out=[];
+    for(const c of this.companions)if(includeDown||!c.downed)out.push(c);
+    if(this.secUnit&&(includeDown||!this.secUnit.offline))out.push(this.secUnit);
+    return out;
+  }
+  downedNear(range){
+    let best=null,bd=range??this.compHpCfg().reviveRange;
+    for(const c of this.companions){if(!c.downed)continue;const d=dist(this.p,c);if(d<=bd){bd=d;best=c;}}
+    return best;
+  }
+
+  // ---- damage to companions / SecUnit ----
+  damageCompanion(u,n,a,attacker,isAoe){
+    if(!u||this.ending)return false;
+    n=Math.max(0,Math.round(n));if(n<=0)return false;
+    if(this.isDown(u)){
+      // 5e: damage to a downed companion costs a death save (2 on a crit-sized hit). Never permanent.
+      if(!u.isSec&&u.downed&&!u.stabilized&&!u.critical){this.deathSaveFail(u,n>=3?2:1);}
+      return false;
+    }
+    if(u.inv>0)return false;
+    u.inv=.6;
+    if(!u.isSec&&u.id==='kaedryn'&&u.hp<=u.maxHp*.45&&Math.random()<(u.lowDodge||.5)){
+      u.inv=.9;this.word(u,'Uncanny Dodge!','#b48cff',.9,48);this.scatter(u,8,['#b48cff','#ffffff'],70,16);
+      this.displace(u,a+Math.PI,26);return false;
+    }
+    if(!u.isSec&&u.id==='dargath'&&u.patientT>0)n=Math.max(1,Math.ceil(n/2));
+    if(u.isSec&&n>1)n-=0; // SecUnit takes full hits; its deflect chip is applied in deflectStrike
+    if(u.temp>0){const soak=Math.min(u.temp,n);u.temp-=soak;n-=soak;this.word(u,'Rally -'+soak,'#ffe179',.7,46);if(n<=0)return false;}
+    u.hp=Math.max(0,u.hp-n);u.flash=.18;this.lastCombatT=this.t;this.vitalsDirty=true;
+    this.word(u,'-'+n,'#ff8a80',.8,44);
+    this.scatter(u,8,['#f46e5c','#ffdca0','#d03139'],60,18);
+    if(a!==undefined)this.displace(u,a,10);
+    if(u.hp<=0)this.downCompanion(u);
+    return true;
+  }
+  downCompanion(u){
+    u.hp=0;this.vitalsDirty=true;
+    if(u.isSec){
+      u.offline=true;u.repairT=0;
+      this.word(u,'SecUnit OFFLINE','#ff9e57',1.6,50);
+      this.note('SecUnit is offline! Cog will repair it out of combat, or rest at a tavern/camp.',2.6);
+      this.scatter(u,18,['#ffd166','#5ce1e6','#ffffff'],110,16);this.sound('warn');
+      this.saveCompVitals();return;
+    }
+    u.downed=true;u.stabilized=false;u.critical=false;u.dsS=0;u.dsF=0;u.dsT=this.compHpCfg().deathSaveEvery;u.moving=false;
+    this.word(u,this.compName(u)+' is DOWN!','#ff6b6b',1.8,58);
+    this.pushRoll({text:this.compName(u)+' falls to 0 HP · death saves begin',ok:false});
+    this.sound('hurt');this.scatter(u,16,['#ff6b6b','#ffd166','#ffffff'],90,14);
+    this.saveCompVitals();
+  }
+  deathSaveFail(u,n){
+    u.dsF+=n;this.vitalsDirty=true;
+    if(u.dsF>=3)this.criticalDown(u);
+    else this.pushRoll({text:this.compName(u)+' Death Save failure ('+u.dsF+'/3) · damage while down',ok:false});
+  }
+  criticalDown(u){
+    u.critical=true;u.stabilized=false;u.dsF=3;this.vitalsDirty=true;
+    this.pushRoll({text:this.compName(u)+' is Critically Downed · needs healing or rest',ok:false});
+    this.word(u,'Critically Downed','#ff6b6b',1.6,58);this.saveCompVitals();
+  }
+  rollDeathSave(u){
+    const d20=1+Math.floor(Math.random()*20);
+    const insp=this.companions.some(c=>c.id==='thorne'&&!c.downed&&typeof RPG5E!=='undefined'&&RPG5E.hasCompanionAbility(this.campaign,'thorne','bardic_inspiration'))?2:0;
+    const total=d20+insp,name=this.compName(u);
+    if(d20===20){this.reviveCompanion(u,1,'Death Save nat 20');this.pushRoll({text:name+' Death Save 20! Rallies at 1 HP',ok:true,nat20:true});return;}
+    if(total>=10){
+      u.dsS++;this.pushRoll({text:name+' Death Save '+total+(insp?' (incl. +2 Inspiration)':'')+' ✓ ('+u.dsS+'/3)',ok:true});
+      if(u.dsS>=3){u.stabilized=true;this.word(u,'Stabilized','#96ffa5',1.4,56);this.saveCompVitals();
+        if(!this.inCombat())this.reviveCompanion(u,1,'Stabilized');}
+    }else{
+      u.dsF+=d20===1?2:1;this.pushRoll({text:name+' Death Save '+total+' ✗ ('+Math.min(3,u.dsF)+'/3)',ok:false,nat1:d20===1});
+      if(u.dsF>=3)this.criticalDown(u);
+    }
+    this.vitalsDirty=true;
+  }
+  updatePartyVitals(dt){
+    this.refreshCompMax();
+    this.fieldCd=Math.max(0,(this.fieldCd||0)-dt);
+    const combat=this.inCombat();
+    const cfg=this.compHpCfg();
+    for(const u of [...this.companions,...(this.secUnit?[this.secUnit]:[])]){
+      u.inv=Math.max(0,(u.inv||0)-dt);u.flash=Math.max(0,(u.flash||0)-dt);
+    }
+    for(const comp of this.companions){
+      if(!comp.downed)continue;
+      if(comp.stabilized&&!combat){this.reviveCompanion(comp,1,'Stabilized');continue;}
+      if(comp.stabilized||comp.critical)continue;
+      comp.dsT-=dt;
+      if(comp.dsT<=0){comp.dsT=combat?cfg.deathSaveEvery:cfg.deathSaveEvery*1.6;this.rollDeathSave(comp);}
+    }
+    // SecUnit out-of-combat auto repair is handled by Cog in companionHealAI
+    // Field revive channel
+    const rc=this.reviveChannel;
+    if(rc){
+      const tgt=rc.target;
+      if(!tgt.downed||dist(this.p,tgt)>cfg.reviveRange+14||this.p.hp<=0){this.reviveChannel=null;}
+      else{rc.t+=dt;if(rc.t>=cfg.fieldChannel){this.reviveChannel=null;this.reviveCompanion(tgt,Math.max(1,Math.round(tgt.maxHp*cfg.fieldRevive)),'Field Revive');
+        this.fieldCd=combat?cfg.fieldCdCombat:cfg.fieldCdCalm;}}
+    }
+    if(this.vitalsDirty){this.vitSaveT=(this.vitSaveT||0)+dt;if(this.vitSaveT>1.5){this.vitSaveT=0;this.saveCompVitals();}}
+  }
+  reviveCompanion(u,hp,source){
+    if(!u)return false;
+    if(u.isSec){u.offline=false;}
+    else if(!u.downed&&u.hp>0)return false;
+    u.downed=false;u.stabilized=false;u.critical=false;u.dsS=u.dsF=0;u.inv=1.0;
+    u.hp=Math.max(1,Math.min(u.maxHp,Math.round(hp)));
+    this.word(u,(u.isSec?'SecUnit online! ':'Revived! ')+'+'+u.hp,'#96ffa5',1.5,58);
+    this.note(this.compName(u)+(u.isSec?' is back online':' is back on their feet')+' ('+source+', '+u.hp+'/'+u.maxHp+' HP).',2.2);
+    this.sound('heal');this.scatter(u,18,['#96ffa5','#ffe179','#ffffff'],80,16);
+    this.waves.push({x:u.x,y:u.y-8,r:8,maxR:40,life:.4,max:.4,color:'#96ffa5'});
+    this.saveCompVitals();return true;
+  }
+  healCompanion(u,amount,source,allowRevive,reviveFrac){
+    if(!u||amount<=0&&!allowRevive)return 0;
+    if(this.isDown(u)){
+      if(!allowRevive)return 0;
+      const frac=reviveFrac??this.compHpCfg().abilityRevive;
+      this.reviveCompanion(u,Math.max(amount,Math.round(u.maxHp*frac)),source);return u.hp;
+    }
+    const gain=Math.min(u.maxHp-u.hp,Math.round(amount));
+    if(gain<=0)return 0;
+    u.hp+=gain;this.vitalsDirty=true;
+    this.word(u,'+'+gain+' HP','#96ffa5',1,46);
+    this.scatter(u,8,['#96ffa5','#ffffff'],55,16);
+    return gain;
+  }
+  lowestAlly(filter){
+    let best=null,br=2;
+    const consider=(u,ratio,down)=>{if(filter&&!filter(u))return;const r=down?-1:ratio;if(r<br&&(down||ratio<1)){br=r;best=u;}};
+    const p=this.p;if(p.hp>0)consider(p,p.hp/p.maxHp,false);
+    for(const c of this.companions)consider(c,c.hp/Math.max(1,c.maxHp),c.downed);
+    return best;
+  }
+
+  // ---- enemy targeting of companions ----
+  foeTargetFor(e){
+    if(!e.focusRef||e.focusT===undefined){e.focusRef=null;e.focusT=0;}
+    e.focusT-=1/90;
+    const cur=e.focusRef;
+    if(cur&&(cur!==this.p)&&(this.isDown(cur)||!this.partyUnits(false).includes(cur)||dist(e,cur)>300)){e.focusRef=null;}
+    if(e.focusT>0&&e.focusRef)return e.focusRef;
+    e.focusT=1.1+Math.random()*.6;
+    const dp=dist(e,this.p);
+    let pick=this.p;
+    const smart=e.tactics==='tactical'||e.tactics==='cunning'||e.isNamed;
+    let best=null,bs=1e9;
+    for(const u of this.partyUnits(false)){
+      if(u.isSec&&u.offline)continue;
+      const d=dist(e,u);
+      if(d>230||!this.clear(e,u,3))continue;
+      let score=d;
+      if(smart&&!u.isSec&&u.hp<u.maxHp*.5)score*=.6; // pressure wounded companions
+      if(u.isSec&&dist(u,this.p)<120)score*=.8; // SecUnit tanks aggro near the party
+      if(score<bs){bs=score;best=u;}
+    }
+    if(best&&(bs<dp*.8||(smart&&bs<dp)))pick=best;
+    else if(best&&!smart&&bs<dp*.7)pick=best;
+    e.focusRef=pick;
+    return pick;
+  }
+  hitFoeTarget(e,tgt,n,a,psychic){
+    if(!tgt||tgt===this.p)return this.damage(n,a,psychic,e);
+    return this.damageCompanion(tgt,n,a,e,false);
+  }
+  aoeCompanions(x,y,r,n,skip){
+    const src={x,y};
+    for(const u of this.partyUnits(true)){
+      if(u===skip)continue;
+      if(dist(src,u)<=r)this.damageCompanion(u,n,aim(src,u),null,true);
+    }
+  }
+  boltHitsCompanion(f){
+    for(const u of this.partyUnits(false)){
+      if(dist(f,u)<(u.r||9)+10){
+        if(u.isSec&&this.secUnit===u&&u.deflectCd<=0&&(dist(u,this.p)<150)){ /* normal hit still lands on SecUnit body */ }
+        this.damageCompanion(u,f.power||2,Math.atan2(f.vy,f.vx),f.attacker||null,false);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // ---- healing interactions: bandage, chips, field revive ----
+  bandageTo(u){
+    const p=this.p;
+    if(p.cloth<=0){this.note('No bandages left: find one in a chest or buy at a tavern',1.8);this.sound('warn');return false;}
+    if(this.isDown(u)){
+      p.cloth--;this.campaign.cloth=p.cloth;
+      this.reviveCompanion(u,Math.max(1,Math.round(u.maxHp*this.compHpCfg().bandageRevive)),'Bandage');
+      return true;
+    }
+    if(u.hp>=u.maxHp){this.note(this.compName(u)+' is already at full HP',1.4);return false;}
+    p.cloth--;this.campaign.cloth=p.cloth;
+    const amt=4+(this.stats&&this.stats.healBonus||0);
+    this.healCompanion(u,amt,'Bandage');
+    this.sound('heal');this.note('Bandage shared with '+this.compName(u)+'.',1.6);
+    return true;
+  }
+  // Tap on a HUD companion chip: revive if down, otherwise share a bandage with that companion.
+  chipHeal(id){
+    if(this.ending||this.p.hp<=0)return false;
+    const u=id==='secunit'?this.secUnit:this.companions.find(c=>c.id===id);
+    if(!u)return false;
+    if(u.isSec){
+      if(!u.offline&&u.hp>=u.maxHp){this.note('SecUnit is at full HP',1.2);return false;}
+      if(this.p.cloth<=0){this.note('Cog repairs SecUnit; no bandage needed',1.4);return false;}
+      // bandages can patch SecUnit too
+      this.p.cloth--;this.campaign.cloth=this.p.cloth;
+      if(u.offline)this.reviveCompanion(u,Math.max(1,Math.round(u.maxHp*.5)),'Field patch');
+      else this.healCompanion(u,4,'Bandage');
+      this.sound('heal');return true;
+    }
+    return this.bandageTo(u);
+  }
+  startFieldRevive(u){
+    const cfg=this.compHpCfg();
+    if(this.fieldCd>0){this.note('Field Revive ready in '+Math.ceil(this.fieldCd)+'s',1.2);this.sound('warn');return false;}
+    this.reviveChannel={target:u,t:0};
+    this.note('Stabilizing '+this.compName(u)+'… stay close!',1.4);
+    return true;
+  }
+  tryReviveInteract(){
+    const u=this.downedNear();
+    if(!u)return false;
+    if(this.p.cloth>0)return this.bandageTo(u);
+    return this.startFieldRevive(u);
+  }
+  rallyCompanions(amount,radius,stabilizeAdjacent){
+    let n=0;
+    for(const c of this.companions){
+      const d=dist(this.p,c);
+      if(c.downed){
+        if(stabilizeAdjacent&&d<=70){this.reviveCompanion(c,1,'Second Wind Mastery');n++;}
+        continue;
+      }
+      if(d<=radius){
+        const g=this.healCompanion(c,amount,'Rallying Presence');
+        c.temp=Math.max(c.temp||0,1);n++;
+      }
+    }
+    if(this.secUnit&&!this.secUnit.offline&&dist(this.p,this.secUnit)<=radius){this.healCompanion(this.secUnit,amount,'Rallying Presence');}
+    if(n>0){this.word(this.p,'Rallying Presence!','#ffe179',1.1,84);this.waves.push({x:this.p.x,y:this.p.y-8,r:10,maxR:radius,life:.4,max:.4,color:'#ffe179'});}
+  }
+
+  // ---- companion healing / revive AI (runs after normal companion update) ----
+  companionHealAI(comp,dt){
+    const p=this.p,def=comp.def,role=def.role;
+    const lv=p.partyLevel||1;
+    const has=(id)=>typeof RPG5E!=='undefined'&&RPG5E.hasCompanionAbility(this.campaign,comp.id,id);
+    comp.aidCd=Math.max(0,(comp.aidCd||0)-dt);
+    comp.selfCd=Math.max(0,(comp.selfCd||0)-dt);
+    comp.patientT=Math.max(0,(comp.patientT||0)-dt);
+    if(comp.downed||this.ending||p.hp<=0)return;
+    const others=this.companions.filter(c=>c!==comp);
+    const downedAlly=this.companions.find(c=>c.downed);
+
+    if(role==='earth'){ // Ocosc: Healing Word revives at range; Cure Wounds tops up the wounded
+      if(comp.aidCd<=0){
+        if(downedAlly&&dist(comp,downedAlly)<260){
+          comp.aidCd=Math.max(7,12-(lv-1)*.25);comp.castFx=.6;
+          this.reviveCompanion(downedAlly,Math.max(1,Math.round(downedAlly.maxHp*.3)),'Healing Word');
+          this.word(comp,'Healing Word!','#d9a066',1.1,52);
+        }else{
+          const t=this.lowestAlly(u=>!u.isSec);
+          if(t&&(t===p?p.hp<=p.maxHp*.6:t.hp<=t.maxHp*.6)&&dist(comp,t)<200){
+            comp.aidCd=Math.max(6,10-(lv-1)*.25);comp.castFx=.6;
+            const amt=2+(lv>=5?1:0)+(has('guided_stone')?1:0);
+            if(t===p){const g=Math.min(p.maxHp-p.hp,amt);p.hp+=g;this.word(p,'Cure Wounds +'+(g/2)+'h','#d9a066',1.1,56);}
+            else this.healCompanion(t,amt,'Cure Wounds');
+            this.sound('heal');
+          }
+        }
+      }
+    }else if(role==='support'){ // Thorne: Healing Word / Song of Rest
+      if(comp.aidCd<=0){
+        const song=has('song_of_rest');
+        if(downedAlly&&dist(comp,downedAlly)<220){
+          comp.aidCd=song?8:11;comp.castFx=.6;
+          this.reviveCompanion(downedAlly,Math.max(1,Math.round(downedAlly.maxHp*(song?.4:.25))),song?'Song of Rest':'Healing Word');
+          this.word(comp,song?'Song of Rest!':'Healing Word!','#7ae582',1.1,52);
+        }else if(!this.inCombat()){
+          const hurt=this.companions.filter(c=>!c.downed&&c.hp<c.maxHp);
+          const pHurt=p.hp<p.maxHp;
+          if(hurt.length||pHurt){
+            comp.aidCd=song?7:10;comp.castFx=.6;
+            const amt=song?3:2;
+            for(const c of hurt)this.healCompanion(c,amt,'Song of Rest');
+            if(pHurt){const g=Math.min(p.maxHp-p.hp,amt);p.hp+=g;this.word(p,'Song of Rest +'+(g/2)+'h','#7ae582',1.1,56);}
+            this.sound('heal');this.word(comp,'Song of Rest','#7ae582',1,50);
+          }
+        }
+      }
+    }else if(role==='druid'){ // One of Many: Goodberry / Symbiotic Balm
+      if(comp.aidCd<=0){
+        if(downedAlly&&dist(comp,downedAlly)<90){
+          comp.aidCd=12;comp.castFx=.6;
+          downedAlly.stabilized=true;this.reviveCompanion(downedAlly,1,'Goodberry');
+          this.word(comp,'Goodberry!','#8fe3c0',1.1,52);
+        }else{
+          const t=this.lowestAlly(u=>!u.isSec&&u!==comp);
+          const selfLow=comp.hp<comp.maxHp*.8;
+          if((t&&(t===p?p.hp<=p.maxHp-2:t.hp<=t.maxHp*.7))||selfLow){
+            comp.aidCd=has('symbiotic_mend')?5:7;comp.castFx=.5;
+            if(selfLow)this.healCompanion(comp,1,'Symbiotic Balm');
+            if(t){if(t===p){if(p.hp<p.maxHp){p.hp++;this.word(p,'Goodberry +½h','#8fe3c0',.9,56);}}else this.healCompanion(t,has('symbiotic_mend')?2:1,'Goodberry');}
+            this.sound('heal');
+          }
+        }
+      }
+    }else if(role==='fixer'){ // Cog: Mending / Repair on SecUnit
+      const su=this.secUnit;
+      if(su&&comp.aidCd<=0&&(su.offline||su.hp<su.maxHp)){
+        const combat=this.inCombat();
+        if(su.offline){
+          su.repairT=(su.repairT||0)+0; // progress below
+        }
+        if(!combat||dist(comp,su)<150){
+          comp.aidCd=su.offline?(combat?6:3):5;
+          comp.castFx=.5;
+          if(su.offline){
+            su.repairProg=(su.repairProg||0)+1;
+            const need=combat?2:1;
+            if(su.repairProg>=need){su.repairProg=0;this.reviveCompanion(su,Math.max(1,Math.round(su.maxHp*.5)),'Cog Mending');this.word(comp,'Mending!','#5ce1e6',1,50);}
+            else this.word(su,'Repairing…','#5ce1e6',.9,46);
+          }else this.healCompanion(su,2+(has('arcane_jolt')?1:0),'Mending');
+          this.sound('heal');
+        }
+      }
+    }else if(role==='melee'){ // Dar'gath: Patient Defense / Wholeness of Body
+      if(comp.hp<=comp.maxHp*.45&&comp.selfCd<=0){
+        comp.selfCd=14;comp.patientT=4;comp.castFx=.5;
+        this.healCompanion(comp,Math.max(2,Math.round(comp.maxHp*.2)),'Wholeness of Body');
+        this.word(comp,'Patient Defense','#ffd166',1,50);
+      }
+    }else if(role==='ranged'){ // Kaedryn: Shadow Step away when low
+      comp.lowDodge=.5;
+      if(comp.hp<=comp.maxHp*.35&&comp.selfCd<=0){
+        const foe=this.enemies.find(e=>e.hp>0&&dist(comp,e)<110);
+        if(foe){comp.selfCd=6;this.displace(comp,aim(foe,comp),54);this.word(comp,'Shadow Step','#b48cff',.9,48);comp.inv=Math.max(comp.inv,.8);}
+      }
+    }
+  }
+  // Cog's Arcane Jolt: SecUnit strikes mend the lowest-HP ally.
+  arcaneJoltHeal(){
+    const cog=this.companions.find(c=>c.id==='cog');if(!cog||cog.downed)return;
+    cog.joltCd=Math.max(0,(cog.joltCd||0)-0);
+    if((cog.joltCd||0)>this.t)return;
+    const t=this.lowestAlly(u=>!this.isDown(u));
+    if(!t)return;
+    cog.joltCd=this.t+5;
+    if(t===this.p){if(this.p.hp<this.p.maxHp){this.p.hp++;this.word(this.p,'Arcane Jolt +½h','#5ce1e6',.9,56);}}
+    else this.healCompanion(t,2,'Arcane Jolt');
+  }
+
   serialize(){
+    this.saveCompVitals();
     this.campaign.coins=this.p.gold;
     this.campaign.xp=this.p.xp;
     this.campaign.partyLevel=this.p.partyLevel;
@@ -1941,6 +2410,7 @@ class Ward{
         face:this.p.face===-1?-1:1
       },
       rift:{done:Boolean(this.riftDone),playTime:Math.round((this.playTime||0)*100)/100},
+      compPos:this.companions.map(c=>({id:c.id,x:Math.round(c.x*100)/100,y:Math.round(c.y*100)/100})),
       enemies:this.enemies.filter(e=>!e.temporary).map(e=>({
         id:e.id,type:e.type,
         x:Math.round(e.x*100)/100,y:Math.round(e.y*100)/100,
@@ -1991,7 +2461,14 @@ class Ward{
     if(Array.isArray(snap.supply)&&snap.supply.length===this.supply.length){
       snap.supply.forEach((ss,i)=>{this.supply[i].used=Boolean(ss.used);});
     }
+    // Restore companion vitals exactly as saved (undoes the constructor's new-map revival).
+    if(snap.campaign&&snap.campaign.compHp&&typeof snap.campaign.compHp==='object')this.campaign.compHp=Levels.normalizeCampaign(Object.assign({},this.campaign,{compHp:snap.campaign.compHp})).compHp;
+    for(const comp of this.companions)this.initCompHp(comp,comp.id);
+    if(this.secUnit)this.initCompHp(this.secUnit,'secunit');
+    const savedPos=Array.isArray(snap.compPos)?snap.compPos:[];
+    for(const cp of savedPos){const comp=this.companions.find(c=>c.id===cp.id);if(comp&&typeof cp.x==='number'&&typeof cp.y==='number'&&!this.blocked(cp.x,cp.y,9)){comp.x=cp.x;comp.y=cp.y;}}
     for(let comp of this.companions){
+      if(savedPos.some(cp=>cp.id===comp.id&&!this.blocked(cp.x,cp.y,9)))continue;
       comp.x=this.p.x+(comp.slotIdx===0?-26:26);
       comp.y=this.p.y+(comp.slotIdx===0?16:-16);
       if(this.blocked(comp.x,comp.y,9)){comp.x=this.p.x;comp.y=this.p.y;}

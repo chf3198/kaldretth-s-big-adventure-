@@ -288,6 +288,7 @@ const scene=(()=>{
  }
  function companionActor(comp,t){
     const sx=round(comp.x),sy=round(comp.y);
+    const wasDown=Boolean(comp.downed);if(wasDown){c.save();c.globalAlpha=.5;}
     const frame=comp.moving?(Math.floor(comp.step)%2):0;
     const bob=reduce?0:round(Math.sin(t*3.5+comp.slotIdx*2)*.9);
     const img=pics[comp.def.sprite+frame]||pics.comp_kaedryn0,m=(Art.meta&&Art.meta[comp.def.sprite])||{scale:1.85,feet:img.height-2};
@@ -298,6 +299,7 @@ const scene=(()=>{
       JJArt.drawLance(c,comp,t,{light,star,sprite,draw,shadow,reduce,wedge});
     }
     if(comp.castFx>0)star(sx,sy-hh*.95,5*comp.castFx,comp.def.color);
+    if(wasDown)c.restore();
  }
  function bossActor(e,t){
     if(e.kind==='rat_king'&&typeof JJArt!=='undefined'){
@@ -640,6 +642,57 @@ const scene=(()=>{
           c.fillStyle='#ffe89c';
           c.fillText(lbl,round(u.x),round(u.y-54));
         }
+        c.restore();
+      }
+    }
+    // mod17: companion / SecUnit mini HP bars, downed badges, death-save pips, field-revive progress
+    if(game.compName){
+      const bar=(u,label)=>{
+        if(typeof u.hp!=='number'||typeof u.maxHp!=='number')return;
+        const down=Boolean(u.downed||u.offline);
+        const x=round(u.x),y=round(u.y);
+        const w=26,h=4,bx=x-w/2,by=y-(u.isSec?30:50);
+        c.save();
+        if(down){
+          const pulse=.55+.35*Math.sin(t*6);
+          c.globalAlpha=.35*pulse+.2;c.strokeStyle=u.critical?'#ff4d4d':'#ffb347';c.lineWidth=2;
+          c.beginPath();c.ellipse(x,y-1,18,7,0,0,tau);c.stroke();
+          c.globalAlpha=1;
+        }
+        c.fillStyle='#07060ccc';c.fillRect(bx-1,by-1,w+2,h+2);
+        const frac=Math.max(0,Math.min(1,u.hp/u.maxHp));
+        c.fillStyle=down?'#5a1d22':frac>.5?'#6fe08a':frac>.25?'#ffd166':'#ff6b6b';
+        c.fillRect(bx,by,Math.round(w*frac),h);
+        if(u.temp>0&&!down){c.fillStyle='#ffe179';c.fillRect(bx,by,Math.min(w,3*u.temp),1);}
+        if(u.flash>0){c.globalAlpha=.7;c.fillStyle='#ffffff';c.fillRect(bx,by,w,h);c.globalAlpha=1;}
+        if(down){
+          const txt=u.isSec?'OFFLINE · 0 HP':u.critical?'CRITICAL':u.stabilized?'STABLE':'DOWNED';
+          c.font='bold 8px monospace';c.textAlign='center';
+          const tw=Math.ceil(c.measureText(txt).width)+6;
+          const ty=by-12;
+          c.fillStyle='#120a0ee0';c.fillRect(x-tw/2,ty,tw,10);
+          c.strokeStyle=u.critical?'#ff4d4d':'#ffb347';c.lineWidth=1;c.strokeRect(x-tw/2,ty,tw,10);
+          c.globalAlpha=.75+.25*Math.sin(t*6);c.fillStyle=u.isSec?'#ffbe7a':'#ffd27a';
+          c.fillText(txt,x,ty+8);c.globalAlpha=1;
+          if(!u.isSec&&!u.stabilized&&!u.critical){
+            for(let i=0;i<3;i++){
+              const px=x-10+i*8,py=ty-5;
+              c.fillStyle=i<(u.dsS||0)?'#74ec9a':'#1a1a24';c.fillRect(px,py,3,3);
+              c.fillStyle=i<(u.dsF||0)?'#ff5a5a':'#1a1a24';c.fillRect(px+3,py,3,3);
+            }
+          }
+          if(u.isSec&&Math.floor(t*8)%3===0){c.fillStyle='#ffe179';c.fillRect(x+12,y-18,2,2);c.fillStyle='#ffffff';c.fillRect(x-14,y-12,2,2);}
+        }
+        c.restore();
+      };
+      for(const comp of (game.companions||[]))if(onScreen(comp))bar(comp);
+      if(game.secUnit&&onScreen(game.secUnit))bar(Object.assign(game.secUnit,{isSec:true}));
+      const rc=game.reviveChannel;
+      if(rc&&rc.target){
+        const u=rc.target,k=Math.min(1,rc.t/(game.compHpCfg?game.compHpCfg().fieldChannel:1.5));
+        c.save();c.strokeStyle='#96ffa5';c.lineWidth=3;
+        c.beginPath();c.arc(round(u.x),round(u.y-30),14,-Math.PI/2,-Math.PI/2+tau*k);c.stroke();
+        c.fillStyle='#d8ffe4';c.font='bold 8px monospace';c.textAlign='center';c.fillText('REVIVING',round(u.x),round(u.y-27));
         c.restore();
       }
     }

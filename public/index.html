@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#080b17">
 <meta name="description" content="An original 16-bit Planescape adventure in Sigil. Draw your sword, recruit companions, trade in taverns, and explore modular levels.">
 <title>Kaldreth's Big Adventure</title>
-<link rel="stylesheet" href="/assets/css/game.css?v=mod9">
+<link rel="stylesheet" href="/assets/css/game.css?v=mod17">
 <link rel="stylesheet" href="/assets/css/cloud.css?v=mod9">
 <link rel="stylesheet" href="/assets/css/ai.css?v=mod12">
 </head>
@@ -40,6 +40,7 @@
         <button id="healHud" title="Use bandage (H)" aria-label="Use bandage"><i data-art="wrap"></i><b id="cloth">1</b></button>
       </div>
       <div id="partyHud" hidden></div>
+      <div id="compChips" class="comp-chips" hidden aria-label="Companion health. Tap a companion to share a bandage or revive."></div>
       <div id="buffChips" hidden aria-live="polite"></div>
       <div id="condChips" hidden aria-live="polite"></div>
       <div id="crownBadge" hidden title="Crown of Whispers equipped: Psychic damage is halved"><i id="crownHudIcon"></i><span>Crown of Whispers</span></div>
@@ -52,6 +53,7 @@
     </button>
     <div id="location" hidden><small>SIGIL</small><strong>The Hive Ward</strong></div>
     <div id="rollPill" class="roll-pill" aria-live="polite" hidden></div>
+    <button id="revivePill" class="revive-pill" type="button" hidden></button>
     <div id="banner" aria-live="polite" hidden></div>
     <div id="specBar" hidden role="toolbar" aria-label="Kaldreth special attacks (Q, R, V)"></div>
     <div id="riftHud" class="rift-hud" aria-live="polite" hidden></div>
@@ -147,16 +149,16 @@
 <script src="/assets/js/art2.js?v=mod9"></script>
 <script src="/assets/js/jj_art.js?v=mod9"></script>
 <script src="/assets/js/audio.js?v=mod9"></script>
-<script src="/assets/js/levels.js?v=mod9"></script>
+<script src="/assets/js/levels.js?v=mod17"></script>
 <script src="/assets/js/rpg5e.js?v=mod9"></script>
 <script src="/assets/js/rpg_ui.js?v=mod9"></script>
-<script src="/assets/js/ward.js?v=mod12"></script>
+<script src="/assets/js/ward.js?v=mod17"></script>
 <script src="/assets/js/biome_art.js?v=mod9"></script>
 <script src="/assets/js/biome_props.js?v=mod9"></script>
-<script src="/assets/js/scene.js?v=mod9"></script>
+<script src="/assets/js/scene.js?v=mod17"></script>
 <script src="/assets/js/cloud.js?v=mod9"></script>
 <script src="/assets/js/ai_offline.js?v=mod9"></script>
 <script src="/assets/js/ai.js?v=mod16"></script>
-<script src="/assets/js/main.js?v=mod13"></script>
+<script src="/assets/js/main.js?v=mod17"></script>
 </body>
 </html>

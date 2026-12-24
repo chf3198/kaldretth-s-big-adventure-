@@ -669,14 +669,14 @@ const scene=(()=>{
           const txt=u.isSec?'OFFLINE · 0 HP':u.critical?'CRITICAL':u.stabilized?'STABLE':'DOWNED';
           c.font='bold 8px monospace';c.textAlign='center';
           const tw=Math.ceil(c.measureText(txt).width)+6;
-          const ty=by-12;
+          const ty=y+4; // below the fallen body, clear of floating callouts
           c.fillStyle='#120a0ee0';c.fillRect(x-tw/2,ty,tw,10);
           c.strokeStyle=u.critical?'#ff4d4d':'#ffb347';c.lineWidth=1;c.strokeRect(x-tw/2,ty,tw,10);
           c.globalAlpha=.75+.25*Math.sin(t*6);c.fillStyle=u.isSec?'#ffbe7a':'#ffd27a';
           c.fillText(txt,x,ty+8);c.globalAlpha=1;
           if(!u.isSec&&!u.stabilized&&!u.critical){
             for(let i=0;i<3;i++){
-              const px=x-10+i*8,py=ty-5;
+              const px=x-10+i*8,py=ty+12;
               c.fillStyle=i<(u.dsS||0)?'#74ec9a':'#1a1a24';c.fillRect(px,py,3,3);
               c.fillStyle=i<(u.dsF||0)?'#ff5a5a':'#1a1a24';c.fillRect(px+3,py,3,3);
             }

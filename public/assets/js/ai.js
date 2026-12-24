@@ -34,7 +34,7 @@ const AI=(()=>{
     const c=api.campaign(),w=api.ward(),m=api.manifest();
     const idx=Math.max(0,c.currentLevelIndex|0),entry=m&&m.levels&&m.levels[Math.min(idx,m.levels.length-1)];
     const lvl=w&&w.level;
-    return {id:(lvl&&lvl.id)||(entry&&entry.id)||'01-hive-ward',order:(lvl&&lvl.order)||(entry&&entry.order)||idx+1,title:(lvl&&lvl.title)||(entry&&entry.title)||'',index:(lvl&&lvl.order?lvl.order-1:idx), prefetchNamedMob, showNamedMob, prefetchPerceptionClue, showPerceptionClue};
+    return{id:(lvl&&lvl.id)||(entry&&entry.id)||'01-hive-ward',order:(lvl&&lvl.order)||(entry&&entry.order)||idx+1,title:(lvl&&lvl.title)||(entry&&entry.title)||'',index:(lvl&&lvl.order?lvl.order-1:idx)};
   }
   function baseCtx(){
     const c=api.campaign(),li=levelInfo();
@@ -334,5 +334,55 @@ const AI=(()=>{
     if(!b||!w||!w.level||w.level.id!==b.levelId)return '';
     return b.done?'Bounty done: claim at tavern':'Bounty '+b.progress+'/'+b.target;
   }
-  return{init,request,bark,onMapStart,onBossFightStart,taunt,relicPickup,attachLore,tick,renderTab,hideStrip,bountyChip,aiState};
+  
+  const namedMobCache = new Map();
+  const clueCache = new Map();
+  function prefetchNamedMob(level, mob) {
+    if (!level || !mob) return;
+    const key = level.id + ':' + mob.name;
+    if (namedMobCache.has(key)) return;
+    const ctx = {
+      levelOrder: level.order || 1, levelTitle: level.title || '',
+      namedMobName: mob.name, namedMobRole: mob.namedRole || '', storyTag: mob.storyTag || '',
+      variant: (level.order || 1) % 2
+    };
+    const fallback = (typeof AI_OFFLINE !== 'undefined' && AI_OFFLINE.respond)
+      ? AI_OFFLINE.respond('named_mob', ctx)
+      : { speaker: mob.name, text: 'The Cage remembers Navarith\'s last mortal!' };
+    namedMobCache.set(key, fallback);
+    request('named_mob', ctx).then((r) => {
+      if (r && r.data && r.data.text) namedMobCache.set(key, r.data);
+    }).catch(() => {});
+  }
+  function showNamedMob(level, mob) {
+    if (!level || !mob) return;
+    const key = level.id + ':' + mob.name;
+    const d = namedMobCache.get(key) || { speaker: mob.name, text: 'Your Godblade belongs to the Cage, berk!' };
+    showNamedMob(d.speaker || mob.name, d.text, null, 'boss');
+  }
+  function prefetchPerceptionClue(level, clueKind, clueTarget) {
+    if (!level) return;
+    const key = level.id + ':' + clueKind + ':' + (clueTarget || 'room');
+    if (clueCache.has(key)) return;
+    const ctx = {
+      levelOrder: level.order || 1, levelTitle: level.title || '',
+      clueKind: clueKind === 'sneaky' ? 'sneaky' : 'door', clueTarget: clueTarget || 'sealed chamber',
+      variant: (level.order || 1) % 2
+    };
+    const fallback = (typeof AI_OFFLINE !== 'undefined' && AI_OFFLINE.respond)
+      ? AI_OFFLINE.respond('perception_clue', ctx)
+      : { speaker: 'Perception', text: 'You catch wet iron-musk and soft scraping steel just beyond.' };
+    clueCache.set(key, fallback);
+    request('perception_clue', ctx).then((r) => {
+      if (r && r.data && r.data.text) clueCache.set(key, r.data);
+    }).catch(() => {});
+  }
+  function showPerceptionClue(level, clueKind, clueTarget) {
+    if (!level) return;
+    const key = level.id + ':' + clueKind + ':' + (clueTarget || 'room');
+    const d = clueCache.get(key) || { speaker: 'Perception', text: 'A faint draft carries sour tallow smoke and hushed breathing.' };
+    showNamedMob('Perception · Senses', d.text, null, 'sense');
+  }
+
+  return{init,request,bark,onMapStart,onBossFightStart,taunt,relicPickup,attachLore,tick,renderTab,hideStrip,bountyChip,aiState,prefetchNamedMob,showNamedMob,prefetchPerceptionClue,showPerceptionClue};
 })();

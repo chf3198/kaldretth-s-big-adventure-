@@ -365,8 +365,9 @@ const AI=(()=>{
     wEl.textContent = who || '';
     tEl.textContent = text || '';
     if (pEl) pEl.textContent = '';
-    el.hidden = false;
-    stripUntil = performance.now() + 5500;
+    el.hidden = false; el.classList.remove('fade'); el.classList.add('in');
+    clearTimeout(stripTimer); clearTimeout(fadeTimer);
+    stripTimer = setTimeout(hideStrip, 5500);
   }
   function showNamedMob(level, mob) {
     if (!level || !mob) return;

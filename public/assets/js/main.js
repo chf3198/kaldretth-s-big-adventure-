@@ -683,6 +683,7 @@
  };
  shade.addEventListener('click',e=>{if(e.target===shade)back();});
  $('healHud').onclick=()=>{$('healHud').blur();if(mode==='play')heal=true;};
+ if($('charBtn'))$('charBtn').onclick=()=>{if(mode==='play'){mode='pause';reset();Score.damp(true);overlay('rpg');}};
  if($('doorBtn'))$('doorBtn').addEventListener('pointerdown',e=>{
    e.preventDefault();e.stopPropagation();
    if(mode!=='play'||!ward||!ward.nearDoor)return;

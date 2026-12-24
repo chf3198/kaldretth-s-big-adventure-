@@ -97,7 +97,9 @@
 .roll-pill.fail{border-color:#f87171;color:#ffd2d2}
 .roll-pill.nat20{border-color:#ffd166;color:#fff3a1}
 #specBar{position:absolute;right:14px;bottom:108px;z-index:14;display:flex;gap:7px;pointer-events:auto}
-#game.mobile #specBar{right:14px;bottom:146px}
+#game.mobile #specBar{right:72px;bottom:124px;gap:5px}
+#game.mobile .spec-btn{width:46px;height:36px;font-size:9px}
+#game.mobile .roll-pill{top:136px;font-size:10px;padding:2px 10px}
 .spec-btn{position:relative;width:54px;height:44px;border-radius:8px;background:#111728d9;border:1.5px solid var(--ac,#ffd166);color:#f8fafc;font:700 10px/1.1 monospace;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px}
 .spec-btn kbd{font-size:9px;opacity:.7;background:none;border:none;padding:0;color:#cbd5e1}
 .spec-btn.cooling{opacity:.48;filter:grayscale(.45)}

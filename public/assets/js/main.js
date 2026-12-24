@@ -420,6 +420,7 @@
  function overlay(type){
    dialog=type;reset();shade.hidden=!type;
    if(type&&typeof AI!=='undefined')AI.hideStrip();
+   if(type){if($('rollPill'))$('rollPill').hidden=true;if($('specBar'))$('specBar').hidden=true;}
    $('home').inert=!!type;$('hud').inert=!!type;document.querySelector('nav').inert=!!type;
    panel.classList.remove('paused','account-dialog','tavern-dialog');
    if(!type){if(document.activeElement)document.activeElement.blur();return;}

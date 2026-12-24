@@ -34,7 +34,7 @@ const AI=(()=>{
     const c=api.campaign(),w=api.ward(),m=api.manifest();
     const idx=Math.max(0,c.currentLevelIndex|0),entry=m&&m.levels&&m.levels[Math.min(idx,m.levels.length-1)];
     const lvl=w&&w.level;
-    return{id:(lvl&&lvl.id)||(entry&&entry.id)||'01-hive-ward',order:(lvl&&lvl.order)||(entry&&entry.order)||idx+1,title:(lvl&&lvl.title)||(entry&&entry.title)||'',index:(lvl&&lvl.order?lvl.order-1:idx)};
+    return {id:(lvl&&lvl.id)||(entry&&entry.id)||'01-hive-ward',order:(lvl&&lvl.order)||(entry&&entry.order)||idx+1,title:(lvl&&lvl.title)||(entry&&entry.title)||'',index:(lvl&&lvl.order?lvl.order-1:idx), prefetchNamedMob, showNamedMob, prefetchPerceptionClue, showPerceptionClue};
   }
   function baseCtx(){
     const c=api.campaign(),li=levelInfo();

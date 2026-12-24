@@ -184,9 +184,17 @@ export function parseModelOutput(raw: string): Record<string, unknown> | string 
   if (a >= 0 && b > a) {
     try {
       const j = JSON.parse(t.slice(a, b + 1));
-      if (j && typeof j === "object" && !Array.isArray(j)) return j as Record<string, unknown>;
+      if (j && typeof j === "object" && !Array.isArray(j)) {
+        let o = j as Record<string, unknown>;
+        // Some models wrap the object, e.g. {"riddle": {...}}: unwrap a single nested object.
+        const keys = Object.keys(o);
+        if (keys.length === 1 && o[keys[0]] && typeof o[keys[0]] === "object" && !Array.isArray(o[keys[0]])) o = o[keys[0]] as Record<string, unknown>;
+        return o;
+      }
     } catch { /* fall through */ }
   }
+  // e.g. 'LINE: "Welcome..."' -> plain sentence
+  t = t.replace(/^(?:line|rumor|answer|reply)\s*:\s*/i, "").replace(/^["'\u201c]+|["'\u201d]+$/g, "").trim();
   return t.length >= 8 && t.length <= 400 && !t.includes("{") ? t : null;
 }
 

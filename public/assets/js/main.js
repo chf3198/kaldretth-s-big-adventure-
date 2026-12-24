@@ -3,7 +3,7 @@
  const $=id=>document.getElementById(id),game=$('game'),audio=$('audio'),canvas=$('screen'),panel=$('panel'),shade=$('shade');
  let touchPref=false;
  let mode='title',dialog='',ward=null,touch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches,muted=false;
- let keys=new Set(),joyId=null,jx=0,jy=0,swingId=null,stickX=0,stickY=0,stickR=1,click=null,tap=false,use=false,heal=false,item=null;
+ let keys=new Set(),joyId=null,jx=0,jy=0,swingId=null,stickX=0,stickY=0,stickR=1,click=null,tap=false,use=false,heal=false,item=null,special=null;
  let noteEnd=0,locEnd=0,clicked=0,prevUi='',last=performance.now(),acc=0;
  let campaign=Levels.createFreshCampaign();
  let tavernTab='companions';
@@ -71,6 +71,7 @@
       $('strike').setAttribute('aria-label',open?'Open chest':'Swing sword');
     }
     quickHud();bossHud();
+    if(typeof RPGUI!=='undefined'){RPGUI.updateHud5e(ward);RPGUI.renderSpecialBar(ward,(id)=>{special=id;});}
     if(ward.t>noteEnd)$('banner').hidden=true;
     if(ward.t>locEnd||ward.active)$('location').hidden=true;
     else $('location').style.opacity=limit((locEnd-ward.t)*2,0,1);
@@ -344,7 +345,8 @@
          Score.fx('chest');
          tavernStatus='Bought '+res.item.name+' for '+res.price+' coins!';
          renderTavern();
-         if(typeof Cloud!=='undefined')Cloud.renderAccountBar();
+         if(typeof RPGUI!=='undefined')RPGUI.renderTitleDifficulty(campaign,(id)=>switchDifficulty(id,false));
+   if(typeof Cloud!=='undefined')Cloud.renderAccountBar();
        };
        row.append(info,btn);
        list.appendChild(row);
@@ -553,6 +555,7 @@
    mode='title';overlay('');ward=null;cs=null;$('cutscene').hidden=true;$('bossBar').hidden=true;game.classList.add('title');
    $('home').hidden=$('backdrop').hidden=false;$('pause').hidden=$('hud').hidden=true;
    syncTitleTavernBtn();
+   if(typeof RPGUI!=='undefined')RPGUI.renderTitleDifficulty(campaign,(id)=>switchDifficulty(id,false));
    if(typeof Cloud!=='undefined')Cloud.renderAccountBar();
    Score.damp(true);imageFit();
  }
@@ -605,11 +608,28 @@
    }
  }
 
- function startNewCampaign(){
+ function startNewCampaign(diffOverride){
+   const diff=diffOverride||(campaign&&campaign.difficulty)||'standard';
    campaign=Levels.createFreshCampaign();
+   campaign.difficulty=diff;
    Levels.saveLocalCampaign(campaign,null);
    syncTitleTavernBtn();
+   if(typeof RPGUI!=='undefined')RPGUI.renderTitleDifficulty(campaign,(id)=>switchDifficulty(id,false));
    startLevel(0,null);
+ }
+
+ function switchDifficulty(newDiff,fromInGame){
+   if(!newDiff||(campaign&&campaign.difficulty===newDiff&&!fromInGame))return;
+   const hasProgress=fromInGame||(campaign&&(campaign.xp>0||campaign.completedLevels.length>0||campaign.coins>0));
+   if(hasProgress){
+     const label=typeof RPG5E!=='undefined'?RPG5E.getDifficulty(newDiff).label:newDiff;
+     if(!window.confirm('Switching difficulty to '+label+' starts a fresh new game. Continue?'))return;
+     startNewCampaign(newDiff);
+     return;
+   }
+   campaign.difficulty=newDiff;
+   Levels.saveLocalCampaign(campaign,null);
+   if(typeof RPGUI!=='undefined')RPGUI.renderTitleDifficulty(campaign,(id)=>switchDifficulty(id,false));
  }
 
  function Levels_indexOf(snap){
@@ -684,7 +704,7 @@
    if(e.target.closest&&e.target.closest('a[download]'))return;
    if(e.target.tagName==='BUTTON'&&['Space','Enter'].includes(k)&&e.target.matches(':focus-visible'))return;
    const dm=/^(Digit|Numpad)([1-4])$/.exec(k);
-   if(!['Escape','Space','Enter','KeyE','KeyH','KeyB','KeyF','KeyW','KeyA','KeyS','KeyD','KeyJ','KeyM','KeyP','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(k)&&!dm)return;
+   if(!['Escape','Space','Enter','KeyE','KeyH','KeyB','KeyF','KeyW','KeyA','KeyS','KeyD','KeyJ','KeyM','KeyP','KeyC','KeyQ','KeyR','KeyV','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(k)&&!dm)return;
    e.preventDefault();
    if(e.repeat)return;
    Score.unlock();
@@ -706,6 +726,13 @@
    if(mode!=='play')return;
    if(dm){const d=consumables()[Number(dm[2])-1];if(d)item=d.id;return;}
    if(['Escape','KeyP','KeyM'].includes(k)){pause();return;}
+   if(k==='KeyC'){mode='pause';reset();Score.damp(true);overlay('rpg');return;}
+   if(k==='KeyQ'||k==='KeyR'||k==='KeyV'){
+     const idx=k==='KeyQ'?0:(k==='KeyR'?1:2);
+     const eq=typeof RPG5E!=='undefined'?RPG5E.ensureRpg(campaign).equippedAttacks:[];
+     if(eq[idx])special=eq[idx];
+     return;
+   }
    if(k==='KeyE')use=true;
    if(k==='KeyH'||k==='KeyB')heal=true;
    if(k==='Space'||k==='KeyJ')tap=true;
@@ -797,6 +824,6 @@
    say:(s,sec)=>{if(ward)say(s,sec);},fx:(n)=>Score.fx(n),compDef:(id)=>Levels.getCompanionDef(id),
    levelTitleById:(id)=>{const m=Levels.getManifest();const l=m&&m.levels&&m.levels.find(x=>x.id===id);return l?l.title:'';}
  });
- if(/[?&]qa=1/.test(location.search))window.__qa={AI:typeof AI!=='undefined'?AI:null,start:(i,s)=>startLevel(i,s),get ward(){return ward},get campaign(){return campaign},get mode(){return mode},advance:advanceCutscene,skip:endCutscene,pause,Levels};
- audioState();imageFit();requestAnimationFrame(frame);
+ if(/[?&]qa=1/.test(location.search))window.__qa={AI:typeof AI!=='undefined'?AI:null,RPG5E:typeof RPG5E!=='undefined'?RPG5E:null,RPGUI:typeof RPGUI!=='undefined'?RPGUI:null,overlay,switchDifficulty,start:(i,s)=>startLevel(i,s),get ward(){return ward},get campaign(){return campaign},get mode(){return mode},advance:advanceCutscene,skip:endCutscene,pause,Levels};
+ if(typeof RPGUI!=='undefined')RPGUI.renderTitleDifficulty(campaign,(id)=>switchDifficulty(id,false));audioState();imageFit();requestAnimationFrame(frame);
 })();

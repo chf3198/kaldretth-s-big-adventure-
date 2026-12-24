@@ -5,7 +5,7 @@ import {
   bountyTarget, riddleReward, deflectLine, offlineData,
 } from "./ai_fallback";
 
-export const KINDS = ["bark", "tavern_chat", "boss_taunt", "riddle", "bounty", "relic_lore"] as const;
+export const KINDS = ["bark", "tavern_chat", "boss_taunt", "riddle", "bounty", "relic_lore", "named_mob", "perception_clue"] as const;
 export type AiKind = (typeof KINDS)[number];
 export const BARK_EVENTS = ["enter", "low_hp", "boss_open", "boss_down"] as const;
 
@@ -66,6 +66,11 @@ export function normalizeCtx(raw: unknown, cfg: Cfg): AiCtx {
     chestCount: int(o.chestCount, 0, 40, 0),
     partyLevel: int(o.partyLevel, 1, 50, 1),
     objective,
+    namedMobName: str(o.namedMobName, 56),
+    namedMobRole: str(o.namedMobRole, 48),
+    storyTag: str(o.storyTag, 96),
+    clueKind: o.clueKind === "sneaky" ? "sneaky" : "door",
+    clueTarget: str(o.clueTarget, 64),
   };
 }
 
@@ -159,6 +164,28 @@ export function buildTask(kind: AiKind, ctx: AiCtx, cfg?: Record<string, number>
         messages: [sys, user("Task: BOUNTY. Map " + o + ": " + where + lore + "\nA tavern posts a mini-bounty: " + (what[obj] || what.kills) + ". Title max 5 words, posting max 28 words. No numbers or rewards in the text.")],
       };
     }
+    case "named_mob": {
+      const mob = ctx.namedMobName || "Ward Enforcer";
+      const role = ctx.namedMobRole ? " (" + ctx.namedMobRole + ")" : "";
+      const tag = ctx.storyTag ? " Story hook: " + ctx.storyTag + "." : "";
+      const pool = "nmob:" + o + ":" + cleanKey(mob);
+      return {
+        kind, maxTokens: mt(110), poolKey: pool, cacheKey: pool + ":" + (ctx.variant % 2),
+        messages: [sys, user("Task: LINE. Named enemy " + mob + role + " confronts Kaldreth (last mortal of Navarith, wielding the Godblade). Map " + o + ": " + where + lore + tag + "\nWrite ONE story-relevant spoken line from " + mob + " to Kaldreth, max 18 words.")],
+      };
+    }
+    case "perception_clue": {
+      const isSneaky = ctx.clueKind === "sneaky";
+      const target = ctx.clueTarget || (isSneaky ? "hidden ambusher" : "sealed chamber");
+      const pool = "pclue:" + o + ":" + (isSneaky ? "s" : "d") + ":" + cleanKey(target);
+      const ask = isSneaky
+        ? "Kaldreth's Perception senses a hidden " + target + " lurking nearby."
+        : "Kaldreth listens and sniffs at a closed sight-blocking door hiding " + target + ".";
+      return {
+        kind, maxTokens: mt(110), poolKey: pool, cacheKey: pool + ":" + (ctx.variant % 2),
+        messages: [sys, user("Task: LINE. " + ask + " Map " + o + ": " + where + lore + "\nWrite ONE vivid sensory clue describing ONLY what is smelled and heard (never seen), max 18 words.")],
+      };
+    }
     case "relic_lore":
     default: {
       const name = ctx.trinketName || ctx.trinketId || "an old relic";
@@ -220,6 +247,14 @@ export function validateOutput(kind: AiKind, parsed: Record<string, unknown> | s
       if (!okText(t)) return null;
       const speaker = ctx.mode === "ask" && ctx.who === "companion" ? companionDef(ctx.companionId).name : ctx.keeper || "Keeper";
       return { text: t, speaker };
+    }
+    case "named_mob": {
+      const t = str(obj.text, 130);
+      return okText(t) ? { text: t, speaker: ctx.namedMobName || "Ward Enforcer" } : null;
+    }
+    case "perception_clue": {
+      const t = str(obj.text, 130);
+      return okText(t) ? { text: t, speaker: "Perception" } : null;
     }
     case "relic_lore": {
       const t = str(obj.text, 140);

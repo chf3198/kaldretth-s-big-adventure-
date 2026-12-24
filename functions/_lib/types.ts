@@ -39,7 +39,17 @@ export interface PublicUser {
   provider: ProviderId;
 }
 
+export type DifficultyId = "story" | "standard" | "planar";
+
+export interface Rpg5eState {
+  abilities: string[];
+  equippedAttacks: string[];
+  companionAbilities: Record<string, string[]>;
+  allCompanionsAtLevel: number | null;
+}
+
 export interface ScoreSubmission {
+  difficulty?: DifficultyId;
   outcome: "won" | "lost";
   xp: number;
   levelReached: number;
@@ -123,6 +133,8 @@ export interface SaveSnapshotV2 {
     items?: Record<string, number>;
     /** AI side-systems (riddle outcomes, bounty progress). Optional: saves from before the AI update have none. */
     ai?: AiCampaignState;
+    difficulty?: DifficultyId;
+    rpg?: Rpg5eState;
     unlockedTaverns: Array<{ id: string; name: string; keeper: string; flavor: string; stock: string[] }>;
     slot2Unlocked?: boolean;
     slot2Source?: string | null;

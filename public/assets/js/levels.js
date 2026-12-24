@@ -1,6 +1,6 @@
 'use strict';
 const Levels = (() => {
-  const ASSET_V = 'mod8';
+  const ASSET_V = 'mod9';
   const LOCAL_KEY = 'kaldreth_campaign_v3';
   let manifest = null;
   const levelCache = new Map();
@@ -82,6 +82,8 @@ const Levels = (() => {
       crownOfWhispers: false,
       portalKey: false,
       ai: { riddles: {}, bountiesDone: {}, bounty: null },
+      difficulty: 'standard',
+      rpg: { abilities: [], equippedAttacks: [], companionAbilities: {}, allCompanionsAtLevel: null },
       unlockedTaverns: [],
       latestTavern: null,
       totalKills: 0,
@@ -156,6 +158,14 @@ const Levels = (() => {
     if (!raw || typeof raw !== 'object') return c;
     c.xp = Math.max(0, Math.floor(Number(raw.xp) || 0));
     c.partyLevel = getPartyLevel(c.xp);
+    c.difficulty = (raw && (raw.difficulty === 'story' || raw.difficulty === 'standard' || raw.difficulty === 'planar')) ? raw.difficulty : 'standard';
+    const rr = raw && raw.rpg && typeof raw.rpg === 'object' ? raw.rpg : {};
+    c.rpg = {
+      abilities: Array.isArray(rr.abilities) ? rr.abilities.slice(0, 10) : [],
+      equippedAttacks: Array.isArray(rr.equippedAttacks) ? rr.equippedAttacks.slice(0, 3) : [],
+      companionAbilities: rr.companionAbilities && typeof rr.companionAbilities === 'object' ? Object.assign({}, rr.companionAbilities) : {},
+      allCompanionsAtLevel: typeof rr.allCompanionsAtLevel === 'number' ? rr.allCompanionsAtLevel : null
+    };
     c.coins = Math.max(0, Math.floor(Number(raw.coins) || 0));
     c.cloth = Math.max(0, Math.floor(Number(raw.cloth ?? 1)));
     // Buff consumables (backward compatible: older saves have no 'items' and start empty). Bandages stay in 'cloth'.

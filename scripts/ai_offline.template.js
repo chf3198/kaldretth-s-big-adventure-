@@ -68,6 +68,30 @@ const AIOffline=(()=>{
         const n=bountyTarget(obj,ctx);
         return{title:b.title,text:b.text.replace(/\{n\}/g,String(n)),objective:obj,target:n,reward:bountyReward(o,v)};
       }
+      case 'named_mob':{
+        const who=ctx.namedMobName||'Ward Enforcer';
+        const pool=[
+          "Gristral's mark clings to that blade, berk — hand over the Godblade and die quick!",
+          "The Cage remembers Navarith's last mortal. You won't leave this ward breathing.",
+          "My ward, my toll, cutter — step past these stones and feed the Dustmen's carts.",
+          "Word reached us from the Hive: a prime with a god-forged sword. Let's test its edge!"
+        ];
+        return{text:pick(pool,who+o+v),speaker:who};
+      }
+      case 'perception_clue':{
+        const isSneaky=ctx.clueKind==='sneaky';
+        const pool=isSneaky?[
+          "Sharp copper-sweat hangs in the shadows — a boot-heel just shifted softly behind the stonework.",
+          "You catch the tang of oiled leather and a held breath crouching just out of sight.",
+          "A whisper of cloth brushes the grit; something smells of sulfur and watches your flank."
+        ]:[
+          "Through the cracked jamb drifts wet iron-musk and the rhythmic scrape of steel on stone.",
+          "You hear hushed breathing beyond the door, edged with sour tallow smoke and damp mortar.",
+          "A draft carries grave-dust, stale ale, and the muffled click of boots shifting on cobbles.",
+          "Faint ozone crackles past the lintel, mingled with sharp rat-musk and low chittering."
+        ];
+        return{text:pick(pool,(ctx.clueTarget||'')+o+v),speaker:'Perception'};
+      }
       case 'relic_lore':{
         const pool=DECK.relics[ctx.trinketId]||DECK.relicGeneric;
         return{text:pick(pool,(ctx.trinketId||'')+v).trim()};

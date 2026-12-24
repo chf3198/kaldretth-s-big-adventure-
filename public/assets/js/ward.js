@@ -36,9 +36,17 @@ class Ward{
     this.mapH=map.height||1024;
     activeBlockedFn=(x,y,r)=>this.blocked(x,y,r);
 
+    this.diff=typeof RPG5E!=='undefined'?RPG5E.getDifficulty(this.campaign.difficulty):{id:'standard',hpMult:1,dmgMult:1,aiAggro:1,dodgeChance:.22,trapDcMod:0,bossWindupMult:1};
+    this.stats=typeof RPG5E!=='undefined'?RPG5E.getStats(this.campaign):{maxHpBonus:0,dmgBonus:0,speedMult:1,cdMult:1,healBonus:0,cleanseOnHeal:false,startShield:0,staggerMult:1};
+    this.rollEvents=[];
+    this.traps=[];
+    this.sightDoors=[];
+    this.secUnit=null;
+    this.pendingLevelUp=false;
+
     const upgrades=this.campaign.upgrades||{};
-    const maxHp=12+(upgrades.planar_ward||0)*2;
-    const swordDamage=1+(upgrades.whetstone||0);
+    const maxHp=12+(upgrades.planar_ward||0)*2+(this.stats.maxHpBonus||0);
+    const swordDamage=1+(upgrades.whetstone||0)+(this.stats.dmgBonus||0);
     const spawn=map.spawn||{x:570,y:477};
 
     this.p={
@@ -50,24 +58,28 @@ class Ward{
       partyLevel:Levels.getPartyLevel(this.campaign.xp||0),
       kills:0,looted:0,runGold:0,runXp:0,
       angle:Math.PI/2,face:1,step:0,moving:false,
-      inv:0,cd:0,atk:0,kx:0,ky:0,buffer:0,shield:0
+      inv:0,cd:0,atk:0,kx:0,ky:0,buffer:0,shield:this.stats.startShield||0,
+      specialCds:{},riposte:0,conditions:{},condTicks:{}
     };
 
     this.enemies=(levelData.enemies||[]).map((entry,id)=>{
       const def=Levels.getEnemyDef(levelData,entry.type);
-      const hp=entry.hp??def.hp;
-      return {
+      const baseHp=entry.hp??def.hp;
+      const hp=Math.max(1,Math.round(baseHp*(this.diff.hpMult||1)));
+      const basePow=entry.power??def.power;
+      const power=Math.max(1,Math.round(basePow*(this.diff.dmgMult||1)));
+      const eObj={
         type:entry.type,id,
         name:entry.name||def.name,
         sprite:entry.sprite||def.sprite||entry.type,
         style:entry.style||def.style||'melee',
         hp,max:hp,
         range:entry.range??def.range,
-        aggro:entry.aggro??def.aggro,
+        aggro:Math.round((entry.aggro??def.aggro)*(0.85+0.15*(this.diff.aiAggro||1))),
         spd:entry.spd??def.spd,
         reload:entry.reload??def.reload,
-        cast:entry.cast??def.cast,
-        power:entry.power??def.power,
+        cast:(entry.cast??def.cast)*(this.diff.bossWindupMult||1),
+        power,
         temporary:Boolean(entry.temporary),
         gateId:entry.gateId||0,
         r:entry.r??def.r??12,
@@ -75,15 +87,28 @@ class Ward{
         xp:entry.xp??def.xp??18,
         x:entry.x,y:entry.y,homeX:entry.x,homeY:entry.y,
         seed:rand(0,tau),angle:0,face:id%2?-1:1,
-        step:0,moving:false,wake:false,atk:0,cd:.45,wind:0,stun:0,slow:0,flash:0,kx:0,ky:0,visible:0
+        step:0,moving:false,wake:false,atk:0,cd:.45,wind:0,stun:0,slow:0,flash:0,kx:0,ky:0,visible:0,
+        tactics:entry.tactics||null,dodgeCd:0,flankSlot:(id%5)-2,
+        isNamed:Boolean(entry.isNamed),namedRole:entry.namedRole||'',storyTag:entry.storyTag||'',namedSpoke:false,
+        sneaky:Boolean(entry.sneaky),revealed:!entry.sneaky,sneakyChecked:false
       };
+      if(typeof RPG5E!=='undefined')eObj.tactics=RPG5E.mobTacticsTier(eObj);
+      return eObj;
     });
 
-    if(levelData.boss)this.enemies.push(this.makeBoss(levelData.boss,this.enemies.length));
+    if(levelData.boss){
+      const bObj=this.makeBoss(levelData.boss,this.enemies.length);
+      bObj.hp=Math.max(6,Math.round(bObj.hp*(this.diff.hpMult||1)));
+      bObj.max=bObj.hp;
+      bObj.tactics='tactical';
+      this.enemies.push(bObj);
+    }
     this.boss=this.enemies.find(e=>e.isBoss)||null;
 
     this.boxes=(levelData.chests||[]).map((c)=>({
-      x:c.x,y:c.y,gold:c.gold||15,xp:c.xp||15,trinket:c.trinket||null,items:c.items&&typeof c.items==='object'?c.items:null,opened:false
+      x:c.x,y:c.y,gold:c.gold||15,xp:c.xp||15,trinket:c.trinket||null,items:c.items&&typeof c.items==='object'?c.items:null,opened:false,
+      trapped:Boolean(c.trapped),trapSpotted:false,trapDisarmed:false,trapChecked:false,trapDc:c.trapDc||12,
+      hidden:Boolean(c.hidden),revealed:!c.hidden,hiddenChecked:false,hideDc:c.hideDc||13
     }));
     this.supply=(levelData.supplies||[]).map((s)=>({x:s.x,y:s.y,item:s.item||'bandage',used:false}));
 
@@ -343,6 +368,7 @@ class Ward{
         else this.campaign.activeCompanions[0]='dargath';
       }
       this.syncCompanions();
+    this.initRpgFeatures(levelData);
       this.sound('chest');
       this.word(p,"Dar'gath joined!",'#8cf3ff',1.8,66);
       this.note("Dar'gath joined with his double-ended lance! Head to the brass door.",2.8);
@@ -704,6 +730,10 @@ class Ward{
 
   // Rebuild the active companions after a tavern/camp switch without touching the live map.
   syncCompanions(){
+    this._syncCompanionsInner();
+    this.syncSecUnit();
+  }
+  _syncCompanionsInner(){
     const want=(this.campaign.activeCompanions||[]).slice(0,this.campaign.maxCompanionSlots||1);
     const have=this.companions.map(c=>c.id);
     if(want.join('|')===have.join('|'))return;
@@ -857,16 +887,31 @@ class Ward{
     if(newLv>prevLv){
       this.p.partyLevel=newLv;
       this.campaign.partyLevel=newLv;
+      this.refreshStats();
       this.sound('heal');
-      this.word(this.p,'PARTY LV '+newLv+'!','#72f3ff',1.6,66);
-      this.scatter(this.p,24,['#72f3ff','#ffe179','#ffffff'],105,24);
-      this.note('Party Level '+newLv+'! Companion abilities enhanced!',2.6);
+      this.word(this.p,'LEVEL '+newLv+'!','#72f3ff',1.8,68);
+      this.scatter(this.p,28,['#72f3ff','#ffe179','#ffffff'],110,24);
+      const notes=['Level '+newLv+'!'];
+      if(typeof RPG5E!=='undefined'){
+        const newlyAtk=RPG5E.KALDRETH_ATTACKS.find(a=>a.level===newLv);
+        if(newlyAtk)notes.push('Unlocked '+newlyAtk.name+'!');
+        if(RPG5E.pendingAbilityPicks(this.campaign)>0||RPG5E.pendingCompanionPicks(this.campaign)>0){
+          this.pendingLevelUp=true;
+          notes.push('New 5e Upgrade Ready (C)!');
+        }
+      }
+      this.note(notes.join(' '),3.2);
     }
   }
 
   loot(){
     if(this.nearAnomaly&&(!(this.near&&!this.near.opened)||dist(this.p,this.anomaly)<=dist(this.p,this.near)))return this.openReliquary();
     let b=this.near;if(!b||b.opened)return false;
+    if(b.hidden&&!b.revealed){this.note('Something seems hidden here...',1.4);return false;}
+    if(b.trapped&&!b.trapDisarmed){
+      b.trapSpotted=true;b.trapDisarmed=true;
+      this.triggerTrapEffect(b,'Trapped Chest',b.trapDc||12,'DEX','poisoned',2);
+    }
     b.opened=true;this.near=null;
     this.p.looted++;this.p.gold+=b.gold;this.p.runGold+=b.gold;this.p.cloth++;
     this.campaign.coins=this.p.gold;this.campaign.cloth=this.p.cloth;
@@ -893,7 +938,9 @@ class Ward{
     if(this.ending||p.hp<=0)return false;
     if(p.hp>=p.maxHp){this.note('Already at full health');return false;}
     if(p.cloth<=0){this.note('No bandages left: find one in a chest or buy at a tavern');this.sound('warn');return false;}
-    let gain=Math.min(p.maxHp-p.hp,4);p.hp+=gain;p.cloth--;this.campaign.cloth=p.cloth;this.flare=.5;
+    const baseHeal=4+(this.stats&&this.stats.healBonus||0);
+    let gain=Math.min(p.maxHp-p.hp,baseHeal);p.hp+=gain;p.cloth--;this.campaign.cloth=p.cloth;this.flare=.5;
+    if(this.stats&&this.stats.cleanseOnHeal)this.cleanseConditions(['poisoned','burning']);
     this.sound('heal');this.word(p,'+'+(gain/2)+' '+(gain===2?'heart':'hearts'),'#96ffa5',1,52);
     this.scatter(p,20,['#74ec9a','#a0ff79','#f1ffd6'],70,18);
     return true;
@@ -908,9 +955,30 @@ class Ward{
     }
   }
 
-  damage(n,a,psychic=false){
+  damage(n,a,psychic=false,attacker=null){
     let p=this.p;
     if(p.inv>0||p.hp<=0||this.ending)return;
+    if(p.riposte>0&&!psychic){
+      p.riposte=0;p.inv=.65;
+      this.sound('ward');
+      this.word(p,'RIPOSTE!','#b48cff',1.2,72);
+      this.waves.push({x:p.x,y:p.y-10,r:10,maxR:88,life:.32,max:.32,color:'#b48cff'});
+      this.scatter(p,18,['#b48cff','#ffe179','#ffffff'],110,20);
+      for(const e of this.enemies){
+        if(e.hp>0&&dist(p,e)<=92)this.hurtEnemy(e,this.dmgMult(p.damage+2),aim(p,e),155,.6);
+      }
+      return;
+    }
+    if(this.secUnit&&this.secUnit.deflectCd<=0&&dist(this.secUnit,p)<150&&!psychic){
+      this.secUnit.deflectCd=(typeof RPG5E!=='undefined'&&RPG5E.hasCompanionAbility(this.campaign,'cog','flash_of_genius'))?2.6:3.8;
+      this.secUnit.fx=.45;
+      this.sound('ward');
+      this.word(this.secUnit,'SecUnit Deflect!','#5ce1e6',1.15,52);
+      this.waves.push({x:p.x,y:p.y-10,r:8,maxR:54,life:.26,max:.26,color:'#5ce1e6'});
+      this.scatter(p,14,['#5ce1e6','#ffffff','#72f3ff'],95,22);
+      n=Math.max(0,n-2);
+      if(n<=0){p.inv=.55;return;}
+    }
     if(psychic&&this.campaign&&this.campaign.crownOfWhispers){
       n=Math.ceil(n/2);
       this.word(p,'Crown halves psychic!','#e4b8ff',.95,78);
@@ -928,7 +996,13 @@ class Ward{
     p.hp=Math.max(0,p.hp-n);p.inv=1.06;p.kx=159*Math.cos(a);p.ky=159*Math.sin(a);this.shake=4;this.heat=.36;
     this.scatter(p,11,['#f46e5c','#ffdca0','#d03139'],69,21);this.sound('hurt');
     if(!p.hp){this.finish='lost';this.ending=.94;}
-    else if(p.hp<=Math.ceil(p.maxHp/2)&&p.cloth&&!this.low){this.low=true;this.note('Use a bandage to heal',2);}
+    else{
+      if(attacker&&typeof RPG5E!=='undefined'){
+        const ca=RPG5E.mobConditionAttack(attacker);
+        if(ca&&Math.random()<ca.chance)this.applyCondition(ca.condition,ca.dc,ca.save);
+      }
+      if(p.hp<=Math.ceil(p.maxHp/2)&&p.cloth&&!this.low){this.low=true;this.note('Use a bandage to heal',2);}
+    }
   }
 
   hurtEnemy(e,dmg,dir,knock=123,stunExtra=0,slowExtra=0){
@@ -969,7 +1043,8 @@ class Ward{
   swing(angle){
     const p=this.p;
     if(this.near&&!this.target){this.loot();p.cd=.32;return;}
-    p.atk=.275;p.cd=.401/this.buffMult('haste','attackMult');p.hit=new Set();p.attackAngle=this.target?aim(p,this.target):angle??p.angle;
+    const frightMult=p.conditions&&p.conditions.frightened>0?1.25:1;
+    p.atk=.275;p.cd=(.401*frightMult)/this.buffMult('haste','attackMult');p.hit=new Set();p.attackAngle=this.target?aim(p,this.target):angle??p.angle;
     p.angle=p.attackAngle;
     p.face=Math.cos(p.angle)<-.04?-1:Math.cos(p.angle)>.04?1:p.face;
     this.sound('swing');
@@ -1060,8 +1135,11 @@ class Ward{
       }
     }
 
-    // Stone Ward (Ocosc): periodic damage reduction on Kaldreth
+    // Stone Ward (Ocosc): periodic damage reduction + Remove Curse cleanse
     if(def.role==='earth'&&comp.healCd<=0&&p.hp>0&&!this.ending&&this.active){
+      if(typeof RPG5E!=='undefined'&&RPG5E.hasCompanionAbility(this.campaign,'ocosc','remove_curse')){
+        this.cleanseConditions(['poisoned','frightened','slowed','burning']);
+      }
       this.stoneWard=Math.max(this.stoneWard,4+lv*.5+upgRank*1.5);
       comp.healCd=Math.max(9,16-(lv-1)*.6-upgRank*1.2);
       comp.castFx=.55;
@@ -1159,17 +1237,23 @@ class Ward{
   player(dt,input){
     const p=this.p;
     p.inv-=dt;p.cd-=dt;p.atk=Math.max(0,p.atk-dt);
-    const dx=input.dx||0,dy=input.dy||0,mag=Math.hypot(dx,dy);
+    p.riposte=Math.max(0,(p.riposte||0)-dt);
+    for(const k of Object.keys(p.specialCds||{}))p.specialCds[k]=Math.max(0,p.specialCds[k]-dt);
+    const stunned=p.conditions&&p.conditions.stunned>0;
+    const slowed=p.conditions&&p.conditions.slowed>0;
+    const dx=stunned?0:(input.dx||0),dy=stunned?0:(input.dy||0),mag=Math.hypot(dx,dy);
     p.moving=mag>.1;
     if(p.moving){
-      let vel=dt*(p.atk>.12?91:147)*this.buffMult('haste','speedMult')/Math.max(1,mag);
+      const condSpd=slowed?0.68:1;
+      const statSpd=(this.stats&&this.stats.speedMult)||1;
+      let vel=dt*(p.atk>.12?91:147)*this.buffMult('haste','speedMult')*statSpd*condSpd/Math.max(1,mag);
       if(!p.atk){p.angle=Math.atan2(dy,dx);if(Math.abs(dx)>.1)p.face=Math.sign(dx);}
       this.slide(p,dx*vel,dy*vel);
       p.step+=dt*11;this.walkTimer-=dt;
       if(this.walkTimer<=0){this.sound('move');this.walkTimer=.285;}
     }else p.step=0;
     this.slide(p,p.kx*dt,p.ky*dt);p.kx*=Math.exp(-10*dt);p.ky*=Math.exp(-10*dt);
-    this.near=this.boxes.find(b=>!b.opened&&dist(p,b)<=57&&this.clear(p,b))||null;
+    this.near=this.boxes.find(b=>!b.opened&&(!b.hidden||b.revealed)&&dist(p,b)<=57&&this.clear(p,b))||null;
     this.target=null;let nearest=95;
     for(let e of this.enemies)if(e.hp>0){
       let d=dist(p,e);
@@ -1183,11 +1267,14 @@ class Ward{
     }
     this.nearDoor=Boolean(this.door)&&dist(p,this.door)<=this.doorRange();
     if(input.use){
-      if(this.nearDoor&&!(this.near&&!this.target)&&!this.nearAnomaly){
+      if(this.tryInteract5e()){
+        // handled sight-blocking door or trap disarm
+      }else if(this.nearDoor&&!(this.near&&!this.target)&&!this.nearAnomaly){
         this.doorRequest=this.tryEnterDoor();
-      }else if(!this.loot()&&!this.nearDoor)this.note('Move closer to a chest',1.2);
+      }else if(!this.loot()&&!this.nearDoor)this.note('Move closer to a chest, door, or trap',1.2);
       else if(!this.near)this.loot();
     }
+    if(input.special&&!stunned)this.useSpecialAttack(input.special);
     if(input.heal)this.useItem('bandage');
     if(input.item)this.useItem(input.item);
     if(input.tap)p.buffer=.147;else p.buffer-=dt;
@@ -1201,43 +1288,85 @@ class Ward{
     if(e.isBoss)return this.bossAI(e,dt);
     if(e.healer)return this.menderAI(e,dt);
     let p=this.p;
+    if(this.isShrouded(e.x,e.y))return;
     let d=dist(e,p),a=aim(e,p),los=d<320&&this.clear(e,p,4);
     const ranged=e.style==='ranged',swarm=e.style==='swarm',heavy=e.type==='tough'||e.type==='bone'||e.type==='ooze';
-    e.cd-=dt;e.atk-=dt;e.flash-=dt;e.stun-=dt;e.slow=Math.max(0,(e.slow||0)-dt);e.visible-=dt;
+    e.cd-=dt;e.atk-=dt;e.flash-=dt;e.stun-=dt;e.slow=Math.max(0,(e.slow||0)-dt);e.visible-=dt;e.dodgeCd=Math.max(0,(e.dodgeCd||0)-dt);
     e.moving=false;
     this.slide(e,e.kx*dt,e.ky*dt);e.kx*=Math.exp(-9*dt);e.ky*=Math.exp(-9*dt);
     if(e.stun>0&&!(heavy&&e.wind>0))return;
+    // Sneaky mob: stays hidden until spotted by Perception or close ambush
+    if(e.sneaky&&!e.revealed){
+      if(d<58&&los){e.revealed=true;e.wake=true;this.word(e,'Ambush!','#ff6b6b',1.2,52);this.sound('warn');}
+      else return;
+    }
     if(this.active&&los&&d<e.aggro&&this.t>1.85)e.wake=true;
-    if(!los||d>304)e.wake=false;
+    if(!los||d>320)e.wake=false;
+    if(e.isNamed&&!e.namedSpoke&&e.wake&&d<260){
+      e.namedSpoke=true;
+      if(typeof AI!=='undefined'&&AI.showNamedMob)AI.showNamedMob(this.level,e);
+    }
     if(e.wind>0){
       e.wind-=dt;
       if(e.wind<=0){
-        e.atk=.28;e.cd=e.reload;
+        e.atk=.28;e.cd=e.reload/(this.diff.aiAggro>1.1?1.12:1);
         if(ranged){
           let x=e.x+Math.cos(e.angle)*15,y=e.y+Math.sin(e.angle)*15;
-          this.bolts.push({x,y,vx:Math.cos(e.angle)*145,vy:Math.sin(e.angle)*145,life:2.17,friendly:false,power:e.power||2});
+          this.bolts.push({x,y,vx:Math.cos(e.angle)*150,vy:Math.sin(e.angle)*150,life:2.17,friendly:false,power:e.power||2,attacker:e});
           this.sound('throw');
         }else{
           this.displace(e,e.angle,swarm?18:10);d=dist(e,p);
           const before=aim(e,p);
-          if(d<(swarm?47:55)&&this.clear(e,p)&&Math.abs(turn(e.angle,before))<1.68)this.damage(e.power,e.angle);
+          if(d<(swarm?47:55)&&this.clear(e,p)&&Math.abs(turn(e.angle,before))<1.68)this.damage(e.power,e.angle,false,e);
           else this.sound('swing');
         }
       }return;
     }
     if(e.atk>.1)return;
     const slowMult=e.slow>0?0.55:1;
+    // Telegraphed swing dodge for cunning/tactical mobs
+    if(e.wake&&e.tactics&&e.tactics!=='mindless'&&p.atk>.15&&d<86&&e.dodgeCd<=0){
+      const chance=(this.diff.dodgeChance||.2)*(e.tactics==='tactical'?1.15:.75);
+      e.dodgeCd=3.6;
+      if(Math.random()<chance){
+        const side=a+(Math.random()<.5?1.35:-1.35);
+        this.displace(e,side,28);
+        this.word(e,'Sidestep!','#ffd166',.7,42);
+        return;
+      }
+    }
     if(e.wake){
       e.angle=a;if(Math.abs(Math.cos(a))>.1)e.face=Math.cos(a)<0?-1:1;
       if(d<e.range&&e.cd<=0){
         e.wind=e.cast;e.visible=1.7;this.sound(swarm?'rat':'warn');return;
       }
-      let speed=0;
-      if(d>e.range*.75)speed=e.spd*slowMult;
-      else if(ranged&&d<96)speed=-31*slowMult;
-      else if(d<(swarm?24:30))speed=-e.spd*.6*slowMult;
+      let speed=0,dir=a;
+      if(e.tactics==='tactical'||e.tactics==='cunning'){
+        const lowHp=e.hp<=e.max*0.35;
+        const ally=lowHp?this.enemies.find(o=>o!==e&&o.hp>o.max*0.5&&dist(e,o)<220):null;
+        if(lowHp&&ally&&d<140){
+          // Wounded tactical retreat toward healthy ally
+          dir=aim(e,ally);speed=e.spd*0.85*slowMult;
+        }else if(ranged){
+          // Ranged kiting & perpendicular strafing
+          if(d<e.range*0.62){dir=a+Math.PI+(e.flankSlot>0?0.35:-0.35);speed=e.spd*0.78*slowMult;}
+          else if(d>e.range*0.95){dir=a;speed=e.spd*slowMult;}
+          else{dir=a+(Math.sin(this.t*1.7+e.seed)>0?Math.PI/2:-Math.PI/2);speed=e.spd*0.58*slowMult;}
+        }else{
+          // Flanking & surround spacing behind/beside Kaldreth's facing
+          const flankAng=p.angle+Math.PI+e.flankSlot*0.78;
+          const fx=p.x+Math.cos(flankAng)*Math.max(36,e.range*0.72);
+          const fy=p.y+Math.sin(flankAng)*Math.max(36,e.range*0.72);
+          if(d>e.range*0.72){dir=aim(e,{x:fx,y:fy});speed=e.spd*slowMult;}
+          else if(d<(swarm?24:30)){dir=a+Math.PI;speed=e.spd*0.55*slowMult;}
+        }
+      }else{
+        if(d>e.range*.75)speed=e.spd*slowMult;
+        else if(ranged&&d<96)speed=-31*slowMult;
+        else if(d<(swarm?24:30))speed=-e.spd*.6*slowMult;
+        if(speed)dir=a+(swarm?.16*Math.sin(this.t*6+e.seed):0);
+      }
       if(speed){
-        let dir=a+(swarm?.16*Math.sin(this.t*6+e.seed):0);
         this.displace(e,dir,dt*speed);e.moving=true;
       }
     }else{
@@ -1302,6 +1431,9 @@ class Ward{
     this.player(dt,input);
     const p=this.p;
     for(let comp of this.companions)this.updateCompanion(comp,dt);
+    if(this.secUnit)this.updateSecUnit(dt);
+    this.updateConditions(dt);
+    this.updateTrapsAndDoors(dt);
     this.updateMap1Progression(dt,input);
     for(let e of this.enemies)if(e.hp>0||(e.kind==='rat_king'&&e.rkMode==='death'))this.enemy(e,dt);
     this.updateRift(dt);
@@ -1317,7 +1449,7 @@ class Ward{
           }
         }
       }else if(dist(f,p)<21){
-        this.damage(f.power||2,Math.atan2(f.vy,f.vx));f.life=0;
+        this.damage(f.power||2,Math.atan2(f.vy,f.vx),false,f.attacker||null);f.life=0;
       }
       if(f.life<=0){
         const cols=f.friendly?[f.color||'#72f3ff','#ffffff']:['#fc8134','#fdda57','#fd4938'];
@@ -1331,6 +1463,454 @@ class Ward{
     }else if(!this.hinted&&p.looted+p.kills>=Math.max(3,totalGoal-3)){
       this.note('Check the map for what’s left',2.5);this.hinted=true;
     }
+  }
+
+
+  pushRoll(res){
+    if(!res)return;
+    this.rollEvents.push({text:res.text,ok:res.ok,nat20:res.nat20,nat1:res.nat1,t:this.t});
+    if(this.rollEvents.length>6)this.rollEvents.shift();
+  }
+
+  refreshStats(){
+    if(typeof RPG5E==='undefined')return;
+    RPG5E.ensureRpg(this.campaign);
+    this.stats=RPG5E.getStats(this.campaign);
+    const upgrades=this.campaign.upgrades||{};
+    const prevMax=this.p.maxHp;
+    this.p.maxHp=12+(upgrades.planar_ward||0)*2+(this.stats.maxHpBonus||0);
+    if(this.p.maxHp>prevMax)this.p.hp=Math.min(this.p.maxHp,this.p.hp+(this.p.maxHp-prevMax));
+    this.p.damage=1+(upgrades.whetstone||0)+(this.stats.dmgBonus||0);
+  }
+
+  initRpgFeatures(levelData){
+    if(typeof RPG5E==='undefined')return;
+    const order=levelData.order||1;
+    // 1) Designate one Named Story Mob per map (prefer a non-boss, non-temporary enemy)
+    let named=this.enemies.find(e=>e.isNamed&&!e.isBoss);
+    if(!named){
+      const cands=this.enemies.filter(e=>!e.isBoss&&!e.temporary&&!e.healer);
+      if(cands.length){
+        named=cands[Math.floor(cands.length/2)];
+        const nd=RPG5E.getNamedMobDef(order);
+        named.isNamed=true;named.name=nd.name;named.namedRole=nd.role;named.storyTag=nd.storyTag;
+        named.tactics='tactical';
+        named.hp=Math.max(named.hp+2,Math.round(named.hp*1.35));named.max=named.hp;
+        named.worth+=2;named.xp+=15;
+      }
+    }
+    if(named&&typeof AI!=='undefined'&&AI.prefetchNamedMob)AI.prefetchNamedMob(levelData,named);
+
+    // 2) Sneaky ambusher mob (1 per map with >=5 non-boss mobs, if none declared)
+    if(!this.enemies.some(e=>e.sneaky)){
+      const sCand=this.enemies.find(e=>!e.isBoss&&!e.isNamed&&!e.temporary&&dist(e,this.p)>180);
+      if(sCand&&this.enemies.length>=5){sCand.sneaky=true;sCand.revealed=false;sCand.sneakyChecked=false;}
+    }
+    for(const e of this.enemies){
+      if(e.sneaky&&typeof AI!=='undefined'&&AI.prefetchPerceptionClue)AI.prefetchPerceptionClue(levelData,'sneaky',e.name);
+    }
+
+    // 3) Trapped & hidden chests (deterministic defaults if not declared in JSON)
+    if(this.boxes.length>=2&&!this.boxes.some(b=>b.trapped)){
+      const tc=this.boxes[this.boxes.length-1];
+      tc.trapped=true;tc.trapDc=12+Math.floor(order/6);
+    }
+    if(order>=2&&this.boxes.length>=4&&!this.boxes.some(b=>b.hidden)){
+      const hc=this.boxes[Math.floor(this.boxes.length/2)];
+      if(!hc.trapped){hc.hidden=true;hc.revealed=false;hc.hideDc=12+Math.floor(order/6);}
+    }
+
+    // 4) Area traps (declarative or deterministic safe placement near mid-map chests)
+    if(Array.isArray(levelData.traps)&&levelData.traps.length){
+      this.traps=levelData.traps.map((tr,i)=>({
+        id:i,x:tr.x,y:tr.y,kind:tr.kind||'dart',dc:tr.dc||12,
+        spotted:false,checked:false,disarmed:false,triggered:false
+      }));
+    }else if(this.boxes.length>=1){
+      const kinds=['dart','poison_gas','spike'];
+      const b0=this.boxes[0];
+      const tx=Math.round((this.p.x*0.35+b0.x*0.65));
+      const ty=Math.round((this.p.y*0.35+b0.y*0.65));
+      if(!this.blocked(tx,ty,16)&&dist({x:tx,y:ty},this.p)>90){
+        this.traps.push({id:0,x:tx,y:ty,kind:kinds[order%kinds.length],dc:12+Math.floor(order/6),spotted:false,checked:false,disarmed:false,triggered:false});
+      }
+    }
+
+    // 5) Sight-blocking doors on appropriate indoor/dungeon/ward maps
+    if(Array.isArray(levelData.sightDoors)&&levelData.sightDoors.length){
+      this.sightDoors=levelData.sightDoors.map((sd,i)=>({
+        id:i,x:sd.x,y:sd.y,shroud:sd.shroud,open:false,clueChecked:false,clueShown:false,
+        clueTarget:sd.clueTarget||'the chamber beyond',dc:sd.dc||11
+      }));
+    }else if(RPG5E.isSightDoorMap(order)&&this.boxes.length>=2){
+      // Enclose a non-spawn chest area with a sight-blocking door & dark shroud
+      const farBox=this.boxes.slice().sort((a,b)=>dist(b,this.p)-dist(a,this.p))[0];
+      if(farBox&&dist(farBox,this.p)>160){
+        const sx1=Math.max(this.bounds[0],Math.round(farBox.x-96));
+        const sy1=Math.max(this.bounds[1],Math.round(farBox.y-82));
+        const sx2=Math.min(this.bounds[2],Math.round(farBox.x+96));
+        const sy2=Math.min(this.bounds[3],Math.round(farBox.y+82));
+        // Door sits on the side facing Kaldreth
+        const dirToP=aim(farBox,this.p);
+        let dx=Math.round(farBox.x+Math.cos(dirToP)*92);
+        let dy=Math.round(farBox.y+Math.sin(dirToP)*78);
+        dx=limit(dx,this.bounds[0]+24,this.bounds[2]-24);
+        dy=limit(dy,this.bounds[1]+24,this.bounds[3]-24);
+        if(this.blocked(dx,dy,14)){dx=farBox.x;dy=farBox.y;}
+        const insideMob=this.enemies.find(e=>!e.isBoss&&e.x>=sx1&&e.x<=sx2&&e.y>=sy1&&e.y<=sy2);
+        const clueTarget=insideMob?insideMob.name+' and sealed goods':'a locked chamber and hidden stash';
+        this.sightDoors.push({
+          id:0,x:dx,y:dy,shroud:[sx1,sy1,sx2,sy2],open:false,clueChecked:false,clueShown:false,
+          clueTarget,dc:11+Math.floor(order/7)
+        });
+      }
+    }
+    for(const sd of this.sightDoors){
+      if(typeof AI!=='undefined'&&AI.prefetchPerceptionClue)AI.prefetchPerceptionClue(levelData,'door',sd.clueTarget);
+    }
+  }
+
+  isShrouded(x,y){
+    for(const sd of this.sightDoors){
+      if(!sd.open&&sd.shroud&&x>=sd.shroud[0]&&x<=sd.shroud[2]&&y>=sd.shroud[1]&&y<=sd.shroud[3])return true;
+    }
+    return false;
+  }
+
+  syncSecUnit(){
+    const hasCog=(this.campaign.activeCompanions||[]).includes('cog');
+    if(!hasCog){this.secUnit=null;return;}
+    const cog=this.companions.find(c=>c.id==='cog');
+    const anchor=cog||this.p;
+    if(!this.secUnit){
+      this.secUnit={
+        x:anchor.x+24,y:anchor.y+12,r:10,angle:0,face:1,step:0,moving:false,
+        rendCd:0.5,deflectCd:0,fx:0,rendFx:0,rendAngle:0
+      };
+    }
+  }
+
+  updateSecUnit(dt){
+    const su=this.secUnit;if(!su)return;
+    const p=this.p;
+    const cog=this.companions.find(c=>c.id==='cog')||p;
+    su.rendCd=Math.max(0,su.rendCd-dt);
+    su.deflectCd=Math.max(0,su.deflectCd-dt);
+    su.fx=Math.max(0,su.fx-dt);
+    su.rendFx=Math.max(0,su.rendFx-dt);
+    su.moving=false;
+
+    const tetherR=190;
+    const hasJolt=typeof RPG5E!=='undefined'&&RPG5E.hasCompanionAbility(this.campaign,'cog','arcane_jolt');
+    const hasGenius=typeof RPG5E!=='undefined'&&RPG5E.hasCompanionAbility(this.campaign,'cog','flash_of_genius');
+
+    // 1) Deflect Attack: intercept incoming enemy bolt heading toward Kaldreth or Cog
+    if(su.deflectCd<=0){
+      const threatBolt=this.bolts.find(b=>!b.friendly&&dist(b,p)<64&&dist(su,b)<155);
+      if(threatBolt){
+        threatBolt.life=0;
+        su.x=p.x+(threatBolt.x-p.x)*0.55;su.y=p.y+(threatBolt.y-p.y)*0.55;
+        su.deflectCd=hasGenius?2.6:3.8;su.fx=.45;
+        this.sound('ward');
+        this.word(su,'SecUnit Deflect!','#5ce1e6',1.15,48);
+        this.waves.push({x:su.x,y:su.y-8,r:8,maxR:44,life:.24,max:.24,color:'#5ce1e6'});
+        this.scatter(su,12,['#5ce1e6','#ffffff','#72f3ff'],85,18);
+        return;
+      }
+      // Also deflect imminent melee windup against Kaldreth/Cog
+      const threatMob=this.enemies.find(e=>e.hp>0&&!e.isBoss&&e.wind>0&&e.wind<.22&&dist(e,p)<70&&dist(su,e)<160);
+      if(threatMob){
+        threatMob.wind=0;threatMob.cd=threatMob.reload*0.85;threatMob.stun=Math.max(threatMob.stun,.35);
+        su.deflectCd=hasGenius?2.6:3.8;su.fx=.45;
+        this.sound('ward');
+        this.word(su,'Deflect Attack!','#5ce1e6',1.15,48);
+        this.waves.push({x:threatMob.x,y:threatMob.y-10,r:8,maxR:48,life:.26,max:.26,color:'#5ce1e6'});
+        return;
+      }
+    }
+
+    // 2) Tether snap-back if party moves far
+    const dAnchor=dist(su,cog);
+    if(dAnchor>tetherR+45){
+      const dir=aim(su,cog);
+      this.displace(su,dir,Math.min(dAnchor-40,240*dt));
+      su.angle=dir;su.face=Math.cos(dir)<0?-1:1;su.moving=true;su.step+=dt*12;
+      return;
+    }
+
+    // 3) Force-Empowered Rend: pick nearest living visible enemy within tether range
+    let target=null,bestD=tetherR;
+    for(const e of this.enemies){
+      if(e.hp<=0||(e.sneaky&&!e.revealed)||this.isShrouded(e.x,e.y))continue;
+      const dc=dist(cog,e);
+      if(dc<=tetherR&&dc<bestD&&this.clear(su,e,3)){bestD=dc;target=e;}
+    }
+
+    if(target){
+      const dtgt=dist(su,target);
+      const dir=aim(su,target);
+      su.angle=dir;if(Math.abs(Math.cos(dir))>.1)su.face=Math.cos(dir)<0?-1:1;
+      if(dtgt>34){
+        this.displace(su,dir,Math.min(dtgt-26,168*dt));
+        su.moving=true;su.step+=dt*10;
+      }else if(su.rendCd<=0){
+        const rendDmg=this.dmgMult(2+Math.floor((p.partyLevel||1)/4)+(hasJolt?2:0));
+        su.rendCd=2.1;su.rendFx=.34;su.rendAngle=dir;
+        this.hurtEnemy(target,rendDmg,dir,135,hasJolt?.45:0);
+        this.word(target,hasJolt?'Arcane Force Rend!':'Force Rend!','#5ce1e6',.95,52);
+        this.scatter(target,12,['#5ce1e6','#72f3ff','#ffffff'],95,20);
+      }
+    }else{
+      // Independent patrol orbit within range around Cog
+      const orbitA=this.t*1.1+1.2;
+      const gx=cog.x+Math.cos(orbitA)*46,gy=cog.y+Math.sin(orbitA)*36;
+      const dg=dist(su,{x:gx,y:gy});
+      if(dg>10){
+        const dir=aim(su,{x:gx,y:gy});
+        this.displace(su,dir,Math.min(dg,125*dt));
+        su.angle=dir;if(Math.abs(Math.cos(dir))>.1)su.face=Math.cos(dir)<0?-1:1;
+        su.moving=true;su.step+=dt*8;
+      }
+    }
+  }
+
+  useSpecialAttack(attackId){
+    if(typeof RPG5E==='undefined')return false;
+    const p=this.p;
+    const def=RPG5E.getAttackDef(attackId);
+    if(!def||p.partyLevel<def.level)return false;
+    if((p.specialCds[attackId]||0)>0)return false;
+    const cd=def.cd*((this.stats&&this.stats.cdMult)||1);
+    p.specialCds[attackId]=cd;
+    p.atk=.28;p.attackAngle=this.target?aim(p,this.target):p.angle;p.angle=p.attackAngle;
+    p.face=Math.cos(p.angle)<0?-1:1;
+    const baseDmg=this.dmgMult(p.damage);
+    const stag=(this.stats&&this.stats.staggerMult)||1;
+
+    if(attackId==='cleave'){
+      this.sound('swing');this.shake=3;
+      this.waves.push({x:p.x,y:p.y-10,r:14,maxR:96,life:.32,max:.32,color:def.color});
+      this.word(p,'Sweeping Cleave!',def.color,1.0,62);
+      for(const e of this.enemies)if(e.hp>0&&dist(p,e)<=96&&this.clear(p,e))this.hurtEnemy(e,baseDmg+1,aim(p,e),165*stag);
+    }else if(attackId==='lunge'){
+      this.sound('swing');this.shake=2.5;
+      const dir=p.attackAngle;
+      for(let s=0;s<6;s++)this.displace(p,dir,15);
+      this.scatter(p,14,[def.color,'#ffffff'],100,20);
+      this.word(p,'Lunging Thrust!',def.color,1.0,62);
+      for(const e of this.enemies)if(e.hp>0&&dist(p,e)<=88&&this.clear(p,e))this.hurtEnemy(e,baseDmg+2,dir,145*stag);
+    }else if(attackId==='trip'){
+      this.sound('tremor');this.shake=3.5;
+      this.waves.push({x:p.x,y:p.y-6,r:12,maxR:86,life:.3,max:.3,color:def.color});
+      this.word(p,'Trip Strike!',def.color,1.0,62);
+      for(const e of this.enemies)if(e.hp>0&&dist(p,e)<=86&&this.clear(p,e))this.hurtEnemy(e,baseDmg+1,aim(p,e),130*stag,1.6,2.2);
+    }else if(attackId==='riposte'){
+      p.riposte=1.8;
+      this.sound('ward');
+      this.word(p,'Riposte Guard!',def.color,1.1,64);
+      this.scatter(p,12,[def.color,'#ffffff'],70,22);
+    }else if(attackId==='pommel'){
+      this.sound('hit');this.shake=4;
+      this.word(p,'Concussive Pommel!',def.color,1.0,62);
+      for(const e of this.enemies)if(e.hp>0&&dist(p,e)<=82&&this.clear(p,e)){
+        if(e.wind>0){e.wind=0;e.cd=e.reload;}
+        this.hurtEnemy(e,baseDmg+2,aim(p,e),180*stag,1.1);
+      }
+    }else if(attackId==='godblade_surge'){
+      this.sound('heal');this.shake=5;this.flare=.6;
+      this.waves.push({x:p.x,y:p.y-12,r:16,maxR:138,life:.42,max:.42,color:def.color});
+      this.scatter(p,28,[def.color,'#72f3ff','#ffffff'],130,24);
+      this.word(p,'GODBLADE SURGE!',def.color,1.4,70);
+      this.cleanseConditions(['poisoned','stunned','frightened','slowed','burning']);
+      p.hp=Math.min(p.maxHp,p.hp+4);
+      for(const e of this.enemies)if(e.hp>0&&dist(p,e)<=138&&this.clear(p,e))this.hurtEnemy(e,baseDmg+3,aim(p,e),190*stag,1.3,1.8);
+    }
+    return true;
+  }
+
+  applyCondition(condId,dcOverride,saveOverride){
+    if(typeof RPG5E==='undefined')return;
+    const def=RPG5E.CONDITIONS[condId];
+    if(!def)return;
+    const save=saveOverride||def.save;
+    const dc=dcOverride||def.dc;
+    const roll=RPG5E.rollCheck(this.campaign,save,dc,save+' Save');
+    this.pushRoll(roll);
+    if(roll.ok){
+      this.word(this.p,'Saved vs '+def.label,'#96ffa5',1.0,76);
+      return;
+    }
+    this.p.conditions[condId]=Math.max(this.p.conditions[condId]||0,def.dur);
+    if(def.tickEvery>0)this.p.condTicks[condId]=def.tickEvery;
+    this.word(this.p,def.label+'!',def.color,1.15,78);
+    this.scatter(this.p,10,[def.color,'#ffffff'],65,22);
+  }
+
+  cleanseConditions(list){
+    const c=this.p.conditions;if(!c)return;
+    let cleared=false;
+    for(const k of list){if(c[k]>0){c[k]=0;cleared=true;}}
+    if(cleared)this.word(this.p,'Cleansed!','#96ffa5',.95,74);
+  }
+
+  updateConditions(dt){
+    if(typeof RPG5E==='undefined'||!this.p.conditions)return;
+    const p=this.p;
+    for(const [k,rem] of Object.entries(p.conditions)){
+      if(rem<=0)continue;
+      p.conditions[k]=Math.max(0,rem-dt);
+      const def=RPG5E.CONDITIONS[k];
+      if(def&&def.tickEvery>0){
+        p.condTicks[k]=(p.condTicks[k]||def.tickEvery)-dt;
+        if(p.condTicks[k]<=0&&p.hp>1){
+          p.condTicks[k]=def.tickEvery;
+          p.hp=Math.max(1,p.hp-1);
+          this.word(p,'-½h ('+def.label+')',def.color,.9,68);
+          this.scatter(p,6,[def.color],50,20);
+        }
+      }
+    }
+  }
+
+  triggerTrapEffect(src,label,dc,saveKind,condId,dmg){
+    if(typeof RPG5E==='undefined')return;
+    const roll=RPG5E.rollCheck(this.campaign,saveKind,dc,saveKind+' Save');
+    this.pushRoll(roll);
+    this.sound('tremor');
+    this.scatter(src,16,['#ff8a3d','#ffe066','#ff4d4d'],95,18);
+    if(roll.ok){
+      this.word(this.p,label+' Dodged!','#96ffa5',1.2,74);
+    }else{
+      this.word(src,label+'!','#ff6b6b',1.2,52);
+      this.damage(Math.max(1,Math.round(dmg*(this.diff.dmgMult||1))),aim(src,this.p));
+      if(condId)this.applyCondition(condId,dc);
+    }
+  }
+
+  updateTrapsAndDoors(dt){
+    if(typeof RPG5E==='undefined'||!this.active)return;
+    const p=this.p;
+    // 1) Passive Perception vs floor traps
+    for(const tr of this.traps){
+      if(tr.disarmed||tr.triggered)continue;
+      const d=dist(p,tr);
+      if(!tr.checked&&d<96){
+        tr.checked=true;
+        const roll=RPG5E.rollCheck(this.campaign,'perception',tr.dc,'Perception');
+        this.pushRoll(roll);
+        if(roll.ok){
+          tr.spotted=true;
+          this.word(tr,'Trap Spotted! [E]','#ffe066',1.5,42);
+          this.note('Trap spotted! Press E nearby to Disable Trap.',2.2);
+        }
+      }
+      if(d<22&&!tr.disarmed&&!tr.triggered){
+        tr.triggered=true;tr.spotted=true;
+        const cond=tr.kind==='poison_gas'?'poisoned':(tr.kind==='spike'?'slowed':null);
+        const save=tr.kind==='poison_gas'?'CON':'DEX';
+        this.triggerTrapEffect(tr,tr.kind==='poison_gas'?'Poison Gas Trap':'Floor Trap',tr.dc,save,cond,2);
+      }
+    }
+    // 2) Passive Perception vs trapped & hidden chests
+    for(const b of this.boxes){
+      if(b.opened)continue;
+      const d=dist(p,b);
+      if(b.trapped&&!b.trapDisarmed&&!b.trapChecked&&d<92){
+        b.trapChecked=true;
+        const roll=RPG5E.rollCheck(this.campaign,'perception',b.trapDc||12,'Perception');
+        this.pushRoll(roll);
+        if(roll.ok){
+          b.trapSpotted=true;
+          this.word(b,'Trapped Chest! [E]','#ff9e57',1.5,52);
+          this.note('Trapped chest spotted! Press E nearby to Disable Trap.',2.2);
+        }
+      }
+      if(b.hidden&&!b.revealed&&!b.hiddenChecked&&d<105){
+        b.hiddenChecked=true;
+        const roll=RPG5E.rollCheck(this.campaign,'perception',b.hideDc||12,'Perception');
+        this.pushRoll(roll);
+        if(roll.ok){
+          b.revealed=true;
+          this.word(b,'Hidden Stash Found!','#72f3ff',1.5,54);
+          this.scatter(b,14,['#72f3ff','#ffe179'],80,18);
+        }
+      }
+    }
+    // 3) Passive Perception vs sneaky mobs -> reveals + AI smell/hearing clue!
+    for(const e of this.enemies){
+      if(e.hp<=0||!e.sneaky||e.revealed||e.sneakyChecked)continue;
+      if(dist(p,e)<112&&this.clear(p,e,4)){
+        e.sneakyChecked=true;
+        const roll=RPG5E.rollCheck(this.campaign,'perception',12,'Perception');
+        this.pushRoll(roll);
+        if(roll.ok){
+          e.revealed=true;
+          this.word(e,'Spotted in Shadows!','#72f3ff',1.4,54);
+          if(typeof AI!=='undefined'&&AI.showPerceptionClue)AI.showPerceptionClue(this.level,'sneaky',e.name);
+        }
+      }
+    }
+    // 4) Passive Perception at closed sight-blocking doors -> AI smell/hearing clue!
+    for(const sd of this.sightDoors){
+      if(sd.open||sd.clueChecked)continue;
+      if(dist(p,sd)<96){
+        sd.clueChecked=true;
+        const roll=RPG5E.rollCheck(this.campaign,'perception',sd.dc||11,'Perception');
+        this.pushRoll(roll);
+        if(roll.ok){
+          sd.clueShown=true;
+          this.word(sd,'Sensed Beyond Door!','#74ec9a',1.4,56);
+          if(typeof AI!=='undefined'&&AI.showPerceptionClue)AI.showPerceptionClue(this.level,'door',sd.clueTarget);
+        }
+      }
+    }
+  }
+
+  tryInteract5e(){
+    if(typeof RPG5E==='undefined')return false;
+    const p=this.p;
+    // Open nearby closed sight-blocking door
+    const sd=this.sightDoors.find(d=>!d.open&&dist(p,d)<=64);
+    if(sd){
+      sd.open=true;
+      this.sound('chest');
+      this.word(sd,'Door Opened!','#ffe179',1.2,52);
+      this.scatter(sd,12,['#ffe179','#d9a066'],75,20);
+      return true;
+    }
+    // Disable spotted floor trap
+    const tr=this.traps.find(t=>t.spotted&&!t.disarmed&&!t.triggered&&dist(p,t)<=64);
+    if(tr){
+      const roll=RPG5E.rollCheck(this.campaign,'disableTrap',tr.dc,'Disable Trap');
+      this.pushRoll(roll);
+      if(roll.ok){
+        tr.disarmed=true;
+        this.sound('chest');
+        this.awardXp(25,tr);
+        this.word(tr,'Disarmed! +25 XP','#96ffa5',1.3,46);
+      }else{
+        tr.triggered=true;
+        const cond=tr.kind==='poison_gas'?'poisoned':(tr.kind==='spike'?'slowed':null);
+        this.triggerTrapEffect(tr,'Trap Sprung',tr.dc,tr.kind==='poison_gas'?'CON':'DEX',cond,2);
+      }
+      return true;
+    }
+    // Disable spotted trapped chest before looting
+    const tb=this.boxes.find(b=>!b.opened&&b.trapped&&b.trapSpotted&&!b.trapDisarmed&&dist(p,b)<=62);
+    if(tb){
+      const roll=RPG5E.rollCheck(this.campaign,'disableTrap',tb.trapDc||12,'Disable Trap');
+      this.pushRoll(roll);
+      tb.trapDisarmed=true;
+      if(roll.ok){
+        this.sound('chest');
+        this.awardXp(25,tb);
+        this.word(tb,'Trap Disarmed! +25 XP','#96ffa5',1.3,54);
+      }else{
+        this.triggerTrapEffect(tb,'Trapped Chest',tb.trapDc||12,'DEX','poisoned',2);
+      }
+      return true;
+    }
+    return false;
   }
 
   serialize(){

@@ -77,3 +77,36 @@
 }
 /* mod7: separate speaker/relic name from the line */
 #barkWho:not(:empty)::after{content:" \00b7";opacity:.8}
+
+/* 5e Difficulty, Special Attacks, Roll Pill, Conditions & Perception Sensory Strip */
+#diffPicker{display:flex;flex-direction:column;align-items:center;gap:5px;margin:0 0 10px}
+.diff-pills{display:flex;gap:6px}
+.diff-pill{background:#121728d9;color:#cbd5e1;border:1px solid #4d5a7a;border-radius:4px;padding:4px 10px;font:700 11px/1.2 monospace;cursor:pointer;letter-spacing:.4px}
+.diff-pill.active{background:#3a2a14;color:#ffe179;border-color:#ffd166;box-shadow:0 0 8px #ffd16644}
+.diff-desc{color:#b8c4db;font-size:11px;text-align:center;max-width:300px;text-shadow:0 1px 2px #000}
+.diff-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:3px;font:700 10px/1.3 monospace;background:#1a2236cc;border:1px solid #64748b;color:#e2e8f0;text-transform:uppercase}
+.diff-badge[data-diff="story"]{border-color:#6ee7b7;color:#a7f3d0}
+.diff-badge[data-diff="planar"]{border-color:#f87171;color:#fecaca}
+.char-btn{background:#1c2338d9;color:#ffe179;border:1px solid #b58c3c;border-radius:4px;padding:2px 7px;font:700 11px/1.2 monospace;cursor:pointer}
+.char-btn.has-picks{background:#4d3410;border-color:#ffd166;color:#fff7cc;box-shadow:0 0 10px #ffd16688;animation:pulse5e 1.3s ease-in-out infinite}
+@keyframes pulse5e{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+#condChips{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.cond-chip{background:#0d111ecc;border:1px solid #fff;border-radius:3px;padding:1px 5px;font:700 10px/1.2 monospace}
+.roll-pill{position:absolute;top:52px;left:50%;transform:translateX(-50%);z-index:18;background:#0d1222e6;border:1px solid #72f3ff;color:#e6f7ff;border-radius:14px;padding:3px 12px;font:700 11px/1.3 monospace;pointer-events:none;white-space:nowrap;box-shadow:0 2px 10px #0009}
+.roll-pill.ok{border-color:#74ec9a;color:#c9ffd9}
+.roll-pill.fail{border-color:#f87171;color:#ffd2d2}
+.roll-pill.nat20{border-color:#ffd166;color:#fff3a1}
+#specBar{position:absolute;right:14px;bottom:108px;z-index:14;display:flex;gap:7px;pointer-events:auto}
+#game.mobile #specBar{right:14px;bottom:146px}
+.spec-btn{position:relative;width:54px;height:44px;border-radius:8px;background:#111728d9;border:1.5px solid var(--ac,#ffd166);color:#f8fafc;font:700 10px/1.1 monospace;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px}
+.spec-btn kbd{font-size:9px;opacity:.7;background:none;border:none;padding:0;color:#cbd5e1}
+.spec-btn.cooling{opacity:.48;filter:grayscale(.45)}
+.spec-btn .spec-cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 12px monospace;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+#barkStrip.sense{border-color:#5ce1e6;background:linear-gradient(180deg,#0c1f24ee,#071319f2)}
+#barkStrip.sense #barkWho{color:#74ec9a}
+#barkStrip.boss{border-color:#ffd166;background:linear-gradient(180deg,#241118ee,#12090ef2)}
+.rpg-head{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;padding:6px 8px;background:#0e1322;border:1px solid #35415e;border-radius:5px}
+.rpg-head strong{color:#ffe179;font-size:13px}
+.rpg-head small{color:#b8c4db;font-size:11px;font-family:monospace}
+.rpg-list .tavern-row.locked{opacity:.62}
+.rpg-comp-hdr{margin:8px 0 3px;font:700 11px/1.3 monospace;color:#72f3ff;border-bottom:1px solid #25314a;padding-bottom:2px}

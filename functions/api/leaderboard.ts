@@ -17,6 +17,7 @@ interface LeaderboardRow {
   looted: number;
   hp_remaining: number;
   duration_sec: number;
+  difficulty?: string;
   created_at: number;
 }
 
@@ -35,6 +36,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
          s.looted,
          s.hp_remaining,
          s.duration_sec,
+         s.difficulty,
          s.created_at,
          ROW_NUMBER() OVER (
            PARTITION BY s.user_id
@@ -58,6 +60,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
        r.looted,
        r.hp_remaining,
        r.duration_sec,
+       r.difficulty,
        r.created_at
      FROM ranked r
      JOIN users u ON u.id = r.user_id
@@ -83,6 +86,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
     looted: row.looted,
     hpRemaining: row.hp_remaining,
     durationSec: row.duration_sec,
+    difficulty: row.difficulty || "standard",
     achievedAt: row.created_at,
   }));
 
@@ -124,10 +128,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
   const id = crypto.randomUUID();
 
   await env.DB.prepare(
-    `INSERT INTO scores (id, user_id, outcome, xp, level_reached, gold, kills, looted, hp_remaining, duration_sec, created_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`,
+    `INSERT INTO scores (id, user_id, outcome, xp, level_reached, gold, kills, looted, hp_remaining, duration_sec, difficulty, created_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)`,
   )
-    .bind(id, user.id, s.outcome, s.xp, s.levelReached, s.gold, s.kills, s.looted, s.hpRemaining, s.durationSec, now)
+    .bind(id, user.id, s.outcome, s.xp, s.levelReached, s.gold, s.kills, s.looted, s.hpRemaining, s.durationSec, s.difficulty || "standard", now)
     .run();
 
   return json({ accepted: true, id, score: s }, 201);

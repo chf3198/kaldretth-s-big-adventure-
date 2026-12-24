@@ -1,4 +1,34 @@
-import type { AiBounty, AiCampaignState, SaveSnapshot, SaveSnapshotV2, ScoreSubmission } from "./types";
+import type { AiBounty, AiCampaignState, DifficultyId, Rpg5eState, SaveSnapshot, SaveSnapshotV2, ScoreSubmission } from "./types";
+
+const DIFFICULTIES = new Set<DifficultyId>(["story", "standard", "planar"]);
+const RPG_ID_RE = /^[a-z0-9_]{1,32}$/;
+
+export function cleanDifficulty(raw: unknown): DifficultyId {
+  return typeof raw === "string" && DIFFICULTIES.has(raw as DifficultyId) ? (raw as DifficultyId) : "standard";
+}
+
+export function cleanRpgState(raw: unknown): Rpg5eState {
+  const out: Rpg5eState = { abilities: [], equippedAttacks: [], companionAbilities: {}, allCompanionsAtLevel: null };
+  if (!raw || typeof raw !== "object") return out;
+  const o = raw as Record<string, unknown>;
+  if (Array.isArray(o.abilities)) {
+    out.abilities = o.abilities.filter((x): x is string => typeof x === "string" && RPG_ID_RE.test(x)).slice(0, 10);
+  }
+  if (Array.isArray(o.equippedAttacks)) {
+    out.equippedAttacks = [...new Set(o.equippedAttacks.filter((x): x is string => typeof x === "string" && RPG_ID_RE.test(x)))].slice(0, 3);
+  }
+  if (o.companionAbilities && typeof o.companionAbilities === "object") {
+    for (const [cid, arr] of Object.entries(o.companionAbilities as Record<string, unknown>).slice(0, 10)) {
+      if (!RPG_ID_RE.test(cid) || !Array.isArray(arr)) continue;
+      const clean = [...new Set(arr.filter((x): x is string => typeof x === "string" && RPG_ID_RE.test(x)))].slice(0, 6);
+      if (clean.length) out.companionAbilities[cid] = clean;
+    }
+  }
+  if (typeof o.allCompanionsAtLevel === "number" && Number.isInteger(o.allCompanionsAtLevel) && o.allCompanionsAtLevel >= 1 && o.allCompanionsAtLevel <= 20) {
+    out.allCompanionsAtLevel = o.allCompanionsAtLevel;
+  }
+  return out;
+}
 
 const AI_ITEMS = new Set(["haste", "might", "ward"]);
 const AI_OBJECTIVES = new Set(["kills", "chests", "buffed_kills"]);
@@ -116,6 +146,7 @@ export function validateScoreSubmission(
       looted,
       hpRemaining,
       durationSec: Math.round(durationSec * 100) / 100,
+      difficulty: cleanDifficulty(obj.difficulty),
     },
   };
 }
@@ -288,6 +319,8 @@ export function validateSaveSnapshot(
     // Buff consumables (haste, might, ward...). Optional: saves from before the quick-action bar have none.
     items: cleanNumMap(rawCamp.items, 12),
     ai: cleanAiState(rawCamp.ai),
+    difficulty: cleanDifficulty(rawCamp.difficulty),
+    rpg: cleanRpgState(rawCamp.rpg),
     unlockedTaverns: unlockedTaverns.slice(0, 40),
     slot2Unlocked: rawCamp.slot2Unlocked === true,
     slot2Source: rawCamp.slot2Unlocked === true ? "rift" : null,

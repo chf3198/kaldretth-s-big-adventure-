@@ -35,9 +35,9 @@ const DEFAULTS: Record<string, string> = {
   window_sec: "600", live_limit_per_window: "40", ask_limit_per_window: "12", max_input_chars: "160",
   burst_429_cooldown_sec: "90", daily_reset_grace_sec: "120", paid_fallback_enabled: "1", pool_fallback_enabled: "1",
   max_tokens_bark: "120", max_tokens_boss_taunt: "120", max_tokens_tavern_chat: "170", max_tokens_riddle: "300",
-  max_tokens_bounty: "150", max_tokens_relic_lore: "120",
+  max_tokens_bounty: "150", max_tokens_relic_lore: "120", max_tokens_named_mob: "110", max_tokens_perception_clue: "110",
   cache_ttl_bark: "86400", cache_ttl_boss_taunt: "86400", cache_ttl_tavern_chat: "259200", cache_ttl_riddle: "604800",
-  cache_ttl_bounty: "259200", cache_ttl_relic_lore: "604800",
+  cache_ttl_bounty: "259200", cache_ttl_relic_lore: "604800", cache_ttl_named_mob: "604800", cache_ttl_perception_clue: "604800",
 };
 
 export function utcDay(d = new Date()): string { return d.toISOString().slice(0, 10); }

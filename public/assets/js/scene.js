@@ -572,10 +572,24 @@ const scene=(()=>{
     }
     if(game.door)doorSprite(game.door,t,game.nearDoor&&game.inCombat&&game.inCombat());
     if(game.anomaly)riftSprite(game.anomaly,t);
-    const mobs=game.enemies.filter(e=>(e.hp||(e.kind==='rat_king'&&e.rkMode==='death'))&&onScreen(e)),chests=game.boxes.filter(onScreen);
+    const mobs=game.enemies.filter(e=>(e.hp||(e.kind==='rat_king'&&e.rkMode==='death'))&&onScreen(e)&&!(game.isShrouded&&game.isShrouded(e.x,e.y))),chests=game.boxes.filter(b=>onScreen(b)&&(!b.hidden||b.revealed)&&!(game.isShrouded&&game.isShrouded(b.x,b.y)));
     const comps=(game.companions||[]).filter(onScreen);
     for(let e of mobs)if(!e.isBoss)forecast(e);
     if(game.hazards&&game.hazards.length)hazards(game.hazards,t);
+    if(game.traps&&game.traps.length){
+      for(const tr of game.traps){
+        if(!onScreen(tr)||(!tr.spotted&&!tr.disarmed&&!tr.triggered))continue;
+        c.save();
+        const col=tr.disarmed?'#6ee7b7':(tr.triggered?'#6b7280':'#ff9e57');
+        c.strokeStyle=col;c.lineWidth=2;
+        c.strokeRect(round(tr.x-13),round(tr.y-9),26,18);
+        c.globalAlpha=.22;c.fillStyle=col;c.fillRect(round(tr.x-12),round(tr.y-8),24,16);
+        c.globalAlpha=.9;c.fillStyle=col;
+        c.font='bold 9px monospace';c.textAlign='center';
+        c.fillText(tr.disarmed?'✓':(tr.triggered?'×':'!'),round(tr.x),round(tr.y+3));
+        c.restore();
+      }
+    }
     for(let d of game.supply)if(!d.used&&onScreen(d)){
       shadow(d.x,d.y,15,4);light(d.x,d.y-10,32,'#66e6aa',.18);
       const cdef=(Levels.getManifest().consumables||{})[d.item||'bandage'],icon=pics[(cdef&&cdef.icon)||'wrap']||pics.wrap;
@@ -583,10 +597,87 @@ const scene=(()=>{
       sprite(icon,d.x,d.y-14+Math.sin(t*3)*1.7,1.9);star(d.x+10,d.y-24,Math.max(0,Math.sin(t*4))*3,cdef&&cdef.color||'#fffba8');
     }
     for(let e of [...mobs,p,...comps,...chests])shadow(e.x,e.y-1,e.gold&&!e.hp&&!e.def?24:(e.def?14:19),e.def?5:7,e.style==='ranged'?.45:.56);
-    for(let u of [...mobs,p,...comps,...chests].sort((a,b)=>a.y-b.y)){
-      if('opened' in u){c.save();if(u.y>p.y&&dist(u,p)<32)c.globalAlpha=.52;chest(u,t);c.restore();}
-      else if(u.def)companionActor(u,t);
-      else actor(u,t,u===p);
+    const suList=game.secUnit&&onScreen(game.secUnit)?[game.secUnit]:[];
+    for(let u of [...mobs,p,...comps,...suList,...chests].sort((a,b)=>a.y-b.y)){
+      if('opened' in u){
+        c.save();if(u.y>p.y&&dist(u,p)<32)c.globalAlpha=.52;chest(u,t);
+        if(u.trapped&&u.trapSpotted&&!u.trapDisarmed&&!u.opened){
+          c.globalAlpha=.95;c.fillStyle='#ff9e57';c.font='bold 10px monospace';c.textAlign='center';
+          c.fillText('! TRAP [E]',round(u.x),round(u.y-34));
+        }
+        c.restore();
+      }else if(u===game.secUnit){
+        // Independent SecUnit (Battle Smith Steel Defender construct mastiff)
+        const sx=round(u.x),sy=round(u.y),bob=u.moving?Math.sin(u.step)*2:Math.sin(t*3)*1;
+        shadow(sx,sy,15,5,.55);
+        light(sx,sy-12,28,'#5ce1e6',u.fx>0?.5:.22);
+        c.save();
+        draw(sx-10,sy-16+bob,20,12,'#36495e');
+        draw(sx-8,sy-14+bob,16,8,'#6889a8');
+        draw(sx-4,sy-12+bob,8,4,'#5ce1e6'); // glowing arcane core
+        draw(sx+(u.face>0?7:-13),sy-20+bob,6,7,'#52718f'); // mastiff head
+        draw(sx+(u.face>0?10:-12),sy-18+bob,2,2,'#9ffcff'); // eye
+        draw(sx-9,sy-4,4,4,'#253342');draw(sx+5,sy-4,4,4,'#253342'); // legs
+        if(u.rendFx>0){
+          c.strokeStyle='#72f3ff';c.lineWidth=3;
+          c.beginPath();c.arc(sx,sy-10,22,u.rendAngle-.9,u.rendAngle+.9);c.stroke();
+        }
+        c.restore();
+      }else if(u.def)companionActor(u,t);
+      else{
+        c.save();
+        if(u.sneaky&&!u.revealed)c.globalAlpha=.14;
+        actor(u,t,u===p);
+        if(u.isNamed&&u.hp>0){
+          c.globalAlpha=.95;
+          c.fillStyle='#120d1acc';
+          const lbl='★ '+u.name;
+          c.font='bold 9px monospace';c.textAlign='center';
+          const tw=c.measureText(lbl).width+10;
+          c.fillRect(round(u.x-tw/2),round(u.y-64),round(tw),13);
+          c.strokeStyle='#ffd166';c.lineWidth=1;
+          c.strokeRect(round(u.x-tw/2),round(u.y-64),round(tw),13);
+          c.fillStyle='#ffe89c';
+          c.fillText(lbl,round(u.x),round(u.y-54));
+        }
+        c.restore();
+      }
+    }
+    // Sight-blocking doors & dark shroud over unopened chambers
+    if(game.sightDoors&&game.sightDoors.length){
+      for(const sd of game.sightDoors){
+        if(!sd.open&&sd.shroud){
+          const [x1,y1,x2,y2]=sd.shroud;
+          c.save();
+          c.fillStyle='rgba(7,10,22,0.92)';
+          c.fillRect(round(x1),round(y1),round(x2-x1),round(y2-y1));
+          c.strokeStyle='#4a3b5c';c.lineWidth=2;
+          c.strokeRect(round(x1),round(y1),round(x2-x1),round(y2-y1));
+          c.fillStyle='#9aa3b8';c.font='bold 10px monospace';c.textAlign='center';
+          c.fillText('UNSEEN CHAMBER',round((x1+x2)/2),round((y1+y2)/2));
+          c.restore();
+        }
+        if(onScreen(sd)){
+          c.save();
+          const dx=round(sd.x),dy=round(sd.y);
+          if(!sd.open){
+            draw(dx-14,dy-30,28,32,'#3a271c');
+            draw(dx-11,dy-27,22,26,'#5c3d28');
+            draw(dx-11,dy-15,22,3,'#2a1b12');
+            draw(dx+5,dy-16,4,4,'#ffd166');
+            c.fillStyle='#ffe179';c.font='bold 9px monospace';c.textAlign='center';
+            c.fillText(sd.clueShown?'DOOR [E] · SENSED':'DOOR [E]',dx,dy-34);
+          }else{
+            draw(dx-14,dy-30,6,32,'#3a271c');draw(dx+8,dy-30,6,32,'#3a271c');
+          }
+          c.restore();
+        }
+      }
+    }
+    // Kaldreth Riposte stance & status condition tint
+    if(p.riposte>0){
+      c.save();c.strokeStyle='#b48cff';c.lineWidth=2.5;
+      c.beginPath();c.ellipse(round(p.x),round(p.y-20),22,28,0,0,tau);c.stroke();c.restore();
     }
     if(game.buffs){
       const b=game.buffs;

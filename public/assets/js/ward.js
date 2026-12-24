@@ -179,6 +179,7 @@ class Ward{
       this.playTime=0;
     }
     this.playTime=0;
+    this.initRpgFeatures(levelData);
   }
 
   /* ---------- consumables & buffs ---------- */
@@ -1682,7 +1683,7 @@ class Ward{
     if((p.specialCds[attackId]||0)>0)return false;
     const cd=def.cd*((this.stats&&this.stats.cdMult)||1);
     p.specialCds[attackId]=cd;
-    p.atk=.28;p.attackAngle=this.target?aim(p,this.target):p.angle;p.angle=p.attackAngle;
+    p.atk=.28;p.hit=new Set();p.attackAngle=this.target?aim(p,this.target):p.angle;p.angle=p.attackAngle;
     p.face=Math.cos(p.angle)<0?-1:1;
     const baseDmg=this.dmgMult(p.damage);
     const stag=(this.stats&&this.stats.staggerMult)||1;

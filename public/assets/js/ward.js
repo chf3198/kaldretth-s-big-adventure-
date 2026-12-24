@@ -1788,7 +1788,7 @@ class Ward{
         if(c.downed)this.reviveCompanion(c,Math.max(1,Math.round(c.maxHp*.3)),'Godblade Surge');
         else this.healCompanion(c,3,'Godblade Surge');
       }
-      if(this.secUnit&&dist(p,this.secUnit)<=138){if(this.secUnit.offline)this.reviveCompanion(this.secUnit,Math.round(this.secUnit.maxHp*.3),'Godblade Surge');else this.healCompanion(this.secUnit,3,'Godblade Surge');}
+      if(this.secUnit&&dist(p,this.secUnit)<=138){if(this.secUnit.offline&&!this.secLockedInCombat(this.secUnit))this.reviveCompanion(this.secUnit,Math.round(this.secUnit.maxHp*.3),'Godblade Surge');else this.healCompanion(this.secUnit,3,'Godblade Surge');}
       for(const e of this.enemies)if(e.hp>0&&dist(p,e)<=138&&this.clear(p,e))this.hurtEnemy(e,baseDmg+3,aim(p,e),190*stag,1.3,1.8);
     }
     return true;
@@ -2153,8 +2153,12 @@ class Ward{
     }
     if(this.vitalsDirty){this.vitSaveT=(this.vitSaveT||0)+dt;if(this.vitSaveT>1.5){this.vitSaveT=0;this.saveCompVitals();}}
   }
+  // mod20: broken SecUnit in combat can only be repaired by Cog.
+  secLockedInCombat(u){return Boolean(u&&u.isSec&&u.offline&&this.inCombat());}
+  secLockMsg(){const m='Broken scrap — only Cog can repair SecUnit in combat!';this.note(m,2);if(this.secUnit)this.word(this.secUnit,'Only Cog can repair!','#ffbe7a',1.4,40);this.sound('warn');}
   reviveCompanion(u,hp,source){
     if(!u)return false;
+    if(this.secLockedInCombat(u)&&source!=='Cog Mending')return false;
     if(u.isSec){u.offline=false;}
     else if(!u.downed&&u.hp>0)return false;
     u.downed=false;u.stabilized=false;u.critical=false;u.dsS=u.dsF=0;u.inv=1.0;
@@ -2238,6 +2242,7 @@ class Ward{
   // ---- healing interactions: bandage, chips, field revive ----
   bandageTo(u){
     const p=this.p;
+    if(this.secLockedInCombat(u)){this.secLockMsg();return false;}
     if(p.cloth<=0){this.note('No bandages left: find one in a chest or buy at a tavern',1.8);this.sound('warn');return false;}
     if(this.isDown(u)){
       p.cloth--;this.campaign.cloth=p.cloth;
@@ -2257,6 +2262,7 @@ class Ward{
     const u=id==='secunit'?this.secUnit:this.companions.find(c=>c.id===id);
     if(!u)return false;
     if(u.isSec){
+      if(this.secLockedInCombat(u)){this.secLockMsg();return false;}
       if(!u.offline&&u.hp>=u.maxHp){this.note('SecUnit is at full HP',1.2);return false;}
       if(this.p.cloth<=0){this.note('Cog repairs SecUnit; no bandage needed',1.4);return false;}
       // bandages can patch SecUnit too
@@ -2326,22 +2332,22 @@ class Ward{
           }
         }
       }
-    }else if(role==='support'){ // Thorne: Healing Word / Song of Rest
+    }else if(role==='support'){ // Thorne: Healing Word is the only heal/revive spell (in or out of combat); Song of Rest only tops up the party out of combat
       if(comp.aidCd<=0){
         const song=has('song_of_rest');
         if(downedAlly&&dist(comp,downedAlly)<220){
           comp.aidCd=song?8:11;comp.castFx=.6;
-          this.reviveCompanion(downedAlly,Math.max(1,Math.round(downedAlly.maxHp*(song?.4:.25))),song?'Song of Rest':'Healing Word');
-          this.word(comp,song?'Song of Rest!':'Healing Word!','#7ae582',1.1,52);
+          this.reviveCompanion(downedAlly,Math.max(1,Math.round(downedAlly.maxHp*(song?.4:.25))),'Healing Word');
+          this.word(comp,'Healing Word!','#7ae582',1.1,52);
         }else if(!this.inCombat()){
           const hurt=this.companions.filter(c=>!c.downed&&c.hp<c.maxHp);
           const pHurt=p.hp<p.maxHp;
           if(hurt.length||pHurt){
             comp.aidCd=song?7:10;comp.castFx=.6;
-            const amt=song?3:2;
-            for(const c of hurt)this.healCompanion(c,amt,'Song of Rest');
-            if(pHurt){const g=Math.min(p.maxHp-p.hp,amt);p.hp+=g;this.word(p,'Song of Rest +'+(g/2)+'h','#7ae582',1.1,56);}
-            this.sound('heal');this.word(comp,'Song of Rest','#7ae582',1,50);
+            const amt=song?3:2,lbl=song?'Song of Rest':'Healing Word';
+            for(const c of hurt)this.healCompanion(c,amt,lbl);
+            if(pHurt){const g=Math.min(p.maxHp-p.hp,amt);p.hp+=g;this.word(p,lbl+' +'+(g/2)+'h','#7ae582',1.1,56);}
+            this.sound('heal');this.word(comp,lbl,'#7ae582',1,50);
           }
         }
       }
@@ -2413,7 +2419,7 @@ class Ward{
   isHealerRole(comp){const r=comp&&comp.def&&comp.def.role;return r==='earth'||r==='support'||r==='druid';}
   healerSpellName(comp){
     const has=(id)=>typeof RPG5E!=='undefined'&&RPG5E.hasCompanionAbility(this.campaign,comp.id,id);
-    if(comp.def.role==='support')return has('song_of_rest')?'Song of Rest':'Healing Word';
+    if(comp.def.role==='support')return 'Healing Word'; // Song of Rest never revives
     if(comp.def.role==='druid')return 'Goodberry';
     return 'Healing Word';
   }

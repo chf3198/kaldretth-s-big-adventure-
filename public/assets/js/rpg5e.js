@@ -57,7 +57,7 @@ const RPG5E = (() => {
     thorne: [
       { id: 'bardic_inspiration', name: 'Bardic Inspiration', desc: '+2 to all of Kaldreth\'s 5e skill checks and saving throws.' },
       { id: 'cutting_words', name: 'Cutting Words', desc: 'Inspiring Chord slows nearby foes and delays their attacks.' },
-      { id: 'song_of_rest', name: 'Song of Rest', desc: 'Inspiring Chord heals +1 extra heart and cleanses frightened/slowed.' }
+      { id: 'song_of_rest', name: 'Song of Rest', desc: 'Out of combat only: between fights, Song of Rest tops up the whole party (+1 extra heart) and cleanses frightened/slowed. Never a combat heal or revive; Thorne revives with Healing Word.' }
     ],
     cog: [
       { id: 'arcane_jolt', name: 'Arcane Jolt', desc: 'SecUnit Force-Empowered Rend deals +2 force damage and arcs lightning.' },

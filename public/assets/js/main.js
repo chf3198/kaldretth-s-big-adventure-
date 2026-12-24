@@ -423,15 +423,15 @@
    $('home').inert=!!type;$('hud').inert=!!type;document.querySelector('nav').inert=!!type;
    panel.classList.remove('paused','account-dialog','tavern-dialog');
    if(!type){if(document.activeElement)document.activeElement.blur();return;}
-   const guide=type==='guide',paused=type==='pause',won=type==='won',end=won||type==='lost',acct=type==='account',board=type==='board',tavern=type==='tavern';
+   const guide=type==='guide',paused=type==='pause',won=type==='won',end=won||type==='lost',acct=type==='account',board=type==='board',tavern=type==='tavern',rpg=type==='rpg';
    $('close').hidden=end;
-   $('guide').hidden=!guide;$('result').hidden=!end;$('accountBlock').hidden=!acct;$('boardBlock').hidden=!board;$('tavernBlock').hidden=!tavern;
+   $('guide').hidden=!guide;$('result').hidden=!end;$('accountBlock').hidden=!acct;$('boardBlock').hidden=!board;$('tavernBlock').hidden=!tavern;if($('rpgBlock'))$('rpgBlock').hidden=!rpg;
    $('mapblock').hidden=!paused;
    if(paused)panel.classList.add('paused');
    if(acct)panel.classList.add('account-dialog');
-   if(tavern)panel.classList.add('tavern-dialog');
+   if(tavern||rpg)panel.classList.add('tavern-dialog');
 
-   $('secondary').hidden=guide||acct||board||tavern;
+   $('secondary').hidden=guide||acct||board||tavern||rpg;
    $('how').hidden=!paused;
    $('endBoardBtn').hidden=!end;
    $('endTavernBtn').hidden=!(end&&campaign&&campaign.latestTavern);
@@ -446,6 +446,7 @@
      acct?'Account':
      board?'High Scores':
      tavern?((midTavern||campaign.latestTavern)?(midTavern||campaign.latestTavern).name:'Tavern'):
+     rpg?'Kaldreth · 5e Sheet':
      paused?(lvl?lvl.title:'Sigil'):
      won?(lvl&&lvl.winTitle?lvl.winTitle:'Area cleared'):
      (lvl&&lvl.loseTitle?lvl.loseTitle:'Kaldreth fell');
@@ -453,6 +454,9 @@
    if(tavern){
      renderTavern();
      $('primary').textContent=tavernReturnTo==='mid'?'Return to '+((lvl&&lvl.title)||'the map'):tavernReturnTo==='end'&&hasNext?('Enter '+m.levels[nextIdx].title):'Back';
+   }else if(rpg){
+     if(typeof RPGUI!=='undefined')RPGUI.renderSheetModal(campaign,ward,switchDifficulty,()=>{prevUi='';if(ward)hud();});
+     $('primary').textContent=mode==='title'?'Back':'Resume';
    }else if(guide||acct||board){
      $('primary').textContent='Back';
    }else if(paused){

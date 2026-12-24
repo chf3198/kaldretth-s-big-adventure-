@@ -369,6 +369,10 @@ export function validateSaveSnapshot(
         looted: p.looted,
         angle: Math.round(p.angle * 1000) / 1000,
         face,
+        // mod19: Kaldreth downed at 0 HP (optional; older saves have none).
+        downed: p.downed === true && p.hp === 0,
+        dsS: aiInt(p.dsS, 0, 2) ?? 0,
+        dsF: aiInt(p.dsF, 0, 2) ?? 0,
       },
       enemies: cleanEnemies,
       boxes: cleanBoxes,

@@ -979,6 +979,16 @@ class Ward{
 
   damage(n,a,psychic=false,attacker=null){
     let p=this.p;
+    if(p.downed&&!this.ending){
+      if(this.secUnit&&!this.secUnit.offline&&this.secUnit.deflectCd<=0&&dist(this.secUnit,p)<150&&!psychic){
+        this.secUnit.deflectCd=(typeof RPG5E!=='undefined'&&RPG5E.hasCompanionAbility(this.campaign,'cog','flash_of_genius'))?2.6:3.8;
+        this.secUnit.fx=.45;this.sound('ward');
+        this.word(this.secUnit,'SecUnit guards Kaldreth!','#5ce1e6',1.1,50);
+        this.damageCompanion(this.secUnit,1,a,attacker,false);
+        return;
+      }
+      this.hitDownedPlayer(n);return;
+    }
     if(p.inv>0||p.hp<=0||this.ending)return;
     if(p.riposte>0&&!psychic){
       p.riposte=0;p.inv=.65;
@@ -1018,7 +1028,7 @@ class Ward{
     }
     p.hp=Math.max(0,p.hp-n);p.inv=1.06;p.kx=159*Math.cos(a);p.ky=159*Math.sin(a);this.shake=4;this.heat=.36;
     this.scatter(p,11,['#f46e5c','#ffdca0','#d03139'],69,21);this.sound('hurt');
-    if(!p.hp){this.finish='lost';this.ending=.94;}
+    if(!p.hp){if(!this.tryDownPlayer()){this.finish='lost';this.ending=.94;}}
     else{
       if(attacker&&typeof RPG5E!=='undefined'){
         const ca=RPG5E.mobConditionAttack(attacker);
@@ -1086,11 +1096,19 @@ class Ward{
 
   updateCompanion(comp,dt){
     if(comp.downed){comp.moving=false;comp.step=0;comp.castFx=0;return;}
+    if(this.p.downed){
+      comp.cd=Math.max(0,comp.cd-dt);comp.healCd=Math.max(0,comp.healCd-dt);comp.castFx=Math.max(0,comp.castFx-dt);comp.atk=Math.max(0,comp.atk-dt);
+      comp.aidCd=Math.max(0,(comp.aidCd||0)-dt);
+      if(this.rescueMove(comp,dt))return;
+      comp.moving=false;
+    }
     const p=this.p,def=comp.def;
+    if(!p.downed){
     comp.cd=Math.max(0,comp.cd-dt);
     comp.healCd=Math.max(0,comp.healCd-dt);
     comp.castFx=Math.max(0,comp.castFx-dt);
     comp.atk=Math.max(0,comp.atk-dt);
+    }
     comp.moving=false;
 
     const lv=p.partyLevel||1;
@@ -1260,6 +1278,12 @@ class Ward{
 
   player(dt,input){
     const p=this.p;
+    if(p.downed){
+      p.inv-=dt;p.moving=false;p.step=0;p.atk=0;p.buffer=0;
+      this.slide(p,p.kx*dt,p.ky*dt);p.kx*=Math.exp(-10*dt);p.ky*=Math.exp(-10*dt);
+      this.near=null;this.target=null;this.nearDoor=false;
+      return;
+    }
     p.inv-=dt;p.cd-=dt;p.atk=Math.max(0,p.atk-dt);
     p.riposte=Math.max(0,(p.riposte||0)-dt);
     for(const k of Object.keys(p.specialCds||{}))p.specialCds[k]=Math.max(0,p.specialCds[k]-dt);
@@ -1459,9 +1483,10 @@ class Ward{
     }
     this.player(dt,input);
     const p=this.p;
-    for(let comp of this.companions){this.updateCompanion(comp,dt);this.companionHealAI(comp,dt);}
+    for(let comp of this.companions){this.updateCompanion(comp,dt);if(!this.p.downed)this.companionHealAI(comp,dt);}
     if(this.secUnit)this.updateSecUnit(dt);
     this.updatePartyVitals(dt);
+    this.updatePlayerDowned(dt);
     this.updateConditions(dt);
     this.updateTrapsAndDoors(dt);
     this.updateMap1Progression(dt,input);
@@ -1627,7 +1652,7 @@ class Ward{
     const su=this.secUnit;if(!su)return;
     if(su.offline){su.moving=false;return;}
     const p=this.p;
-    const cog=this.companions.find(c=>c.id==='cog')||p;
+    const cog=(this.p.downed?null:this.companions.find(c=>c.id==='cog'))||p;
     su.rendCd=Math.max(0,su.rendCd-dt);
     su.deflectCd=Math.max(0,su.deflectCd-dt);
     su.fx=Math.max(0,su.fx-dt);
@@ -2382,6 +2407,172 @@ class Ward{
     else this.healCompanion(t,2,'Arcane Jolt');
   }
 
+
+  /* ===================== mod19: Kaldreth downed at 0 HP & companion rescue ===================== */
+  playerDownCfg(){return {deathSaveEvery:3.0,iframes:1.2,bandageRevive:.45,reachDist:34,stuckAfter:.7};}
+  isHealerRole(comp){const r=comp&&comp.def&&comp.def.role;return r==='earth'||r==='support'||r==='druid';}
+  healerSpellName(comp){
+    const has=(id)=>typeof RPG5E!=='undefined'&&RPG5E.hasCompanionAbility(this.campaign,comp.id,id);
+    if(comp.def.role==='support')return has('song_of_rest')?'Song of Rest':'Healing Word';
+    if(comp.def.role==='druid')return 'Goodberry';
+    return 'Healing Word';
+  }
+  standingCompanions(){return this.companions.filter(c=>!c.downed);}
+  // Who could save Kaldreth: a standing healer companion (even while its heal cooldown ticks), or any standing companion while bandages remain.
+  playerRescuers(){
+    const standing=this.standingCompanions();
+    const healers=standing.filter(c=>this.isHealerRole(c));
+    const bandage=this.p.cloth>0?standing:[];
+    return {standing,healers,bandage,any:healers.length>0||bandage.length>0};
+  }
+  rescuePlan(){
+    const r=this.playerRescuers();
+    if(!r.any)return null;
+    const ready=r.healers.filter(c=>(c.aidCd||0)<=0.05).sort((a,b)=>dist(a,this.p)-dist(b,this.p));
+    if(ready.length)return {mode:'spell',comp:ready[0]};
+    if(r.bandage.length){
+      const c=r.bandage.slice().sort((a,b)=>dist(a,this.p)-dist(b,this.p))[0];
+      return {mode:'bandage',comp:c};
+    }
+    const waiting=r.healers.slice().sort((a,b)=>(a.aidCd||0)-(b.aidCd||0))[0];
+    return {mode:'wait',comp:waiting};
+  }
+  rescueText(plan){
+    if(!plan)return '';
+    const n=this.compName(plan.comp);
+    if(plan.mode==='spell')return n+' is casting '+this.healerSpellName(plan.comp)+'...';
+    if(plan.mode==='bandage')return n+' rushing with a Bandage...';
+    return n+' is preparing '+this.healerSpellName(plan.comp)+'...';
+  }
+  tryDownPlayer(){
+    const p=this.p;
+    if(this.ending)return false;
+    const r=this.playerRescuers();
+    if(!r.any)return false;
+    p.hp=0;p.downed=true;p.dsS=0;p.dsF=0;p.dsT=this.playerDownCfg().deathSaveEvery;p.downT=0;
+    p.moving=false;p.atk=0;p.buffer=0;p.kx=0;p.ky=0;
+    this.reviveChannel=null;
+    const plan=this.rescuePlan();
+    this.playerRescue=plan;
+    this.word(p,'Kaldreth is DOWN!','#ff6b6b',1.8,62);
+    this.pushRoll({text:'Kaldreth falls to 0 HP · death saves begin',ok:false});
+    this.note('Kaldreth is DOWN! '+(plan?this.rescueText(plan):''),3.2);
+    this.sound('hurt');
+    this.scatter(p,18,['#ff6b6b','#ffd166','#ffffff'],90,14);
+    return true;
+  }
+  defeatNow(reason){
+    const p=this.p;
+    if(this.ending)return;
+    p.hp=0;p.downed=false;
+    this.finish='lost';this.ending=.94;
+    if(reason)this.note(reason,2);
+  }
+  revivePlayer(hp,source,byName){
+    const p=this.p;
+    p.downed=false;p.dsS=0;p.dsF=0;
+    p.hp=Math.max(1,Math.min(p.maxHp,Math.round(hp)));
+    p.inv=Math.max(p.inv||0,this.playerDownCfg().iframes);
+    this.playerRescue=null;
+    const msg=(byName?byName+' ':'')+source+'! Kaldreth '+(byName?'is back up':'rallies')+'!';
+    this.word(p,'Revived! +'+p.hp,'#96ffa5',1.6,60);
+    this.pushRoll({text:msg+' ('+p.hp+'/'+p.maxHp+' HP)',ok:true});
+    this.note(msg,2.4);
+    this.sound('heal');this.flare=.5;
+    this.scatter(p,22,['#96ffa5','#ffe179','#ffffff'],90,18);
+    this.waves.push({x:p.x,y:p.y-8,r:8,maxR:52,life:.45,max:.45,color:'#96ffa5'});
+  }
+  rollPlayerDeathSave(){
+    const p=this.p;
+    const d20=1+Math.floor(Math.random()*20);
+    const insp=this.companions.some(c=>c.id==='thorne'&&!c.downed&&typeof RPG5E!=='undefined'&&RPG5E.hasCompanionAbility(this.campaign,'thorne','bardic_inspiration'))?2:0;
+    const total=d20+insp;
+    if(d20===20){this.pushRoll({text:'Kaldreth Death Save 20! Self-revive at 1 HP',ok:true,nat20:true});this.revivePlayer(1,'Death Save nat 20','');return;}
+    if(total>=10){
+      p.dsS++;this.pushRoll({text:'Kaldreth Death Save '+total+(insp?' (incl. +2 Inspiration)':'')+' ✓ ('+p.dsS+'/3)',ok:true});
+    }else{
+      p.dsF+=d20===1?2:1;this.pushRoll({text:'Kaldreth Death Save '+total+' ✗ ('+Math.min(3,p.dsF)+'/3)',ok:false,nat1:d20===1});
+      if(p.dsF>=3)this.defeatNow('Kaldreth failed three death saves.');
+    }
+  }
+  hitDownedPlayer(n){
+    const p=this.p;
+    if(!p.downed||this.ending)return;
+    if(p.inv>0)return;
+    p.inv=.6;
+    p.dsF+=n>=3?2:1;this.lastCombatT=this.t;
+    this.word(p,'Hit while down!','#ff6b6b',1,56);
+    this.scatter(p,8,['#f46e5c','#d03139'],60,12);
+    if(p.dsF>=3){this.pushRoll({text:'Kaldreth Death Save failure · damage while down (3/3)',ok:false});this.defeatNow('Kaldreth failed three death saves.');}
+    else this.pushRoll({text:'Kaldreth Death Save failure ('+p.dsF+'/3) · damage while down',ok:false});
+  }
+  updatePlayerDowned(dt){
+    const p=this.p;
+    if(!p.downed||this.ending)return;
+    p.downT=(p.downT||0)+dt;
+    // Nobody left who can save him -> defeat right away.
+    if(!this.playerRescuers().any){this.defeatNow('No companion is left standing to revive Kaldreth.');return;}
+    p.dsT-=dt;
+    if(p.dsT<=0){p.dsT=this.playerDownCfg().deathSaveEvery;this.rollPlayerDeathSave();if(!p.downed||this.ending)return;}
+    const plan=this.rescuePlan();
+    this.playerRescue=plan;
+    if(!plan)return;
+    const comp=plan.comp;
+    if(plan.mode==='spell'){
+      const druid=comp.def.role==='druid';
+      const range=druid?90:260;
+      if(dist(comp,p)<=range&&(!druid||true)){
+        comp.aidCd=comp.def.role==='druid'?9:comp.def.role==='support'?10:9;
+        comp.castFx=.6;
+        const frac=comp.def.role==='support'?.3:comp.def.role==='druid'?.25:.35;
+        const spell=this.healerSpellName(comp);
+        this.revivePlayer(Math.max(1,Math.round(p.maxHp*frac)),'casts '+spell,this.compName(comp));
+        this.waves.push({x:comp.x,y:comp.y-10,r:8,maxR:40,life:.35,max:.35,color:comp.def.color});
+      }
+    }else if(plan.mode==='bandage'){
+      if(dist(comp,p)<=this.playerDownCfg().reachDist&&this.p.cloth>0){
+        this.p.cloth--;this.campaign.cloth=this.p.cloth;
+        comp.castFx=.5;
+        this.revivePlayer(Math.max(1,Math.round(p.maxHp*this.playerDownCfg().bandageRevive)),'applies a Bandage',this.compName(comp));
+      }
+    }
+  }
+  // Movement override for the rescuer while Kaldreth is down. Returns true if it handled movement.
+  rescueMove(comp,dt){
+    const p=this.p;
+    if(!p.downed)return false;
+    const plan=this.playerRescue;
+    if(!plan||plan.comp!==comp)return false;
+    let goalDist=null;
+    if(plan.mode==='bandage')goalDist=this.playerDownCfg().reachDist-8;
+    else if(plan.mode==='spell'&&comp.def.role==='druid')goalDist=70;
+    else return false; // ranged healers cast from where they stand; waiting healers keep fighting
+    const d=dist(comp,p);
+    comp.moving=false;
+    if(d>goalDist){
+      const dir=aim(comp,p);
+      const spd=(comp.def.speed||145)*1.15*dt;
+      const bx=comp.x,by=comp.y;
+      this.displace(comp,dir,Math.min(spd,d-goalDist+2));
+      const moved=Math.hypot(comp.x-bx,comp.y-by);
+      if(moved<spd*.35){
+        // gentle unstuck: sidestep around terrain, and if still stuck, nudge toward Kaldreth
+        comp.stuckT=(comp.stuckT||0)+dt;
+        const side=comp.stuckSide||(comp.stuckSide=Math.random()<.5?1:-1);
+        this.displace(comp,dir+side*1.25,spd*1.1);
+        if(comp.stuckT>this.playerDownCfg().stuckAfter*3&&!this.blocked(p.x,p.y,9)){
+          // last resort nudge: step partway toward Kaldreth if the spot is walkable
+          const nx=comp.x+(p.x-comp.x)*.25,ny=comp.y+(p.y-comp.y)*.25;
+          if(!this.blocked(nx,ny,9)){comp.x=nx;comp.y=ny;}
+          comp.stuckT=0;comp.stuckSide=-side;
+        }
+      }else comp.stuckT=0;
+      comp.angle=dir;if(Math.abs(Math.cos(dir))>.1)comp.face=Math.cos(dir)<0?-1:1;
+      comp.moving=true;comp.step+=dt*10;
+    }
+    return true;
+  }
+
   serialize(){
     this.saveCompVitals();
     this.campaign.coins=this.p.gold;
@@ -2407,7 +2598,8 @@ class Ward{
         kills:this.p.kills,
         looted:this.p.looted,
         angle:Math.round(this.p.angle*1000)/1000,
-        face:this.p.face===-1?-1:1
+        face:this.p.face===-1?-1:1,
+        downed:Boolean(this.p.downed),dsS:this.p.dsS||0,dsF:this.p.dsF||0
       },
       rift:{done:Boolean(this.riftDone),playTime:Math.round((this.playTime||0)*100)/100},
       compPos:this.companions.map(c=>({id:c.id,x:Math.round(c.x*100)/100,y:Math.round(c.y*100)/100})),
@@ -2474,6 +2666,14 @@ class Ward{
       if(this.blocked(comp.x,comp.y,9)){comp.x=this.p.x;comp.y=this.p.y;}
     }
     this.bolts=[];this.particles=[];this.words=[];this.waves=[];this.near=null;this.target=null;
+    // mod19: resume a downed Kaldreth only if someone can still save him.
+    this.p.downed=false;this.playerRescue=null;
+    if(snap.p.downed===true&&this.p.hp<=0){
+      this.p.hp=0;this.p.downed=true;
+      this.p.dsS=Math.max(0,Math.min(2,snap.p.dsS|0));this.p.dsF=Math.max(0,Math.min(2,snap.p.dsF|0));
+      this.p.dsT=this.playerDownCfg().deathSaveEvery;
+      if(!this.playerRescuers().any){this.p.downed=false;this.finish='lost';this.ending=.2;}
+    }else if(this.p.hp<=0){this.p.hp=1;}
     return true;
   }
 }

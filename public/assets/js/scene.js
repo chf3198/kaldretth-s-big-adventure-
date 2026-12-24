@@ -629,7 +629,7 @@ const scene=(()=>{
       else{
         c.save();
         if(u.sneaky&&!u.revealed)c.globalAlpha=.14;
-        actor(u,t,u===p);
+        if(u===p&&p.downed){c.save();c.globalAlpha=.55;actor(u,t,true);c.restore();}else actor(u,t,u===p);
         if(u.isNamed&&u.hp>0){
           c.globalAlpha=.95;
           c.fillStyle='#120d1acc';
@@ -644,6 +644,28 @@ const scene=(()=>{
         }
         c.restore();
       }
+    }
+    // mod19: Kaldreth downed ring, badge and death-save pips
+    if(p.downed){
+      c.save();
+      const x=round(p.x),y=round(p.y),pulse=.55+.35*Math.sin(t*6);
+      c.globalAlpha=.35*pulse+.25;c.strokeStyle='#ffb347';c.lineWidth=2;
+      c.beginPath();c.ellipse(x,y-1,20,8,0,0,tau);c.stroke();
+      c.globalAlpha=.25*pulse;c.strokeStyle='#ff5a5a';c.lineWidth=1;
+      c.beginPath();c.ellipse(x,y-1,25,10,0,0,tau);c.stroke();
+      c.globalAlpha=1;
+      const txt='0 HP · DOWNED';
+      c.font='bold 8px monospace';c.textAlign='center';
+      const tw=Math.ceil(c.measureText(txt).width)+6,ty=y+5;
+      c.fillStyle='#120a0ee0';c.fillRect(x-tw/2,ty,tw,10);
+      c.strokeStyle='#ffb347';c.lineWidth=1;c.strokeRect(x-tw/2,ty,tw,10);
+      c.globalAlpha=.75+.25*Math.sin(t*6);c.fillStyle='#ffd27a';c.fillText(txt,x,ty+8);c.globalAlpha=1;
+      for(let i=0;i<3;i++){
+        const px=x-10+i*8,py=ty+12;
+        c.fillStyle=i<(p.dsS||0)?'#74ec9a':'#1a1a24';c.fillRect(px,py,3,3);
+        c.fillStyle=i<(p.dsF||0)?'#ff5a5a':'#1a1a24';c.fillRect(px+3,py,3,3);
+      }
+      c.restore();
     }
     // mod17: companion / SecUnit mini HP bars, downed badges, death-save pips, field-revive progress
     if(game.compName){

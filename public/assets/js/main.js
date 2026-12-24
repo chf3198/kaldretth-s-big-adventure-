@@ -70,11 +70,23 @@
       Art.set($('strike').firstElementChild,open?'chest':'sword');
       $('strike').setAttribute('aria-label',open?'Open chest':'Swing sword');
     }
-    quickHud();bossHud();compHud();
+    quickHud();bossHud();compHud();playerDownHud();
     if(typeof RPGUI!=='undefined'){RPGUI.updateHud5e(ward);RPGUI.renderSpecialBar(ward,(id)=>{special=id;});}
     if(ward.t>noteEnd)$('banner').hidden=true;
     if(ward.t>locEnd||ward.active)$('location').hidden=true;
     else $('location').style.opacity=limit((locEnd-ward.t)*2,0,1);
+ }
+
+ /* ---------- mod19: Kaldreth downed status banner ---------- */
+ let playerDownSig='';
+ function playerDownHud(){
+   const el=$('playerDownBanner');if(!el||!ward)return;
+   const p=ward.p;
+   if(!p.downed||ward.ending){if(playerDownSig!==''){playerDownSig='';el.hidden=true;}return;}
+   const plan=ward.playerRescue;
+   const txt='Kaldreth is DOWN! '+(plan&&ward.rescueText?ward.rescueText(plan):'')+'  ·  Death saves '+(p.dsS||0)+'✓ '+(p.dsF||0)+'✗';
+   if(txt!==playerDownSig){playerDownSig=txt;el.textContent=txt;}
+   el.hidden=false;
  }
 
  /* ---------- mod17: companion HP chips + contextual Revive pill ---------- */

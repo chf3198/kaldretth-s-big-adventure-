@@ -158,6 +158,10 @@ export interface SaveSnapshotV2 {
     looted: number;
     angle: number;
     face: number;
+    /** mod19: Kaldreth downed at 0 HP awaiting companion rescue. */
+    downed?: boolean;
+    dsS?: number;
+    dsF?: number;
   };
   enemies: Array<{
     id: number;

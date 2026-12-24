@@ -262,7 +262,12 @@ async function callProvider(env: Env, p: ProviderRow, messages: ChatMessage[], m
     const body = await readBody(res);
     if (!res.ok) throw classifyHttp(res.status, body, res.headers.get("Retry-After"));
     let j: unknown = null;
-    try { j = JSON.parse(body.length >= 2000 ? body : body); } catch { /* fallthrough */ }
+    // Some upstreams pad HTTP 200 bodies (leading whitespace/newlines or SSE keep-alive comment lines): parse leniently.
+    const cleaned = body.replace(/^(\s|:[^\n]*\n)+/, "").trim();
+    try { j = JSON.parse(cleaned); } catch {
+      const a = cleaned.indexOf("{"), b = cleaned.lastIndexOf("}");
+      if (a >= 0 && b > a) { try { j = JSON.parse(cleaned.slice(a, b + 1)); } catch { /* fallthrough */ } }
+    }
     // Oversized bodies are truncated by readBody.
     if (j === null) {
       // Some providers return HTTP 200 with an error object.

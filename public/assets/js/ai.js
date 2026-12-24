@@ -354,6 +354,20 @@ const AI=(()=>{
       if (r && r.data && r.data.text) namedMobCache.set(key, r.data);
     }).catch(() => {});
   }
+  function show5eStrip(who, text, cls) {
+    const el = document.getElementById('barkStrip');
+    const wEl = document.getElementById('barkWho');
+    const tEl = document.getElementById('barkText');
+    const pEl = document.getElementById('barkPortrait');
+    if (!el || !wEl || !tEl) return;
+    el.classList.remove('boss', 'sense');
+    if (cls) el.classList.add(cls);
+    wEl.textContent = who || '';
+    tEl.textContent = text || '';
+    if (pEl) pEl.textContent = '';
+    el.hidden = false;
+    stripUntil = performance.now() + 5500;
+  }
   function showNamedMob(level, mob) {
     if (!level || !mob) return;
     const key = level.id + ':' + mob.name;

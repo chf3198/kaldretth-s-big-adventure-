@@ -5,7 +5,8 @@ Covers:
   1. Modal scrollability & HUD z-index/hiding across 5e Sheet (all tabs), Tavern, and Leaderboard
   2. Mid-map Tavern/Camp enter -> interact -> exit -> free movement -> level completion round-trip (Map 3 & Map 5)
   3. Sight-blocking doors: 0 doors on outdoor Map 1, clean dungeon door + subtle shroud + Perception + tap-to-open on Map 5
-  4. Zero console errors, zero page errors, zero failed network requests
+  4. Hidden/optional stashes never block level completion (all 28 maps, 4/5 save reload, bonus stash, last sneaky mob)
+  5. Zero console errors, zero page errors, zero failed network requests
 """
 import json
 import os
@@ -337,6 +338,127 @@ def run_viewport(p, name, vp, is_mobile, take_shots=False):
     }""")
     assert after_open["open"] and after_open["fade"] <= 0.05, f"[{name}] Dungeon door did not open/fade cleanly: {after_open}"
     results["checks"]["dungeon_door"] = {"setup": door_setup, "near": near_door_state, "after_open": after_open}
+
+
+    # ------------------------------------------------------------------
+    # CHECK 5 (mod24): hidden / optional stashes never block level completion
+    # ------------------------------------------------------------------
+    hidden_results = {}
+    # 5a: every map — open only the non-hidden chests + defeat all required enemies -> level clears
+    all_maps = page.evaluate("""async () => {
+        const out = [];
+        for (let i = 0; i < 28; i++) {
+            await window.__qa.start(i, null);
+            if (window.__qa.mode === 'cutscene') window.__qa.skip();
+            const w = window.__qa.ward;
+            const hidden = w.boxes.filter(b => b.hidden || b.optional);
+            for (const e of w.enemies) if (!e.temporary) e.hp = 0;
+            for (const b of w.boxes) if (!(b.hidden || b.optional)) b.opened = true;
+            w.p.looted = w.boxes.filter(b => b.opened).length;
+            w.p.hp = Math.max(1, w.p.hp);
+            for (let k = 0; k < 6; k++) w.update(0.1, { dx: 0, dy: 0 });
+            out.push({ map: i + 1, boxes: w.boxes.length, hidden: hidden.length, hiddenOptional: hidden.every(b => b.optional),
+                       required: w.requiredChestCount(), reqLooted: w.requiredLooted(), finish: w.finish,
+                       hud: document.getElementById('loot').textContent });
+        }
+        return out;
+    }""")
+    page.wait_for_timeout(300)
+    all_maps[-1]["hud"] = page.evaluate("() => document.getElementById('loot').textContent")
+    for m in all_maps:
+        assert m["hiddenOptional"], f"[{name}] map {m['map']} hidden chest not optional: {m}"
+        assert m["required"] == m["boxes"] - m["hidden"] and m["required"] >= 1, f"[{name}] required chest count wrong: {m}"
+        assert m["finish"] == "won", f"[{name}] map {m['map']} soft-locked by hidden chest: {m}"
+        if m is all_maps[-1]:
+            assert m["hud"] == f"{m['required']}/{m['required']}", f"[{name}] HUD counter wrong: {m}"
+    hidden_results["all_maps_hidden_count"] = sum(m["hidden"] for m in all_maps)
+    hidden_results["all_maps_cleared"] = sum(1 for m in all_maps if m["finish"] == "won")
+
+    # 5b: Curtis's 4/5 save — reload a snapshot with 9/9 kills and 4 visible chests opened, hidden 5th unopened
+    save_reload = page.evaluate("""async () => {
+        await window.__qa.start(2, null);
+        if (window.__qa.mode === 'cutscene') window.__qa.skip();
+        let w = window.__qa.ward;
+        const hiddenIdx = w.boxes.findIndex(b => b.hidden);
+        for (const e of w.enemies) if (!e.temporary) e.hp = 0;
+        w.boxes.forEach((b, i) => { b.opened = i !== hiddenIdx; });
+        w.p.looted = w.boxes.filter(b => b.opened).length;
+        const snap = JSON.parse(JSON.stringify(w.serialize()));
+        const before = { order: w.level.order, hiddenIdx, boxes: w.boxes.length, looted: w.p.looted };
+        await window.__qa.start(2, snap);
+        if (window.__qa.mode === 'cutscene') window.__qa.skip();
+        w = window.__qa.ward;
+        const restored = { looted: w.p.looted, opened: w.boxes.filter(b => b.opened).length,
+                           hiddenStillUnopened: !w.boxes[hiddenIdx].opened, hiddenStillHidden: Boolean(w.boxes[hiddenIdx].hidden) };
+        return { before, restored };
+    }""")
+    page.wait_for_timeout(900)
+    after_reload = page.evaluate("""() => {
+        const w = window.__qa.ward;
+        return { finish: w.finish, mode: window.__qa.mode, hudLoot: document.getElementById('loot').textContent,
+                 hudKills: document.getElementById('kills').textContent, required: w.requiredChestCount() };
+    }""")
+    assert save_reload["before"]["hiddenIdx"] >= 0, f"[{name}] Map 3 should have a hidden chest: {save_reload}"
+    assert save_reload["restored"]["hiddenStillUnopened"] and save_reload["restored"]["hiddenStillHidden"], f"[{name}] restore changed hidden chest: {save_reload}"
+    assert after_reload["finish"] == "won", f"[{name}] reloaded 4/5 save did not unlock completion: {after_reload}"
+    assert after_reload["hudLoot"] == "4/4", f"[{name}] HUD after reload should read 4/4: {after_reload}"
+    if take_shots:
+        page.screenshot(path=f"{OUT_DIR}/mod24_save_reload_unlock.png")
+    hidden_results["save_reload"] = {"save": save_reload, "after": after_reload}
+
+    # 5c: finding & opening the hidden stash gives bonus feedback and never shows 5/4
+    bonus = page.evaluate("""async () => {
+        await window.__qa.start(2, null);
+        if (window.__qa.mode === 'cutscene') window.__qa.skip();
+        const w = window.__qa.ward;
+        const hb = w.boxes.find(b => b.hidden);
+        w.active = true;
+        // keep one required enemy alive so the level does not end mid-check
+        const alive = w.enemies.find(e => !e.temporary);
+        for (const e of w.enemies) if (!e.temporary && e !== alive) e.hp = 0;
+        for (const b of w.boxes) if (!(b.hidden || b.optional)) b.opened = true;
+        w.p.looted = w.boxes.filter(b => b.opened).length;
+        w.finish = '';
+        // stand on the hidden stash: it reveals even without a Perception success
+        w.p.x = hb.x; w.p.y = hb.y + 30;
+        for (let k = 0; k < 4; k++) w.update(0.05, { dx: 0, dy: 0 });
+        const revealed = Boolean(hb.revealed);
+        w.near = hb;
+        const opened = w.loot();
+        for (let k = 0; k < 3; k++) w.update(0.05, { dx: 0, dy: 0 });
+        const words = (w.words || []).map(x => x.msg || '').join(' | ');
+        return { revealed, opened, openedFlag: hb.opened, words, hud: document.getElementById('loot').textContent,
+                 required: w.requiredChestCount(), bonusLooted: w.bonusLooted(), finish: w.finish, looted: w.p.looted };
+    }""")
+    page.wait_for_timeout(300)
+    bonus["hud"] = page.evaluate("() => document.getElementById('loot').textContent")
+    assert bonus["revealed"] and bonus["opened"] and bonus["openedFlag"], f"[{name}] hidden stash could not be found/opened: {bonus}"
+    assert "Hidden Stash!" in bonus["words"], f"[{name}] missing Hidden Stash feedback: {bonus}"
+    assert bonus["hud"] == "4/4", f"[{name}] bonus stash broke HUD counter: {bonus}"
+    hidden_results["bonus_stash"] = bonus
+
+    # 5d: sneaky mob that is the last required foe reveals itself (never stuck at 8/9)
+    sneaky = page.evaluate("""async () => {
+        await window.__qa.start(2, null);
+        if (window.__qa.mode === 'cutscene') window.__qa.skip();
+        const w = window.__qa.ward;
+        w.active = true;
+        const s = w.enemies.find(e => e.sneaky && !e.temporary);
+        if (!s) return { hasSneaky: false };
+        s.revealed = false;
+        for (const e of w.enemies) if (!e.temporary && e !== s) e.hp = 0;
+        for (let k = 0; k < 4; k++) w.update(0.05, { dx: 0, dy: 0 });
+        const revealedAsLast = Boolean(s.revealed);
+        s.hp = 0;
+        for (const b of w.boxes) if (!(b.hidden || b.optional)) b.opened = true;
+        w.p.looted = w.boxes.filter(b => b.opened).length;
+        for (let k = 0; k < 6; k++) w.update(0.1, { dx: 0, dy: 0 });
+        return { hasSneaky: true, revealedAsLast, finish: w.finish };
+    }""")
+    assert sneaky["hasSneaky"] and sneaky["revealedAsLast"], f"[{name}] last sneaky mob stayed hidden: {sneaky}"
+    assert sneaky["finish"] == "won", f"[{name}] level not cleared after last sneaky mob: {sneaky}"
+    hidden_results["sneaky_last"] = sneaky
+    results["checks"]["hidden_optional"] = hidden_results
 
     results["console_errors"] = console_errors
     results["page_errors"] = page_errors

@@ -915,7 +915,7 @@ const scene=(()=>{
    if(g.dargathNpc&&!g.dargathNpc.joined)pin(g.dargathNpc,'#6ef0ff',10);
    if(g.brassDoor)pin(g.brassDoor,g.brassDoor.open?'#5bffde':'#e8a84a',11);
    for(let e of g.enemies)if(e.hp)pin(e,e.isBoss?'#ffd84a':e.healer?'#5eff9b':'#ff5156',e.isBoss?14:8);
-   for(let b of g.boxes)if(!b.opened)pin(b,'#ffd254');
+   for(let b of g.boxes)if(!b.opened&&(!(b.hidden||b.optional)||b.revealed))pin(b,'#ffd254');
    for(let b of g.supply)if(!b.used)pin(b,'#8ff3a5',6);
    for(let comp of (g.companions||[]))pin(comp,comp.def.color||'#b48cff',8);
    if(g.door){

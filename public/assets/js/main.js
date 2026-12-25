@@ -47,10 +47,11 @@
 
  function hud(){
     let p=ward.p;
-    const totalE=ward.goalEnemyCount?ward.goalEnemyCount():ward.enemies.length,totalB=ward.boxes.length;
+    const totalE=ward.goalEnemyCount?ward.goalEnemyCount():ward.enemies.length,totalB=ward.requiredChestCount?ward.requiredChestCount():ward.boxes.length;
     const compNames=(ward.companions||[]).map(c=>c.def.name).join(' · ');
     const kills=ward.goalKills?ward.goalKills():p.kills;
-    const tag=[p.hp,p.maxHp,p.xp,p.partyLevel,p.gold,p.cloth,kills,totalE,p.looted,totalB,!!ward.near&&!ward.target,compNames].join('/');
+    const reqLooted=ward.requiredLooted?ward.requiredLooted():p.looted;
+    const tag=[p.hp,p.maxHp,p.xp,p.partyLevel,p.gold,p.cloth,kills,totalE,reqLooted,totalB,!!ward.near&&!ward.target,compNames].join('/');
     if(prevUi!==tag){
       prevUi=tag;
       Art.hearts(p.hp,p.maxHp);
@@ -58,9 +59,9 @@
       $('gold').textContent=p.gold;
       $('cloth').textContent=p.cloth;
       $('kills').textContent=kills+'/'+totalE;
-      $('loot').textContent=p.looted+'/'+totalB;
+      $('loot').textContent=reqLooted+'/'+totalB;
       $('kills').parentNode.classList.toggle('done',kills===totalE);
-      $('loot').parentNode.classList.toggle('done',p.looted===totalB);
+      $('loot').parentNode.classList.toggle('done',reqLooted>=totalB);
       const pHud=$('partyHud');
       if(pHud){
         if(compNames){pHud.textContent='With: '+compNames;pHud.hidden=false;}
@@ -569,7 +570,7 @@
    if(paused&&ward){
      if(typeof Cloud!=='undefined')Cloud.updatePauseSaveUI(ward);
      scene.chart(ward);
-     const a=Math.max(0,(ward.goalEnemyCount?ward.goalEnemyCount():ward.enemies.length)-(ward.goalKills?ward.goalKills():ward.p.kills)),b=ward.boxes.length-ward.p.looted,goals=[];
+     const a=Math.max(0,(ward.goalEnemyCount?ward.goalEnemyCount():ward.enemies.length)-(ward.goalKills?ward.goalKills():ward.p.kills)),b=(ward.requiredChestCount?ward.requiredChestCount():ward.boxes.length)-(ward.requiredLooted?ward.requiredLooted():ward.p.looted),goals=[];
      if(a)goals.push('Defeat '+a+(a===1?' enemy':' enemies'));
      if(b)goals.push((a?'open ':'Open ')+b+(b===1?' chest':' chests'));
      document.querySelector('.mission').textContent=goals.length?(goals.join(' and ')+' to clear '+(lvl?lvl.title:'this area')+'.'):'Area cleared!';
@@ -598,7 +599,7 @@
      }else{notices.hidden=true;}
      const counts=[
        (ward.goalKills?ward.goalKills():ward.p.kills)+'/'+(ward.goalEnemyCount?ward.goalEnemyCount():ward.enemies.length),
-       ward.p.looted+'/'+ward.boxes.length,
+       (ward.requiredLooted?ward.requiredLooted():ward.p.looted)+'/'+(ward.requiredChestCount?ward.requiredChestCount():ward.boxes.length),
        ward.p.xp+' XP',
        ward.p.gold+'c'
      ];

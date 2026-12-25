@@ -261,6 +261,35 @@ for (const r of rows) {
   if (exp !== null && r.switchOptions !== exp) err('map ' + r.map + ': switch options ' + r.switchOptions + ', expected ' + exp);
 }
 
+// mod24: hidden / optional bonus stashes must never be required to finish a level.
+{
+  const jsDir = path.join(ROOT, 'public', 'assets', 'js');
+  const wardSrc = fs.readFileSync(path.join(jsDir, 'ward.js'), 'utf8');
+  const mainSrc = fs.readFileSync(path.join(jsDir, 'main.js'), 'utf8');
+  if (/p\.looted\s*===\s*this\.boxes\.length/.test(wardSrc)) err('ward.js: level completion still requires p.looted === boxes.length (counts hidden chests)');
+  if (!/reqLooted\s*>=\s*reqChests/.test(wardSrc)) err('ward.js: level completion must compare requiredLooted() >= requiredChestCount()');
+  if (!/isBonusChest\(b\)\{return Boolean\(b&&\(b\.hidden\|\|b\.optional\)\)/.test(wardSrc)) err('ward.js: isBonusChest must treat hidden and optional chests as bonus');
+  if (!/hc\.hidden=true;hc\.optional=true;/.test(wardSrc)) err('ward.js: auto-hidden chest must also be marked optional');
+  if (/totalB=ward\.boxes\.length/.test(mainSrc) || /ward\.p\.looted\+'\/'\+ward\.boxes\.length/.test(mainSrc)) err('main.js: chest HUD/result counter still uses all boxes including hidden');
+  let hiddenMaps = 0;
+  for (const f of files) {
+    const lv = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
+    const order = lv.order || 1;
+    // Mirror ward.js box creation + initRpgFeatures hidden/trapped defaults.
+    const boxes = (lv.chests || []).map((c) => ({ hidden: Boolean(c.hidden), optional: Boolean(c.hidden || c.optional), trapped: Boolean(c.trapped) }));
+    if (boxes.length >= 2 && !boxes.some((b) => b.trapped)) boxes[boxes.length - 1].trapped = true;
+    if (order >= 2 && boxes.length >= 4 && !boxes.some((b) => b.hidden)) {
+      const hc = boxes[Math.floor(boxes.length / 2)];
+      if (!hc.trapped) { hc.hidden = true; hc.optional = true; }
+    }
+    const required = boxes.filter((b) => !(b.hidden || b.optional));
+    if (!required.length) err(f + ': no required chests left (every chest is hidden/optional)');
+    if (boxes.some((b) => b.hidden && !b.optional)) err(f + ': hidden chest not marked optional');
+    if (boxes.some((b) => b.hidden)) hiddenMaps++;
+  }
+  notes.push('mod24: hidden/optional chests excluded from required chest goal on all ' + files.length + ' maps (' + hiddenMaps + ' maps have a hidden bonus stash)');
+}
+
 console.table(rows);
 for (const n of notes) console.log('note: ' + n);
 if (errors.length) { console.log('\nFAILED (' + errors.length + '):'); for (const e of errors) console.log(' - ' + e); process.exit(1); }

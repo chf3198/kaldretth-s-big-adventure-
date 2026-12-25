@@ -108,7 +108,7 @@ class Ward{
     this.boxes=(levelData.chests||[]).map((c)=>({
       x:c.x,y:c.y,gold:c.gold||15,xp:c.xp||15,trinket:c.trinket||null,items:c.items&&typeof c.items==='object'?c.items:null,opened:false,
       trapped:Boolean(c.trapped),trapSpotted:false,trapDisarmed:false,trapChecked:false,trapDc:c.trapDc||12,
-      hidden:Boolean(c.hidden),revealed:!c.hidden,hiddenChecked:false,hideDc:c.hideDc||13
+      hidden:Boolean(c.hidden),optional:Boolean(c.hidden||c.optional),revealed:!c.hidden,hiddenChecked:false,hideDc:c.hideDc||13
     }));
     this.supply=(levelData.supplies||[]).map((s)=>({x:s.x,y:s.y,item:s.item||'bandage',used:false}));
 
@@ -710,6 +710,12 @@ class Ward{
   goalEnemies(){return this.enemies.filter(e=>!e.temporary);}
   goalKills(){return this.enemies.filter(e=>!e.temporary&&e.hp<=0).length;}
   goalEnemyCount(){return this.goalEnemies().length;}
+  // mod24: hidden / optional bonus stashes never count toward finishing a level.
+  isBonusChest(b){return Boolean(b&&(b.hidden||b.optional));}
+  requiredChestCount(){return this.boxes.filter(b=>!this.isBonusChest(b)).length;}
+  requiredLooted(){return this.boxes.filter(b=>b.opened&&!this.isBonusChest(b)).length;}
+  bonusChestCount(){return this.boxes.filter(b=>this.isBonusChest(b)).length;}
+  bonusLooted(){return this.boxes.filter(b=>b.opened&&this.isBonusChest(b)).length;}
 
   // True while any living enemy is awake/attacking near Kaldreth, or damage was dealt/taken recently.
   inCombat(){
@@ -959,7 +965,9 @@ class Ward{
       this.triggerTrapEffect(b,'Trapped Chest',b.trapDc||12,'DEX','poisoned',2);
     }
     b.opened=true;this.near=null;
-    this.p.looted++;this.p.gold+=b.gold;this.p.runGold+=b.gold;this.p.cloth++;
+    this.p.looted++;
+    const bonusStash=this.isBonusChest(b);
+    this.p.gold+=b.gold;this.p.runGold+=b.gold;this.p.cloth++;
     this.campaign.coins=this.p.gold;this.campaign.cloth=this.p.cloth;
     this.awardXp(b.xp||15,b);
     let extra='';
@@ -974,7 +982,11 @@ class Ward{
       if(tDef)extra='  +'+tDef.name;
     }
     this.sound('chest');
-    this.word(b,'+'+b.gold+'c  +'+(b.xp||15)+' XP'+extra,'#ffdb72',1.55,Math.max(43,b.y-this.p.y+68));
+    if(bonusStash){
+      this.word(b,'Hidden Stash!  +'+b.gold+'c  +'+(b.xp||15)+' XP'+extra,'#72f3ff',1.8,Math.max(43,b.y-this.p.y+68));
+      this.note('Hidden Stash! Bonus loot (not needed to finish the level).',2.2);
+      if(typeof Telemetry!=='undefined')Telemetry.crumb('hidden_stash','opened bonus stash',{required:this.requiredLooted()+'/'+this.requiredChestCount()});
+    }else this.word(b,'+'+b.gold+'c  +'+(b.xp||15)+' XP'+extra,'#ffdb72',1.55,Math.max(43,b.y-this.p.y+68));
     this.scatter(b,20,['#ffe179','#fffdd6','#e47b26'],95,20);
     return true;
   }
@@ -1383,7 +1395,8 @@ class Ward{
     if(e.stun>0&&!(heavy&&e.wind>0))return;
     // Sneaky mob: stays hidden until spotted by Perception or close ambush
     if(e.sneaky&&!e.revealed){
-      if(d<58&&los){e.revealed=true;e.wake=true;this.word(e,'Ambush!','#ff6b6b',1.2,52);this.sound('warn');}
+      const othersLeft=this.goalEnemies().some(o=>o!==e&&o.hp>0);
+      if(d<58||!othersLeft){e.revealed=true;e.wake=d<58;this.word(e,d<58?'Ambush!':'Lurker Revealed!','#ff6b6b',1.2,52);this.sound('warn');}
       else return;
     }
     if(this.active&&los&&d<e.aggro&&this.t>1.85)e.wake=true;
@@ -1548,10 +1561,11 @@ class Ward{
       }
     }
     this.bolts=this.bolts.filter(f=>f.life>0);
-    const totalGoal=this.goalEnemyCount()+this.boxes.length;
-    if(p.hp&&this.goalKills()===this.goalEnemyCount()&&p.looted===this.boxes.length){
+    const reqChests=this.requiredChestCount(),reqLooted=this.requiredLooted();
+    const totalGoal=this.goalEnemyCount()+reqChests;
+    if(p.hp&&this.goalKills()===this.goalEnemyCount()&&reqLooted>=reqChests){
       this.finish='won';this.ending=1.15;this.applyLevelVictoryRewards();
-    }else if(!this.hinted&&p.looted+p.kills>=Math.max(3,totalGoal-3)){
+    }else if(!this.hinted&&reqLooted+this.goalKills()>=Math.max(3,totalGoal-3)){
       this.note('Check the map for what’s left',2.5);this.hinted=true;
     }
   }
@@ -1608,7 +1622,7 @@ class Ward{
     }
     if(order>=2&&this.boxes.length>=4&&!this.boxes.some(b=>b.hidden)){
       const hc=this.boxes[Math.floor(this.boxes.length/2)];
-      if(!hc.trapped){hc.hidden=true;hc.revealed=false;hc.hideDc=12+Math.floor(order/6);}
+      if(!hc.trapped){hc.hidden=true;hc.optional=true;hc.revealed=false;hc.hideDc=12+Math.floor(order/6);}
     }
 
     // 4) Area traps (declarative or deterministic safe placement near mid-map chests)
@@ -1933,7 +1947,11 @@ class Ward{
           this.note('Trapped chest spotted! Press E nearby to Disable Trap.',2.2);
         }
       }
-      if(b.hidden&&!b.revealed&&!b.hiddenChecked&&d<105){
+      if(b.hidden&&!b.revealed&&d<40){
+        b.revealed=true;
+        this.word(b,'Hidden Stash Found!','#72f3ff',1.5,54);
+        this.scatter(b,14,['#72f3ff','#ffe179'],80,18);
+      }else if(b.hidden&&!b.revealed&&!b.hiddenChecked&&d<105){
         b.hiddenChecked=true;
         const roll=RPG5E.rollCheck(this.campaign,'perception',b.hideDc||12,'Perception');
         this.pushRoll(roll);

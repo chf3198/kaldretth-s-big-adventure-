@@ -71,7 +71,7 @@
       $('strike').setAttribute('aria-label',open?'Open chest':'Swing sword');
     }
     quickHud();bossHud();compHud();playerDownHud();
-    if(typeof RPGUI!=='undefined'){RPGUI.updateHud5e(ward);RPGUI.renderSpecialBar(ward,(id)=>{special=id;});}
+    if(typeof RPGUI!=='undefined'){RPGUI.updateHud5e(ward);if(mode==='play'&&!dialog)RPGUI.renderSpecialBar(ward,(id)=>{special=id;});else if($('specBar'))$('specBar').hidden=true;}
     if(ward.t>noteEnd)$('banner').hidden=true;
     if(ward.t>locEnd||ward.active)$('location').hidden=true;
     else $('location').style.opacity=limit((locEnd-ward.t)*2,0,1);
@@ -101,7 +101,9 @@
  function compHud(){
    const box=$('compChips');if(!box)return;
    const units=compUnits();
-   if(!units.length){if(compChipSig!==''){compChipSig='';box.hidden=true;box.textContent='';}const rp=$('revivePill');if(rp)rp.hidden=true;return;}
+   if(!units.length){
+     if(compChipSig!==''){compChipSig='';box.hidden=true;box.textContent='';}
+   }else{
    const sig=units.map(({u,id})=>[id,u.hp,u.maxHp,u.downed?1:0,u.offline?1:0,u.critical?1:0,u.stabilized?1:0,u.temp||0].join(':')).join('|');
    if(sig!==compChipSig){
      compChipSig=sig;
@@ -125,14 +127,20 @@
        box.appendChild(b);
      }
    }
+   }
    const rp=$('revivePill');
    if(rp){
      const dn=ward.downedNear&&ward.p.hp>0&&!ward.ending?ward.downedNear():null;
-     if(!dn){rp.hidden=true;}
-     else{
-       rp.hidden=false;
+     const sd=!dn&&ward.nearSightDoor&&ward.p.hp>0&&!ward.ending?ward.nearSightDoor:null;
+     if(!dn&&!sd){rp.hidden=true;rp.dataset.mode='';}
+     else if(dn){
+       rp.hidden=false;rp.dataset.mode='revive';
        const rc=ward.reviveChannel;
        const txt=rc&&rc.target===dn?'Reviving '+ward.compName(dn)+'…':(ward.p.cloth>0?'✚ Revive '+ward.compName(dn)+' · Bandage [E]':'✚ Field Revive '+ward.compName(dn)+' [E]');
+       if(rp.textContent!==txt)rp.textContent=txt;
+     }else{
+       rp.hidden=false;rp.dataset.mode='door';
+       const txt=touch?'Tap: Open Heavy Door':'Open Heavy Door [E]';
        if(rp.textContent!==txt)rp.textContent=txt;
      }
    }
@@ -144,7 +152,9 @@
  });
  $('revivePill')&&$('revivePill').addEventListener('pointerdown',e=>{
    e.preventDefault();e.stopPropagation();
-   if(mode==='play'&&ward)ward.tryReviveInteract();
+   if(mode!=='play'||!ward)return;
+   if($('revivePill').dataset.mode==='door')ward.tryInteract5e();
+   else ward.tryReviveInteract();
  });
 
  /* ---------- quick-action bar (buff consumables never auto-consume), buff chips, boss bar ---------- */
@@ -300,7 +310,8 @@
  $('cutscene').addEventListener('click',e=>{if(e.target.id==='csSkip')return;advanceCutscene();});
 
  function reset(){
-   keys.clear();jx=jy=0;joyId=swingId=click=null;tap=use=heal=false;item=null;
+   keys.clear();jx=jy=0;joyId=swingId=click=null;tap=use=heal=false;item=null;special=null;
+   if(ward)ward.doorRequest=null;
    $('stick').style.transform='none';$('strike').classList.remove('pressed');acc=0;
  }
 
@@ -500,8 +511,14 @@
  function overlay(type){
    dialog=type;
    if(typeof Telemetry!=='undefined'&&type)Telemetry.crumb('overlay','open '+type,{mode});reset();shade.hidden=!type;
+   game.classList.toggle('modal-open',Boolean(type));
    if(type&&typeof AI!=='undefined')AI.hideStrip();
-   if(type){if($('rollPill'))$('rollPill').hidden=true;if($('specBar'))$('specBar').hidden=true;}
+   if(type){
+     if($('rollPill'))$('rollPill').hidden=true;
+     if($('specBar'))$('specBar').hidden=true;
+     if($('revivePill'))$('revivePill').hidden=true;
+     if($('doorBtn'))$('doorBtn').hidden=true;
+   }
    $('home').inert=!!type;$('hud').inert=!!type;document.querySelector('nav').inert=!!type;
    panel.classList.remove('paused','account-dialog','tavern-dialog');
    if(!type){if(document.activeElement)document.activeElement.blur();return;}
@@ -587,6 +604,7 @@
      ];
      document.querySelectorAll('.totals b').forEach((el,i)=>{if(counts[i]!==undefined)el.textContent=counts[i];});
    }
+   for(const bid of ['guide','mapblock','result','tavernBlock','accountBlock','rpgBlock','boardBlock']){const el=$(bid);if(el)el.scrollTop=0;}
    panel.scrollTop=0;panel.focus({preventScroll:true});
  }
 
@@ -595,8 +613,14 @@
    mode='pause';Score.damp(true);overlay('pause');
  }
  function back(){
+   if(dialog==='rpg'){
+     if(mode==='pause'&&ward){mode='play';overlay('');reset();prevUi='';last=performance.now();Score.damp(false);syncDoorBtn();}
+     else if(mode==='end'&&ward)overlay(ward.finish);
+     else overlay('');
+     return;
+   }
    if(dialog==='guide'||dialog==='account'||dialog==='board'||dialog==='tavern'){
-     if(dialog==='tavern'&&tavernReturnTo==='mid'){leaveMidTavern();return;}
+     if(dialog==='tavern'&&(tavernReturnTo==='mid'||midTavern)){leaveMidTavern();return;}
      if(mode==='pause')overlay('pause');
      else if(mode==='end'&&ward)overlay(ward.finish);
      else{overlay('');$('help').focus({preventScroll:true});}
@@ -604,9 +628,10 @@
      mode='play';overlay('');last=performance.now();Score.damp(false);
    }
  }
- // Mid-level tavern / camp visit: pause the live map, keep everything intact, resume exactly where you were.
+ // Mid-level tavern / camp visit: pause the live map, keep everything intact, resume cleanly clear of the door.
  function openMidTavern(){
-   if(mode!=='play'||!ward||!ward.door||!ward.level.tavern)return;
+   if(mode!=='play'||!ward||!ward.door||!ward.level.tavern||ward.doorCooldown>0)return;
+   ward.doorRequest=null;
    midTavern=ward.level.tavern;
    if(ward.restParty)ward.restParty();
    tavernReturnTo='mid';tavernStatus=(ward.level.tavern.kind==='camp'?'Camp':'Tavern')+' rest: Kaldreth\'s companions and SecUnit are fully healed.';
@@ -616,10 +641,10 @@
  function leaveMidTavern(){
    midTavern=null;tavernReturnTo='title';
    if(ward){
-     ward.syncCompanions();
      ward.p.gold=campaign.coins;ward.p.cloth=campaign.cloth;
      ward.p.xp=campaign.xp;ward.p.partyLevel=campaign.partyLevel;
-     ward.p.inv=Math.max(ward.p.inv,.6);
+     if(ward.exitDoorSafely)ward.exitDoorSafely();
+     else{ward.syncCompanions();ward.p.inv=Math.max(ward.p.inv,.6);}
    }
    mode='play';overlay('');reset();prevUi='';last=performance.now();Score.damp(false);
    syncDoorBtn();
@@ -748,7 +773,7 @@
  $('close').onclick=back;$('quit').onclick=home;
  $('primary').onclick=()=>{
    if(dialog==='tavern'){
-     if(tavernReturnTo==='mid'){leaveMidTavern();return;}
+     if(tavernReturnTo==='mid'||midTavern){leaveMidTavern();return;}
      const m=Levels.getManifest();
      const lvl=ward&&ward.level;
      const hasNext=Boolean(tavernReturnTo==='end'&&lvl&&m&&m.levels&&lvl.order<m.levels.length);

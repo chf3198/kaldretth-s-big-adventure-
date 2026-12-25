@@ -116,7 +116,8 @@ const RPG5E = (() => {
     burning: { id: 'burning', label: 'Burning', color: '#ff8a3d', save: 'DEX', dc: 12, dur: 4.5, tickEvery: 1.8 }
   };
 
-  const SIGHT_DOOR_MAPS = new Set([1, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]);
+  // Indoor/dungeon/tomb/sewer/hideout/mine/warehouse maps ONLY (never outdoor Hive Ward streets or open bridges)
+  const SIGHT_DOOR_MAPS = new Set([5, 6, 7, 8, 10, 12, 15, 16, 17, 18, 19, 20, 21, 22, 27, 28]);
 
   function getDifficulty(id) {
     return DIFFICULTIES[id] || DIFFICULTIES.standard;

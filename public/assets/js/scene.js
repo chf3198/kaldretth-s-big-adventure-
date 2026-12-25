@@ -793,32 +793,41 @@ const scene=(()=>{
         c.restore();
       }
     }
-    // Sight-blocking doors & dark shroud over unopened chambers
+    // Sight-blocking dungeon doors & subtle wall-bounded room shroud (no floating text box)
     if(game.sightDoors&&game.sightDoors.length){
       for(const sd of game.sightDoors){
-        if(!sd.open&&sd.shroud){
+        const fade=sd.fade!==undefined?sd.fade:(sd.open?0:1);
+        if(fade>0.01&&sd.shroud){
           const [x1,y1,x2,y2]=sd.shroud;
+          const rw=round(x2-x1),rh=round(y2-y1);
           c.save();
-          c.fillStyle='rgba(7,10,22,0.92)';
-          c.fillRect(round(x1),round(y1),round(x2-x1),round(y2-y1));
-          c.strokeStyle='#4a3b5c';c.lineWidth=2;
-          c.strokeRect(round(x1),round(y1),round(x2-x1),round(y2-y1));
-          c.fillStyle='#9aa3b8';c.font='bold 10px monospace';c.textAlign='center';
-          c.fillText('UNSEEN CHAMBER',round((x1+x2)/2),round((y1+y2)/2));
+          c.globalAlpha=fade;
+          c.fillStyle='rgba(6,8,18,0.88)';
+          c.fillRect(round(x1),round(y1),rw,rh);
+          c.strokeStyle='rgba(58,52,74,0.72)';c.lineWidth=2;
+          c.strokeRect(round(x1)+1,round(y1)+1,rw-2,rh-2);
           c.restore();
         }
         if(onScreen(sd)){
           c.save();
           const dx=round(sd.x),dy=round(sd.y);
+          const near=game.nearSightDoor===sd;
           if(!sd.open){
-            draw(dx-14,dy-30,28,32,'#3a271c');
-            draw(dx-11,dy-27,22,26,'#5c3d28');
-            draw(dx-11,dy-15,22,3,'#2a1b12');
-            draw(dx+5,dy-16,4,4,'#ffd166');
-            c.fillStyle='#ffe179';c.font='bold 9px monospace';c.textAlign='center';
-            c.fillText(sd.clueShown?'DOOR [E] · SENSED':'DOOR [E]',dx,dy-34);
+            if(near)light(dx,dy-14,28,'#ffd166',.22);
+            // Stone lintel & jambs
+            draw(dx-15,dy-32,30,5,'#4c4654');
+            draw(dx-15,dy-27,4,29,'#3a3542');
+            draw(dx+11,dy-27,4,29,'#3a3542');
+            // Heavy timber door with iron bands & brass ring
+            draw(dx-11,dy-27,22,28,'#4e3220');
+            draw(dx-11,dy-20,22,3,'#241d26');
+            draw(dx-11,dy-9,22,3,'#241d26');
+            draw(dx+5,dy-15,4,4,near?'#ffe88a':'#c99c4a');
           }else{
-            draw(dx-14,dy-30,6,32,'#3a271c');draw(dx+8,dy-30,6,32,'#3a271c');
+            // Open stone doorway jambs
+            draw(dx-15,dy-32,30,5,'#4c4654');
+            draw(dx-15,dy-27,4,29,'#3a3542');
+            draw(dx+11,dy-27,4,29,'#3a3542');
           }
           c.restore();
         }

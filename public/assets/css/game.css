@@ -1,7 +1,8 @@
 @font-face{font-family:Hive;src:url("/assets/fonts/hive-regular.ttf") format("truetype");font-weight:400;font-display:swap}
 @font-face{font-family:Hive;src:url("/assets/fonts/hive-bold.ttf") format("truetype");font-weight:700;font-display:swap}
 :root{color-scheme:dark;--coal:#090a14;--ink:#24171b;--pale:#fff0ce;--gold:#ffc164;--pad:clamp(14px,2.5vmin,34px);--top:max(var(--pad),env(safe-area-inset-top));--left:max(var(--pad),env(safe-area-inset-left));--right:max(var(--pad),env(safe-area-inset-right));--bottom:max(var(--pad),env(safe-area-inset-bottom))}
-*{box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#screen,#touch,#joystick,#strike,#bandage,#quick,#specBar,.touch-button,#doorBtn{touch-action:none}
 [hidden]{display:none!important}
 html,body,main{margin:0;height:100%;width:100%;overflow:hidden}
 body{background:#070b16;color:var(--pale);font:20px/1.38 Hive,monospace;-webkit-font-smoothing:none}
@@ -32,9 +33,16 @@ em{font-style:normal;color:var(--gold)}
 nav{position:absolute;right:var(--right);top:var(--top);display:flex;gap:clamp(8px,1vmin,16px)}
 .square,.touch-button{width:clamp(40px,5.2vmin,58px);aspect-ratio:1;padding:clamp(7px,.94vmin,11px);background:#111624e8;box-shadow:inset 0 0 0 2px #080914,inset 0 0 0 4px #a97b47,inset 0 6px #4e4034,inset 0 -7px #090914;--cut:4px}
 @media (hover:hover){.gold:hover{filter:brightness(1.13);transform:translateY(-2px)}.plain:hover,#secondary button:hover{color:var(--gold)}.square:hover,.touch-button:hover{background:#2f3043;filter:brightness(1.3)}.gold:active{transform:translateY(2px)}}
-#shade{background:#030712bb;display:grid;place-items:center;z-index:5}
-#panel{width:min(490px,94vw);max-height:96dvh;position:relative;outline:none;padding:clamp(22px,4vmin,42px);border:4px solid #060711;background:linear-gradient(#1b2438,#0b1020);text-align:center;box-shadow:inset 0 0 0 2px #dfa756,inset 0 0 0 5px #583c2e,inset 0 0 0 8px #090c19,inset 0 10px #3d4151;--cut:8px;overflow:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#a97b47 #0b1020;font-size:clamp(17px,2.3vmin,22px)}
+#shade{background:#030712bb;display:grid;place-items:center;z-index:30;padding:12px}
+#panel{width:min(490px,94vw);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow:hidden;position:relative;outline:none;padding:clamp(18px,3.5vmin,36px);border:4px solid #060711;background:linear-gradient(#1b2438,#0b1020);text-align:center;box-shadow:inset 0 0 0 2px #dfa756,inset 0 0 0 5px #583c2e,inset 0 0 0 8px #090c19,inset 0 10px #3d4151;--cut:8px;touch-action:pan-y;font-size:clamp(17px,2.3vmin,22px)}
+#panel h2,#panel #panelFooter{flex:0 0 auto}
+#panel #panelFooter{padding-top:10px;margin-top:8px}
+#guide,#mapblock,#result,#tavernBlock,#accountBlock,#rpgBlock,#boardBlock{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding-right:4px;scrollbar-width:thin;scrollbar-color:#a97b47 #0b1020}
+#guide::-webkit-scrollbar,#mapblock::-webkit-scrollbar,#result::-webkit-scrollbar,#tavernBlock::-webkit-scrollbar,#accountBlock::-webkit-scrollbar,#rpgBlock::-webkit-scrollbar,#boardBlock::-webkit-scrollbar{width:6px}
+#guide::-webkit-scrollbar-thumb,#mapblock::-webkit-scrollbar-thumb,#result::-webkit-scrollbar-thumb,#tavernBlock::-webkit-scrollbar-thumb,#accountBlock::-webkit-scrollbar-thumb,#rpgBlock::-webkit-scrollbar-thumb,#boardBlock::-webkit-scrollbar-thumb{background:#a97b47}
 #panel *{touch-action:pan-y}
+#panel input,#panel textarea{touch-action:auto}
+#game.modal-open #specBar,#game.modal-open #rollPill,#game.modal-open #revivePill,#game.modal-open #playerDownBanner,#game.modal-open #quick,#game.modal-open #touch,#game.modal-open #doorBtn,#game.modal-open #barkStrip{display:none!important}
 #close{position:absolute;right:16px;top:16px;width:34px;padding:7px}
 h2{color:var(--gold);text-transform:uppercase;font-size:1.4em;letter-spacing:.04em;line-height:1.2;text-shadow:2px 3px #351f19,0 5px #080916;margin:.1em 0 .8em}
 .row,.resources,.totals,.totals span,.resources span,.resources button,#progress,#progress span,#secondary,.legend,.legend span,#hint,#hint span{display:flex;align-items:center}

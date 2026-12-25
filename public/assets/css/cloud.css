@@ -45,15 +45,22 @@
   width:min(580px,95vw);
 }
 #panel.account-dialog #accountBlock,
-#panel.tavern-dialog #tavernBlock{
-  flex:1 1 auto;min-height:0;overflow-y:auto;
+#panel.tavern-dialog #tavernBlock,
+#panel.tavern-dialog #rpgBlock,
+#panel #boardBlock{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
   padding-right:4px;
   scrollbar-width:thin;scrollbar-color:#a97b47 #0b1020;
 }
 #panel.account-dialog #accountBlock::-webkit-scrollbar,
-#panel.tavern-dialog #tavernBlock::-webkit-scrollbar{width:6px}
+#panel.tavern-dialog #tavernBlock::-webkit-scrollbar,
+#panel.tavern-dialog #rpgBlock::-webkit-scrollbar,
+#panel #boardBlock::-webkit-scrollbar{width:6px}
 #panel.account-dialog #accountBlock::-webkit-scrollbar-thumb,
-#panel.tavern-dialog #tavernBlock::-webkit-scrollbar-thumb{background:#a97b47}
+#panel.tavern-dialog #tavernBlock::-webkit-scrollbar-thumb,
+#panel.tavern-dialog #rpgBlock::-webkit-scrollbar-thumb,
+#panel #boardBlock::-webkit-scrollbar-thumb{background:#a97b47}
 #panel.account-dialog #panelFooter,
 #panel.tavern-dialog #panelFooter{
   flex:0 0 auto;

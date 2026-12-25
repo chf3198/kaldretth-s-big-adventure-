@@ -1,0 +1,368 @@
+#!/usr/bin/env python3
+"""
+Permanent Playwright mobile + desktop regression suite for Kaldreth's Big Adventure.
+Covers:
+  1. Modal scrollability & HUD z-index/hiding across 5e Sheet (all tabs), Tavern, and Leaderboard
+  2. Mid-map Tavern/Camp enter -> interact -> exit -> free movement -> level completion round-trip (Map 3 & Map 5)
+  3. Sight-blocking doors: 0 doors on outdoor Map 1, clean dungeon door + subtle shroud + Perception + tap-to-open on Map 5
+  4. Zero console errors, zero page errors, zero failed network requests
+"""
+import json
+import os
+import sys
+from playwright.sync_api import sync_playwright
+
+URL = os.environ.get("KALDRETH_URL", "https://kaldreth-preview.pages.dev/?qa=1")
+OUT_DIR = "/workspace/kaldreth-verify"
+os.makedirs(OUT_DIR, exist_ok=True)
+
+
+def run_viewport(p, name, vp, is_mobile, take_shots=False):
+    browser = p.chromium.launch(headless=True)
+    context = browser.new_context(viewport=vp, has_touch=is_mobile, is_mobile=is_mobile)
+    page = context.new_page()
+
+    console_errors = []
+    page_errors = []
+    failed_reqs = []
+
+    page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+    page.on("pageerror", lambda err: page_errors.append(str(err)))
+    page.on("requestfailed", lambda req: failed_reqs.append(f"{req.url} {req.failure}"))
+    page.on("response", lambda res: failed_reqs.append(f"HTTP {res.status} {res.url}") if res.status >= 400 and "/api/auth" not in res.url else None)
+
+    page.goto(URL, wait_until="networkidle")
+    page.wait_for_function("() => Boolean(window.__qa && typeof Telemetry !== 'undefined')")
+
+    results = {"viewport": name, "checks": {}}
+
+    # ------------------------------------------------------------------
+    # CHECK 1: Map 1 (Hive Ward outdoor street) cleanliness — 0 sight doors, 0 UNSEEN CHAMBER
+    # ------------------------------------------------------------------
+    map1 = page.evaluate("""async () => {
+        window.__qa.switchDifficulty('planar', false);
+        await window.__qa.start(0, null);
+        const w = window.__qa.ward;
+        // Boost XP to Lv 6 so Cleave Q & Lunge R appear in #specBar (matching Curtis's screenshot)
+        w.campaign.xp = 2600;
+        w.campaign.partyLevel = 6;
+        w.p.partyLevel = 6;
+        w.campaign.recruitedCompanions = ['dargath','kaedryn','thorne','cog','ocosc','one-of-many'];
+        if (w.refreshStats) w.refreshStats();
+        return {
+            order: w.level.order,
+            sightDoors: (w.sightDoors || []).length,
+            mode: window.__qa.mode,
+            hasUnseenText: document.body.innerText.includes('UNSEEN CHAMBER'),
+        };
+    }""")
+    page.wait_for_timeout(450)
+    assert map1["sightDoors"] == 0, f"[{name}] Map 1 should have 0 sightDoors, got {map1['sightDoors']}"
+    assert not map1["hasUnseenText"], f"[{name}] Found UNSEEN CHAMBER text in DOM"
+    if take_shots:
+        page.screenshot(path=f"{OUT_DIR}/fix_map1_clean.png")
+    results["checks"]["map1_clean"] = map1
+
+    # ------------------------------------------------------------------
+    # CHECK 2: 5e Sheet modal scroll, touch-action, HUD hiding/z-index, and Close/Resume
+    # ------------------------------------------------------------------
+    # Confirm #specBar is visible during play first
+    spec_playing = page.evaluate("""() => {
+        const sb = document.getElementById('specBar');
+        return sb ? { hidden: sb.hidden, count: sb.querySelectorAll('button').length, display: getComputedStyle(sb).display } : null;
+    }""")
+    assert spec_playing and spec_playing["count"] >= 2, f"[{name}] Expected >=2 special attack buttons in #specBar, got {spec_playing}"
+
+    # Open 5e Sheet via #charBtn
+    page.locator("#charBtn").click()
+    page.wait_for_timeout(250)
+
+    modal_hud_check = page.evaluate("""() => {
+        const shade = document.getElementById('shade');
+        const panel = document.getElementById('panel');
+        const sb = document.getElementById('specBar');
+        const rp = document.getElementById('rollPill');
+        const shadeZ = parseInt(getComputedStyle(shade).zIndex || '0', 10);
+        const sbStyle = sb ? getComputedStyle(sb) : null;
+        const sbRect = sb ? sb.getBoundingClientRect() : { width: 0, height: 0 };
+        const primary = document.getElementById('primary');
+        const pRect = primary.getBoundingClientRect();
+        return {
+            shadeHidden: shade.hidden,
+            shadeZ,
+            specDisplay: sbStyle ? sbStyle.display : 'none',
+            specVisibleArea: sbRect.width * sbRect.height,
+            rollDisplay: rp ? getComputedStyle(rp).display : 'none',
+            panelOverflow: getComputedStyle(panel).overflow,
+            primaryVisible: pRect.bottom <= window.innerHeight + 1 && pRect.top >= 0 && pRect.height > 20,
+            primaryText: primary.textContent.trim(),
+        };
+    }""")
+    assert not modal_hud_check["shadeHidden"], f"[{name}] 5e Sheet modal did not open"
+    assert modal_hud_check["specVisibleArea"] == 0, f"[{name}] #specBar still visible over modal: {modal_hud_check}"
+    assert modal_hud_check["shadeZ"] >= 20, f"[{name}] #shade z-index too low: {modal_hud_check['shadeZ']}"
+    assert modal_hud_check["primaryVisible"], f"[{name}] Resume button cut off outside viewport: {modal_hud_check}"
+
+    # Test every tab of 5e Sheet: Attacks, Abilities, Companions, Difficulty
+    tab_results = {}
+    for tab_label in ["Abilities", "Companions", "Difficulty", "Attacks"]:
+        tab_btn = page.locator("#rpgBody .tavern-tab", has_text=tab_label)
+        tab_btn.click()
+        page.wait_for_timeout(150)
+
+        scroll_info = page.evaluate("""() => {
+            const box = document.getElementById('rpgBlock');
+            const cs = getComputedStyle(box);
+            const before = box.scrollTop;
+            const overflows = box.scrollHeight > box.clientHeight + 4;
+            if (overflows) {
+                box.scrollTop = box.scrollHeight;
+            }
+            const after = box.scrollTop;
+            const rows = box.querySelectorAll('.tavern-row');
+            const lastRow = rows.length ? rows[rows.length - 1] : null;
+            const boxRect = box.getBoundingClientRect();
+            const lastRect = lastRow ? lastRow.getBoundingClientRect() : null;
+            const lastInView = lastRect ? (lastRect.bottom <= boxRect.bottom + 4 && lastRect.top >= boxRect.top - 4) : true;
+            const primaryRect = document.getElementById('primary').getBoundingClientRect();
+            return {
+                overflowY: cs.overflowY,
+                touchAction: cs.touchAction,
+                scrollHeight: box.scrollHeight,
+                clientHeight: box.clientHeight,
+                overflows,
+                before,
+                after,
+                rows: rows.length,
+                lastInView,
+                primaryInView: primaryRect.bottom <= window.innerHeight + 1,
+            };
+        }""")
+        assert "pan-y" in scroll_info["touchAction"], f"[{name}] {tab_label} touch-action blocks scrolling: {scroll_info}"
+        if scroll_info["overflows"]:
+            assert scroll_info["after"] > scroll_info["before"], f"[{name}] {tab_label} failed to scroll: {scroll_info}"
+            assert scroll_info["lastInView"], f"[{name}] {tab_label} last row not visible after scroll: {scroll_info}"
+        assert scroll_info["primaryInView"], f"[{name}] {tab_label} Resume button not in viewport"
+        tab_results[tab_label] = scroll_info
+
+        if take_shots and tab_label == "Abilities":
+            # Scroll partway down so screenshot proves scroll works + Resume button visible + zero HUD overlap
+            page.evaluate("() => { const b = document.getElementById('rpgBlock'); b.scrollTop = Math.min(140, b.scrollHeight); }")
+            page.wait_for_timeout(100)
+            page.screenshot(path=f"{OUT_DIR}/fix_5e_sheet_scroll.png")
+
+    # Click Resume (#primary) to verify 5e Sheet actually closes and resumes play
+    page.locator("#primary").click()
+    page.wait_for_timeout(200)
+    after_rpg_close = page.evaluate("() => ({ mode: window.__qa.mode, shadeHidden: document.getElementById('shade').hidden })")
+    assert after_rpg_close["mode"] == "play" and after_rpg_close["shadeHidden"], f"[{name}] 5e Sheet failed to close: {after_rpg_close}"
+    results["checks"]["5e_sheet"] = {"hud": modal_hud_check, "tabs": tab_results, "closed": after_rpg_close}
+
+    # Test Leaderboard modal z-index & scroll
+    page.evaluate("() => window.__qa.overlay('board')")
+    page.wait_for_timeout(200)
+    board_ok = page.evaluate("""() => {
+        const sb = document.getElementById('specBar');
+        const bb = document.getElementById('boardBlock');
+        return {
+            specArea: sb ? sb.getBoundingClientRect().width * sb.getBoundingClientRect().height : 0,
+            overflowY: getComputedStyle(bb).overflowY,
+            touchAction: getComputedStyle(bb).touchAction,
+        };
+    }""")
+    assert board_ok["specArea"] == 0 and board_ok["overflowY"] in ("auto", "scroll"), f"[{name}] Leaderboard check failed: {board_ok}"
+    page.locator("#close").click()
+    page.wait_for_timeout(150)
+    results["checks"]["leaderboard"] = board_ok
+
+    # ------------------------------------------------------------------
+    # CHECK 3: Mid-map Tavern / Camp round-trip (Map 3 & Map 5)
+    # ------------------------------------------------------------------
+    tavern_results = {}
+    for map_idx, label in [(2, "map3_lantern_market"), (4, "map5_belgroth_tombs")]:
+        setup = page.evaluate("""async (idx) => {
+            await window.__qa.start(idx, null);
+            const w = window.__qa.ward;
+            // Clear nearby enemies so we are out of combat and can enter tavern/camp
+            for (const e of w.enemies) {
+                if (Math.hypot(e.x - w.door.x, e.y - w.door.y) < 320) { e.hp = 0; w.p.kills++; }
+            }
+            w.lastCombatT = -999;
+            w.p.x = w.door.x;
+            w.p.y = w.door.y;
+            return { door: w.door, tavern: w.level.tavern?.name };
+        }""", map_idx)
+        page.wait_for_timeout(250)
+
+        # Enter tavern (tap #doorBtn on mobile, press KeyE on desktop)
+        if is_mobile:
+            door_btn = page.locator("#doorBtn")
+            door_btn.wait_for(state="visible", timeout=3000)
+            door_btn.dispatch_event("pointerdown")
+        else:
+            page.keyboard.press("KeyE")
+        page.wait_for_timeout(250)
+
+        in_tavern = page.evaluate("""() => {
+            const sb = document.getElementById('specBar');
+            const tb = document.getElementById('tavernBlock');
+            const before = tb.scrollTop;
+            if (tb.scrollHeight > tb.clientHeight + 4) tb.scrollTop = tb.scrollHeight;
+            return {
+                mode: window.__qa.mode,
+                shadeHidden: document.getElementById('shade').hidden,
+                heading: document.getElementById('heading').textContent,
+                specArea: sb ? sb.getBoundingClientRect().width * sb.getBoundingClientRect().height : 0,
+                overflows: tb.scrollHeight > tb.clientHeight + 4,
+                scrolled: tb.scrollTop > before,
+                touchAction: getComputedStyle(tb).touchAction,
+            };
+        }""")
+        assert in_tavern["mode"] == "pause" and not in_tavern["shadeHidden"], f"[{name}] {label} failed to enter tavern: {in_tavern}"
+        assert in_tavern["specArea"] == 0, f"[{name}] {label} #specBar visible over tavern!"
+        if in_tavern["overflows"]:
+            assert in_tavern["scrolled"], f"[{name}] {label} tavern failed to scroll: {in_tavern}"
+
+        # Switch to Buy Goods tab inside tavern
+        page.locator("#tavernBody .tavern-tab", has_text="Buy Goods").click()
+        page.wait_for_timeout(150)
+
+        # Exit tavern via #primary ("Return to ...")
+        page.locator("#primary").click()
+        page.wait_for_timeout(250)
+
+        after_exit = page.evaluate("""() => {
+            const w = window.__qa.ward;
+            const p = w.p;
+            const startX = p.x, startY = p.y;
+            const blockedNow = w.blocked(p.x, p.y, p.r);
+            // Simulate moving in all 4 directions to guarantee not stuck & not re-entering tavern
+            const moves = {};
+            for (const [dir, dx, dy] of [['R',1,0],['L',-1,0],['D',0,1],['U',0,-1]]) {
+                const bx = p.x, by = p.y;
+                for (let i = 0; i < 12; i++) w.update(1/60, { dx, dy, tap: false, use: false, heal: false, item: null, attack: false });
+                moves[dir] = Math.round(Math.hypot(p.x - bx, p.y - by));
+            }
+            return {
+                mode: window.__qa.mode,
+                shadeHidden: document.getElementById('shade').hidden,
+                hudInert: document.getElementById('hud').inert,
+                doorCooldown: w.doorCooldown,
+                blockedNow,
+                moves,
+                movedDirs: Object.values(moves).filter(v => v >= 5).length,
+            };
+        }""")
+        assert after_exit["mode"] == "play" and after_exit["shadeHidden"] and not after_exit["hudInert"], f"[{name}] {label} stuck after leaving tavern: {after_exit}"
+        assert not after_exit["blockedNow"], f"[{name}] {label} player blocked after leaving tavern: {after_exit}"
+        assert after_exit["movedDirs"] >= 3, f"[{name}] {label} player could not move freely after leaving tavern: {after_exit}"
+
+        # Verify level can still be completed cleanly (not soft-locked!)
+        win_check = page.evaluate("""() => {
+            const w = window.__qa.ward;
+            for (const e of w.enemies) { e.hp = 0; }
+            w.p.kills = w.goalEnemyCount();
+            for (const b of w.boxes) { b.opened = true; }
+            w.p.looted = w.boxes.length;
+            for (let i = 0; i < 10; i++) w.update(0.15, { dx: 0, dy: 0 });
+            return { finish: w.finish, ready: w.ready };
+        }""")
+        assert win_check["finish"] == "won", f"[{name}] {label} level victory soft-locked after tavern exit: {win_check}"
+        tavern_results[label] = {"entered": in_tavern, "after_exit": after_exit, "win": win_check}
+
+    results["checks"]["tavern_roundtrip"] = tavern_results
+
+    # ------------------------------------------------------------------
+    # CHECK 4: Indoor Dungeon Sight-Blocking Door (Map 5 Belgroth Tombs)
+    # ------------------------------------------------------------------
+    door_setup = page.evaluate("""async () => {
+        await window.__qa.start(4, null);
+        const w = window.__qa.ward;
+        w.active = true;
+        const sd = (w.sightDoors || [])[0];
+        if (!sd) return { count: 0 };
+        // Clear mobs near door so we can inspect cleanly
+        for (const e of w.enemies) {
+            if (Math.hypot(e.x - sd.x, e.y - sd.y) < 260) e.hp = 0;
+        }
+        // Position Kaldreth on a walkable tile right in front of the door (within 48px)
+        const baseA = Math.atan2(w.p.y - sd.y, w.p.x - sd.x);
+        let placed = false;
+        for (const r of [42, 50, 34, 58]) {
+            for (let i = 0; i < 12; i++) {
+                const a = baseA + (i % 2 === 0 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 6);
+                const nx = sd.x + Math.cos(a) * r;
+                const ny = sd.y + Math.sin(a) * r;
+                if (!w.blocked(nx, ny, w.p.r)) { w.p.x = nx; w.p.y = ny; placed = true; break; }
+            }
+            if (placed) break;
+        }
+        return {
+            count: w.sightDoors.length,
+            doorDistFromTavern: w.door ? Math.round(Math.hypot(sd.x - w.door.x, sd.y - w.door.y)) : 999,
+            openBefore: sd.open,
+            fadeBefore: sd.fade,
+        };
+    }""")
+    page.wait_for_timeout(450)
+    assert door_setup["count"] >= 1, f"[{name}] Map 5 should have a sight-blocking door"
+
+    near_door_state = page.evaluate("""() => {
+        const w = window.__qa.ward;
+        const sd = w.sightDoors[0];
+        const rp = document.getElementById('revivePill');
+        return {
+            clueChecked: sd.clueChecked,
+            nearSightDoor: Boolean(w.nearSightDoor),
+            pillHidden: rp.hidden,
+            pillText: rp.textContent,
+            pillMode: rp.dataset.mode,
+        };
+    }""")
+    assert near_door_state["clueChecked"], f"[{name}] Perception check did not run near dungeon door"
+    assert near_door_state["nearSightDoor"] and not near_door_state["pillHidden"], f"[{name}] Contextual door prompt missing: {near_door_state}"
+    if take_shots:
+        page.screenshot(path=f"{OUT_DIR}/fix_dungeon_door.png")
+
+    # Open the door via contextual pill tap (mobile) or KeyE (desktop)
+    if is_mobile:
+        page.locator("#revivePill").dispatch_event("pointerdown")
+    else:
+        page.keyboard.press("KeyE")
+    page.wait_for_timeout(650)
+
+    after_open = page.evaluate("""() => {
+        const sd = window.__qa.ward.sightDoors[0];
+        return { open: sd.open, fade: sd.fade };
+    }""")
+    assert after_open["open"] and after_open["fade"] <= 0.05, f"[{name}] Dungeon door did not open/fade cleanly: {after_open}"
+    results["checks"]["dungeon_door"] = {"setup": door_setup, "near": near_door_state, "after_open": after_open}
+
+    results["console_errors"] = console_errors
+    results["page_errors"] = page_errors
+    results["failed_reqs"] = failed_reqs
+    browser.close()
+
+    assert not console_errors, f"[{name}] Console errors: {console_errors}"
+    assert not page_errors, f"[{name}] Page errors: {page_errors}"
+    assert not failed_reqs, f"[{name}] Failed requests: {failed_reqs}"
+    return results
+
+
+def main():
+    all_res = []
+    with sync_playwright() as p:
+        all_res.append(run_viewport(p, "phone_390x844", {"width": 390, "height": 844}, True, take_shots=True))
+        all_res.append(run_viewport(p, "phone_360x800", {"width": 360, "height": 800}, True, take_shots=False))
+        all_res.append(run_viewport(p, "desktop_1280x800", {"width": 1280, "height": 800}, False, take_shots=False))
+
+    out_json = f"{OUT_DIR}/mobile_regression_results.json"
+    with open(out_json, "w") as f:
+        json.dump(all_res, f, indent=2)
+    print(f"ALL 3 VIEWPORTS PASSED! Results saved to {out_json}")
+    for r in all_res:
+        print(f"  - {r['viewport']}: 0 console errors, 0 page errors, 0 failed reqs, checks={list(r['checks'].keys())}")
+
+
+if __name__ == "__main__":
+    main()

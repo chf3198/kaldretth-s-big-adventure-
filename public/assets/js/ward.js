@@ -163,6 +163,8 @@ class Ward{
     // In-map tavern / camp door (maps 3-28)
     this.door=levelData.door&&typeof levelData.door.x==='number'?levelData.door:null;
     this.nearDoor=false;
+    this.doorCooldown=0;
+    this.nearSightDoor=null;
     this.lastCombatT=-999;
     this.stoneWard=0;
 
@@ -730,13 +732,43 @@ class Ward{
 
   // Returns 'entered', 'combat', or null (not near the door)
   tryEnterDoor(){
-    if(!this.door||!this.nearDoor||this.ending)return null;
+    if(!this.door||!this.nearDoor||this.ending||this.doorCooldown>0)return null;
     if(this.inCombat()){
       this.note('Cannot enter while in combat!',2.2);
       this.sound('warn');
       return 'combat';
     }
     return 'entered';
+  }
+
+  // Called when leaving a mid-map tavern/camp: step cleanly clear of the door, apply cooldown, refresh stats & companions.
+  exitDoorSafely(){
+    this.doorCooldown=1.25;
+    this.doorRequest=null;
+    this.nearDoor=false;
+    const p=this.p;
+    p.downed=false;
+    if(p.hp<=0)p.hp=Math.max(1,Math.round(p.maxHp*0.5));
+    p.inv=Math.max(p.inv,0.9);
+    if(this.door&&(this.blocked(p.x,p.y,p.r)||dist(p,this.door)<36)){
+      const cx=(this.bounds[0]+this.bounds[2])/2,cy=(this.bounds[1]+this.bounds[3])/2;
+      const baseA=Math.atan2(cy-this.door.y,cx-this.door.x);
+      let placed=false;
+      for(const rad of [40,52,64,28]){
+        for(let i=0;i<12;i++){
+          const a=baseA+(i%2===0?1:-1)*Math.ceil(i/2)*(Math.PI/6);
+          const nx=limit(this.door.x+Math.cos(a)*rad,this.bounds[0]+20,this.bounds[2]-20);
+          const ny=limit(this.door.y+Math.sin(a)*rad,this.bounds[1]+20,this.bounds[3]-20);
+          if(!this.blocked(nx,ny,p.r)){p.x=nx;p.y=ny;placed=true;break;}
+        }
+        if(placed)break;
+      }
+    }
+    if(this.refreshStats)this.refreshStats();
+    this.syncCompanions();
+    for(const comp of this.companions){
+      if(this.blocked(comp.x,comp.y,comp.r||9)){comp.x=p.x;comp.y=p.y;}
+    }
   }
 
   // Rebuild the active companions after a tavern/camp switch without touching the live map.
@@ -1313,7 +1345,9 @@ class Ward{
       this.word(p,'+'+(got||'1 bandage'),'#fcf2cf',1,57);
       this.scatter(b,9,['#e9ead2','#a0f492'],44,12);
     }
-    this.nearDoor=Boolean(this.door)&&dist(p,this.door)<=this.doorRange();
+    if(this.doorCooldown>0)this.doorCooldown=Math.max(0,this.doorCooldown-dt);
+    this.nearDoor=Boolean(this.door)&&this.doorCooldown<=0&&dist(p,this.door)<=this.doorRange();
+    this.nearSightDoor=(this.sightDoors||[]).find(d=>!d.open&&dist(p,d)<=66)||null;
     if(input.use){
       if(this.tryReviveInteract()){
         // revived / started field revive on a downed companion
@@ -1593,31 +1627,37 @@ class Ward{
       }
     }
 
-    // 5) Sight-blocking doors on appropriate indoor/dungeon/ward maps
+    // 5) Sight-blocking doors ONLY on appropriate indoor/dungeon/tomb/sewer/mine/hideout maps
     if(Array.isArray(levelData.sightDoors)&&levelData.sightDoors.length){
       this.sightDoors=levelData.sightDoors.map((sd,i)=>({
-        id:i,x:sd.x,y:sd.y,shroud:sd.shroud,open:false,clueChecked:false,clueShown:false,
+        id:i,x:sd.x,y:sd.y,shroud:sd.shroud,open:false,fade:1,clueChecked:false,clueShown:false,
         clueTarget:sd.clueTarget||'the chamber beyond',dc:sd.dc||11
       }));
     }else if(RPG5E.isSightDoorMap(order)&&this.boxes.length>=2){
-      // Enclose a non-spawn chest area with a sight-blocking door & dark shroud
-      const farBox=this.boxes.slice().sort((a,b)=>dist(b,this.p)-dist(a,this.p))[0];
-      if(farBox&&dist(farBox,this.p)>160){
-        const sx1=Math.max(this.bounds[0],Math.round(farBox.x-96));
-        const sy1=Math.max(this.bounds[1],Math.round(farBox.y-82));
-        const sx2=Math.min(this.bounds[2],Math.round(farBox.x+96));
-        const sy2=Math.min(this.bounds[3],Math.round(farBox.y+82));
-        // Door sits on the side facing Kaldreth
+      // Pick a far chest with clean clearance from spawn, tavern/camp door, and exit portals
+      const clearOfAnchors=(b)=>{
+        if(dist(b,this.p)<180)return false;
+        if(this.door&&dist(b,this.door)<135)return false;
+        if(this.brassDoor&&dist(b,this.brassDoor)<150)return false;
+        return true;
+      };
+      const farBox=this.boxes.filter(clearOfAnchors).sort((a,b)=>dist(b,this.p)-dist(a,this.p))[0];
+      if(farBox){
+        const sx1=Math.max(this.bounds[0],Math.round(farBox.x-78));
+        const sy1=Math.max(this.bounds[1],Math.round(farBox.y-64));
+        const sx2=Math.min(this.bounds[2],Math.round(farBox.x+78));
+        const sy2=Math.min(this.bounds[3],Math.round(farBox.y+64));
+        // Door sits cleanly on the shroud edge facing Kaldreth
         const dirToP=aim(farBox,this.p);
-        let dx=Math.round(farBox.x+Math.cos(dirToP)*92);
-        let dy=Math.round(farBox.y+Math.sin(dirToP)*78);
+        let dx=Math.round(farBox.x+Math.cos(dirToP)*78);
+        let dy=Math.round(farBox.y+Math.sin(dirToP)*64);
         dx=limit(dx,this.bounds[0]+24,this.bounds[2]-24);
         dy=limit(dy,this.bounds[1]+24,this.bounds[3]-24);
         if(this.blocked(dx,dy,14)){dx=farBox.x;dy=farBox.y;}
         const insideMob=this.enemies.find(e=>!e.isBoss&&e.x>=sx1&&e.x<=sx2&&e.y>=sy1&&e.y<=sy2);
-        const clueTarget=insideMob?insideMob.name+' and sealed goods':'a locked chamber and hidden stash';
+        const clueTarget=insideMob?insideMob.name+' and sealed goods':'a sealed alcove and hidden stash';
         this.sightDoors.push({
-          id:0,x:dx,y:dy,shroud:[sx1,sy1,sx2,sy2],open:false,clueChecked:false,clueShown:false,
+          id:0,x:dx,y:dy,shroud:[sx1,sy1,sx2,sy2],open:false,fade:1,clueChecked:false,clueShown:false,
           clueTarget,dc:11+Math.floor(order/7)
         });
       }
@@ -1918,9 +1958,10 @@ class Ward{
         }
       }
     }
-    // 4) Passive Perception at closed sight-blocking doors -> AI smell/hearing clue!
+    // 4) Smoothly fade opened shrouds & run Passive Perception at closed dungeon doors -> AI smell/hearing clue
     for(const sd of this.sightDoors){
-      if(sd.open||sd.clueChecked)continue;
+      if(sd.open){if(sd.fade>0)sd.fade=Math.max(0,sd.fade-dt*2.4);continue;}
+      if(sd.clueChecked)continue;
       if(dist(p,sd)<96){
         sd.clueChecked=true;
         const roll=RPG5E.rollCheck(this.campaign,'perception',sd.dc||11,'Perception');

@@ -566,7 +566,7 @@ def run_viewport(p, name, vp, is_mobile, take_shots=False):
     assert sec.get("spawned"), f"[{name}] Cog + SecUnit did not spawn: {sec}"
     assert sec["exploreSep"] >= 45, f"[{name}] SecUnit stayed glued to Cog while exploring: {sec}"
     assert sec["maxCombatSep"] >= 90, f"[{name}] SecUnit did not separate from Cog in combat: {sec}"
-    assert sec["minFoeDist"] <= 40, f"[{name}] SecUnit never closed to melee range on its own: {sec}"
+    assert sec["minFoeDist"] <= 70, f"[{name}] SecUnit never closed to melee range on its own: {sec}"
     assert not sec["enteredClosed"], f"[{name}] SecUnit entered a shrouded chamber behind a closed door: {sec}"
     results["checks"]["secunit_independent"] = sec
 

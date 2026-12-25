@@ -7,6 +7,7 @@ Covers:
   3. Sight-blocking doors: 0 doors on outdoor Map 1, clean dungeon door + subtle shroud + Perception + tap-to-open on Map 5
   4. Hidden/optional stashes never block level completion (all 28 maps, 4/5 save reload, bonus stash, last sneaky mob)
   5. Zero console errors, zero page errors, zero failed network requests
+  6. SecUnit independent movement: separates from Cog in exploration & combat, engages on its own, respects closed sight doors
 """
 import json
 import os
@@ -506,6 +507,68 @@ def run_viewport(p, name, vp, is_mobile, take_shots=False):
     assert sneaky["finish"] == "won", f"[{name}] level not cleared after last sneaky mob: {sneaky}"
     hidden_results["sneaky_last"] = sneaky
     results["checks"]["hidden_optional"] = hidden_results
+
+    # ------------------------------------------------------------------
+    # CHECK 6 (mod26): SecUnit moves independently of Cog (own steering, not tethered/orbiting Cog)
+    # ------------------------------------------------------------------
+    sec = page.evaluate("""async () => {
+        window.__qa.switchDifficulty('planar', false);
+        await window.__qa.start(8, null);
+        if (window.__qa.mode === 'cutscene') window.__qa.skip();
+        const w = window.__qa.ward;
+        w.campaign.recruitedCompanions = ['dargath','kaedryn','thorne','cog'];
+        w.campaign.activeCompanions = ['cog'];
+        w.syncCompanions();
+        const su = w.secUnit, cog = w.companions.find(c => c.id === 'cog'), p = w.p;
+        if (!su || !cog) return { spawned: false };
+        const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+        // Exploration: walk right; SecUnit should take point / flank on its own, away from Cog.
+        for (let i = 0; i < 90; i++) w.update(1 / 30, { dx: 1, dy: 0 });
+        for (let i = 0; i < 60; i++) w.update(1 / 30, {});
+        const exploreSep = d(su, cog);
+        // Combat: wake a revealed enemy; SecUnit should leave Cog and engage on its own.
+        const foes = w.enemies.filter(e => e.hp > 0 && !(e.sneaky && !e.revealed) && !w.isShrouded(e.x, e.y));
+        foes.sort((a, b) => d(a, p) - d(b, p));
+        const foe = foes[0];
+        // Put that foe ~170px from Kaldreth on the side away from Cog, and make sure it is awake & revealed.
+        if (foe) {
+            const side = cog.x > p.x ? -1 : 1;
+            foe.x = p.x + side * 170; foe.y = p.y + 20; foe.wake = true; foe.revealed = true; foe.sneaky = false;
+            if (w.blocked(foe.x, foe.y, 8)) { foe.x = p.x; foe.y = p.y + 170; }
+        }
+        const foeStart = foe ? [Math.round(foe.x), Math.round(foe.y)] : null;
+        let maxCombatSep = 0, minFoeDist = Infinity, suPath = 0, prev = { x: su.x, y: su.y };
+        for (let i = 0; i < 180; i++) {
+            w.update(1 / 30, {});
+            maxCombatSep = Math.max(maxCombatSep, d(su, cog));
+            const live = w.enemies.filter(e => e.hp > 0);
+            if (live.length) minFoeDist = Math.min(minFoeDist, ...live.map(e => d(su, e)));
+            suPath += d(su, prev); prev = { x: su.x, y: su.y };
+        }
+        // Closed sight door: SecUnit must never enter a shrouded chamber (Map 5)
+        await window.__qa.start(4, null);
+        if (window.__qa.mode === 'cutscene') window.__qa.skip();
+        const w5 = window.__qa.ward;
+        w5.campaign.recruitedCompanions = ['dargath','kaedryn','thorne','cog'];
+        w5.campaign.activeCompanions = ['cog'];
+        w5.syncCompanions();
+        const sd = (w5.sightDoors || [])[0];
+        let enteredClosed = false;
+        if (sd && w5.secUnit) {
+            const s5 = w5.secUnit;
+            if (sd.orientation === 'horizontal') { s5.x = sd.cx; s5.y = sd.y - 30; w5.p.x = sd.cx; w5.p.y = sd.y - 100; }
+            else { s5.x = sd.x - 30; s5.y = sd.cy; w5.p.x = sd.x - 100; w5.p.y = sd.cy; }
+            for (let i = 0; i < 300; i++) { w5.update(1 / 30, {}); if (!sd.opened && w5.isShrouded(s5.x, s5.y)) enteredClosed = true; }
+        }
+        return { spawned: true, foeStart, exploreSep: Math.round(exploreSep), maxCombatSep: Math.round(maxCombatSep),
+                 minFoeDist: Math.round(minFoeDist), suPath: Math.round(suPath), enteredClosed, doorClosed: sd ? !sd.opened : null };
+    }""")
+    assert sec.get("spawned"), f"[{name}] Cog + SecUnit did not spawn: {sec}"
+    assert sec["exploreSep"] >= 45, f"[{name}] SecUnit stayed glued to Cog while exploring: {sec}"
+    assert sec["maxCombatSep"] >= 90, f"[{name}] SecUnit did not separate from Cog in combat: {sec}"
+    assert sec["minFoeDist"] <= 40, f"[{name}] SecUnit never closed to melee range on its own: {sec}"
+    assert not sec["enteredClosed"], f"[{name}] SecUnit entered a shrouded chamber behind a closed door: {sec}"
+    results["checks"]["secunit_independent"] = sec
 
     results["console_errors"] = console_errors
     results["page_errors"] = page_errors

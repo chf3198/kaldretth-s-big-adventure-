@@ -1697,36 +1697,70 @@ class Ward{
     }
   }
 
+  // mod26: SecUnit steers toward a goal on its own, sliding along walls and closed doors and
+  // sidestepping when the direct line is blocked (never clips through solids or sight doors).
+  secSteer(su,goal,speed,dt){
+    const dg=dist(su,goal);
+    if(dg<3)return;
+    const step=Math.min(dg,speed*dt);
+    let dir=aim(su,goal);
+    const probe=Math.max(step,12);
+    if(this.blocked(su.x+Math.cos(dir)*probe,su.y+Math.sin(dir)*probe,su.r)||!this.clear(su,goal,su.r)){
+      let best=null,bestScore=Infinity;
+      for(const off of [.55,-.55,1.05,-1.05,1.57,-1.57,2.1,-2.1,2.6,-2.6]){
+        const a2=dir+off,tx=su.x+Math.cos(a2)*probe,ty=su.y+Math.sin(a2)*probe;
+        if(this.blocked(tx,ty,su.r))continue;
+        const score=Math.hypot(goal.x-tx,goal.y-ty)+Math.abs(off)*6;
+        if(score<bestScore){bestScore=score;best=a2;}
+      }
+      if(best===null)return;
+      dir=best;
+    }
+    this.displace(su,dir,step);
+    su.angle=dir;if(Math.abs(Math.cos(dir))>.1)su.face=Math.cos(dir)<0?-1:1;
+    su.moving=true;su.step+=dt*10;
+  }
+
   updateSecUnit(dt){
     const su=this.secUnit;if(!su)return;
     if(su.offline){su.moving=false;return;}
     const p=this.p;
-    const cog=(this.p.downed?null:this.companions.find(c=>c.id==='cog'))||p;
+    const cog=this.companions.find(c=>c.id==='cog')||null;
     su.rendCd=Math.max(0,su.rendCd-dt);
     su.deflectCd=Math.max(0,su.deflectCd-dt);
     su.fx=Math.max(0,su.fx-dt);
     su.rendFx=Math.max(0,su.rendFx-dt);
     su.moving=false;
 
-    const tetherR=190;
     const hasJolt=typeof RPG5E!=='undefined'&&RPG5E.hasCompanionAbility(this.campaign,'cog','arcane_jolt');
     const hasGenius=typeof RPG5E!=='undefined'&&RPG5E.hasCompanionAbility(this.campaign,'cog','flash_of_genius');
+    const visible=(e)=>e.hp>0&&!(e.sneaky&&!e.revealed)&&!this.isShrouded(e.x,e.y);
+    // Allies SecUnit protects: Kaldreth plus active companions (Cog included, but never as an anchor).
+    const allies=[p,...this.companions.filter(c=>!c.downed)];
+    const fighting=this.inCombat()||this.enemies.some(e=>visible(e)&&(dist(e,p)<300||dist(e,su)<260));
 
-    // 1) Deflect Attack: intercept incoming enemy bolt heading toward Kaldreth or Cog
+    // Loose leash to the PARTY (Kaldreth), not to Cog: lets SecUnit roam the fight freely.
+    const leash=fighting?400:300;
+    if(dist(su,p)>leash){this.secSteer(su,p,230,dt);return;}
+
+    // 1) Deflect Attack: intercept threats against Kaldreth or a nearby ally SecUnit can reach.
     if(su.deflectCd<=0){
-      const threatBolt=this.bolts.find(b=>!b.friendly&&dist(b,p)<64&&dist(su,b)<155);
+      const threatBolt=this.bolts.find(b=>!b.friendly&&dist(b,p)<64&&dist(su,b)<170);
       if(threatBolt){
-        threatBolt.life=0;
-        su.x=p.x+(threatBolt.x-p.x)*0.55;su.y=p.y+(threatBolt.y-p.y)*0.55;
-        su.deflectCd=hasGenius?2.6:3.8;su.fx=.45;
-        this.sound('ward');
-        this.word(su,'SecUnit Deflect!','#5ce1e6',1.15,48);
-        this.waves.push({x:su.x,y:su.y-8,r:8,maxR:44,life:.24,max:.24,color:'#5ce1e6'});
-        this.scatter(su,12,['#5ce1e6','#ffffff','#72f3ff'],85,18);
-        return;
+        const ip={x:p.x+(threatBolt.x-p.x)*0.55,y:p.y+(threatBolt.y-p.y)*0.55};
+        if(dist(su,threatBolt)>46&&dist(su,ip)>30){this.secSteer(su,ip,260,dt);}
+        if(dist(su,threatBolt)<=60||dist(su,p)<=48){
+          threatBolt.life=0;
+          su.deflectCd=hasGenius?2.6:3.8;su.fx=.45;
+          this.sound('ward');
+          this.word(su,'SecUnit Deflect!','#5ce1e6',1.15,48);
+          this.waves.push({x:su.x,y:su.y-8,r:8,maxR:44,life:.24,max:.24,color:'#5ce1e6'});
+          this.scatter(su,12,['#5ce1e6','#ffffff','#72f3ff'],85,18);
+          return;
+        }
       }
-      // Also deflect imminent melee windup against Kaldreth/Cog
-      const threatMob=this.enemies.find(e=>e.hp>0&&!e.isBoss&&e.wind>0&&e.wind<.22&&dist(e,p)<70&&dist(su,e)<160);
+      // Deflect imminent melee windup against Kaldreth or an adjacent ally (within 5 ft of SecUnit)
+      const threatMob=this.enemies.find(e=>visible(e)&&!e.isBoss&&e.wind>0&&e.wind<.22&&allies.some(a=>dist(e,a)<70&&dist(su,a)<60)&&dist(su,e)<90);
       if(threatMob){
         threatMob.wind=0;threatMob.cd=threatMob.reload*0.85;threatMob.stun=Math.max(threatMob.stun,.35);
         su.deflectCd=hasGenius?2.6:3.8;su.fx=.45;
@@ -1737,49 +1771,71 @@ class Ward{
       }
     }
 
-    // 2) Tether snap-back if party moves far
-    const dAnchor=dist(su,cog);
-    if(dAnchor>tetherR+45){
-      const dir=aim(su,cog);
-      this.displace(su,dir,Math.min(dAnchor-40,240*dt));
-      su.angle=dir;su.face=Math.cos(dir)<0?-1:1;su.moving=true;su.step+=dt*12;
-      return;
-    }
-
-    // 3) Force-Empowered Rend: pick nearest living visible enemy within tether range
-    let target=null,bestD=tetherR;
-    for(const e of this.enemies){
-      if(e.hp<=0||(e.sneaky&&!e.revealed)||this.isShrouded(e.x,e.y))continue;
-      const dc=dist(cog,e);
-      if(dc<=tetherR&&dc<bestD&&this.clear(su,e,3)){bestD=dc;target=e;}
-    }
-
-    if(target){
-      const dtgt=dist(su,target);
-      const dir=aim(su,target);
-      su.angle=dir;if(Math.abs(Math.cos(dir))>.1)su.face=Math.cos(dir)<0?-1:1;
-      if(dtgt>34){
-        this.displace(su,dir,Math.min(dtgt-26,168*dt));
-        su.moving=true;su.step+=dt*10;
-      }else if(su.rendCd<=0){
-        const rendDmg=this.dmgMult(2+Math.floor((p.partyLevel||1)/4)+(hasJolt?2:0));
-        su.rendCd=2.1;su.rendFx=.34;su.rendAngle=dir;
-        this.hurtEnemy(target,rendDmg,dir,135,hasJolt?.45:0);
-        if(hasJolt)this.arcaneJoltHeal();
-        this.word(target,hasJolt?'Arcane Force Rend!':'Force Rend!','#5ce1e6',.95,52);
-        this.scatter(target,12,['#5ce1e6','#72f3ff','#ffffff'],95,20);
+    if(fighting){
+      // 2) Body-block: if an enemy is closing on a wounded / squishy ally, stand between them.
+      let guard=null,gScore=Infinity;
+      for(const a of allies){
+        const maxHp=a.maxHp||a.max||1;
+        const frail=(a.hp<maxHp*.6?0.6:1)*(a!==p&&a.def&&(a.def.role==='support'||a.def.role==='fixer'||a.def.role==='ranged')?.85:1);
+        for(const e of this.enemies){
+          if(!visible(e))continue;
+          const d=dist(e,a);
+          if(d<130&&d*frail<gScore&&dist(e,su)<420){gScore=d*frail;guard={ally:a,enemy:e};}
+        }
+      }
+      // 3) Otherwise pick the enemy most threatening to the party (independent of Cog's position).
+      let target=null,best=Infinity;
+      for(const e of this.enemies){
+        if(!visible(e))continue;
+        let threat=Infinity;for(const a of allies)threat=Math.min(threat,dist(e,a));
+        if(threat>420&&dist(e,su)>300)continue;
+        const score=threat*.6+dist(su,e)*.4;
+        if(score<best){best=score;target=e;}
+      }
+      if(guard&&guard.enemy!==target&&dist(su,guard.ally)>40&&dist(guard.enemy,guard.ally)<90){
+        const gx=guard.ally.x+(guard.enemy.x-guard.ally.x)*.5,gy=guard.ally.y+(guard.enemy.y-guard.ally.y)*.5;
+        this.secSteer(su,{x:gx,y:gy},200,dt);
+        target=guard.enemy;
+        if(dist(su,target)>36)return;
+      }
+      if(target){
+        const dtgt=dist(su,target);
+        const dir=aim(su,target);
+        if(dtgt>34){
+          this.secSteer(su,target,190,dt);
+        }else{
+          su.angle=dir;if(Math.abs(Math.cos(dir))>.1)su.face=Math.cos(dir)<0?-1:1;
+          if(su.rendCd<=0){
+            const rendDmg=this.dmgMult(2+Math.floor((p.partyLevel||1)/4)+(hasJolt?2:0));
+            su.rendCd=2.1;su.rendFx=.34;su.rendAngle=dir;
+            this.hurtEnemy(target,rendDmg,dir,135,hasJolt?.45:0);
+            if(hasJolt)this.arcaneJoltHeal();
+            this.word(target,hasJolt?'Arcane Force Rend!':'Force Rend!','#5ce1e6',.95,52);
+            this.scatter(target,12,['#5ce1e6','#72f3ff','#ffffff'],95,20);
+          }
+        }
+      }else{
+        // Combat lull: prowl a forward guard spot ahead of Kaldreth, not beside Cog.
+        const fa=p.angle||0;
+        this.secSteer(su,{x:p.x+Math.cos(fa)*64,y:p.y+Math.sin(fa)*54},120,dt);
       }
     }else{
-      // Independent patrol orbit within range around Cog
-      const orbitA=this.t*1.1+1.2;
-      const gx=cog.x+Math.cos(orbitA)*46,gy=cog.y+Math.sin(orbitA)*36;
-      const dg=dist(su,{x:gx,y:gy});
-      if(dg>10){
-        const dir=aim(su,{x:gx,y:gy});
-        this.displace(su,dir,Math.min(dg,125*dt));
-        su.angle=dir;if(Math.abs(Math.cos(dir))>.1)su.face=Math.cos(dir)<0?-1:1;
-        su.moving=true;su.step+=dt*8;
-      }
+      // Out of combat: take point ahead of Kaldreth on the flank opposite Cog.
+      const fa=p.angle||0;
+      let side=1;
+      if(cog){const lat=(cog.x-p.x)*Math.cos(fa+Math.PI/2)+(cog.y-p.y)*Math.sin(fa+Math.PI/2);side=lat>0?-1:1;}
+      // Try point ahead, then the other flank, then side / rear guard spots; take the first open one.
+      const at=(fwd,lat)=>({x:p.x+Math.cos(fa)*fwd+Math.cos(fa+Math.PI/2)*lat,y:p.y+Math.sin(fa)*fwd*.86+Math.sin(fa+Math.PI/2)*lat*.88});
+      const cands=[at(72,side*34),at(72,-side*34),at(30,side*64),at(30,-side*64),at(-50,side*56),at(-50,-side*56),at(44,0)];
+      let goal=cands.find(c=>!this.blocked(c.x,c.y,su.r)&&this.clear(p,c,su.r))||cands.find(c=>!this.blocked(c.x,c.y,su.r))||{x:p.x,y:p.y};
+      if(dist(su,goal)>12)this.secSteer(su,goal,dist(su,p)>150?190:135,dt);
+    }
+
+    // Soft separation so SecUnit never stacks on top of Cog or Kaldreth.
+    for(const o of [cog,p]){
+      if(!o)continue;
+      const d=dist(su,o);
+      if(d<18&&d>.1)this.displace(su,aim(o,su),Math.min(60*dt,18-d));
     }
   }
 

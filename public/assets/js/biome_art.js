@@ -17,7 +17,7 @@ const BiomeArt=(()=>{
 
  /* ------------------------------ biome palettes ------------------------------ */
  const BIOMES={
-  hive:{ground:'cobble',wall:'tenement',tint:'#0a122a3a',pal:{cob:['#3f4152','#383a49','#484b5f','#31333f'],mortar:'#15151e',puddle:'#26405e',puddleHi:'#7fa8d8',roof:['#6a342e','#5a2c2a','#74402f','#4a2626'],roofDark:'#2a1517',plaster:'#70604e',plasterDark:'#4a3e34',beam:'#241912',lit:'#ffc65a',trim:'#9a7a58',ink:'#0a0a12',vine:true,road:'darkcobble'},atmos:{kind:'rain',color:'#9bbce8',count:150}},
+  hive:{ground:'cobble',wall:'tenement',tint:'#0a122a3a',pal:{cob:['#74737f','#6c6b77','#7d7c88','#65646f','#86858f','#6f6e79'],mortar:'#2b2a34',puddle:'#2a3a58',puddleHi:'#9fbbe0',roof:['#2c3142','#262a3a','#333849','#222534'],roofDark:'#0e0d14',plaster:'#6e5e4a',plasterDark:'#463a30',beam:'#1e150f',lit:'#ffc65a',trim:'#8a7056',ink:'#07070c',vine:true,road:'darkcobble'},atmos:{kind:'rain',color:'#9bbce8',count:150}},
   tombs:{ground:'flag',wall:'crypt',tint:'#140e0a44',pal:{flag:['#6a6256','#605a4e','#746b5c','#564f44'],mortar:'#22201a',moss:'#4a6a3a',top:'#7a7060',face:'#554c3e',dark:'#2a251d',trim:'#a39878',ink:'#0c0c10',road:'flag'},atmos:{kind:'dust',color:'#cfc8b0',count:70}},
   mortuary:{ground:'plates',wall:'iron_furnace',tint:'#14080a40',pal:{plate:['#2e313d','#282b37','#343846'],groove:'#14151c',rivet:'#5c6475',top:'#3d4151',face:'#252833',dark:'#12131a',glow:'#ff7a1c',copper:'#b06a3c',ash:'#74747e',trim:'#6a7288',ink:'#07070b',road:'plates'},atmos:{kind:'embers',color:'#ff9a3c',count:90,tint2:'#c8c8d0'}},
   ragpickers:{ground:'mud',wall:'shanty',tint:'#120c0640',pal:{mud:['#4c3b2a','#41321f','#574430','#3a2c1e'],rut:'#2a2017',plank:['#76562f','#654a29','#86633a'],iron:['#7e5c3a','#5d6e6c','#8e4c34','#6c6c64','#4f5a58'],canvas:'#b39d6c',dark:'#2a1e16',ink:'#0c0806',vine:true,road:'plank'},atmos:{kind:'soot',color:'#2a2623',count:80}},
@@ -32,21 +32,63 @@ const BiomeArt=(()=>{
   sanctum:{ground:'obsidian',wall:'obsidian_sanctum',tint:'#02161a50',pal:{obs:['#16151f','#1b1a25','#12111a'],gold:'#d8a838',goldDark:'#8a6820',emerald:'#35f0a0',top:'#2a2838',face:'#13121c',dark:'#07070d',trim:'#d8a838',ink:'#030308',road:'obsidian'},atmos:{kind:'emerald',color:'#6dffc0',count:70}}
  };
 
+ /* JJ Map 1 style irregular cobblestones: varied sizes, chipped corners, per-stone tone,
+    top-left rim light, bottom-right shade, dark ink seams, moss/grime in the joints. */
+ function cobbles(g,X,Y,W,H,cols,mortar,r,sunken){
+  R(g,mortar,X,Y,W,H);
+  const hiK=sunken?-.06:0;
+  // jittered staggered rows of rounded, irregular hand-laid stones (JJ Map 1 cobbles)
+  let row=0;
+  for(let y=Y-6;y<Y+H;y+=12+((r()*3)|0),row++){
+   let x=X-24+((r()*20)|0);
+   while(x<X+W){
+    const w=13+((r()*11)|0),h=9+((r()*4)|0),jy=((r()*3)|0)-1;
+    const c=shade(pick(r,cols),hiK+(r()-.5)*.16);
+    const sx=x,sy=y+jy;
+    // stone body with clipped corners (rounded cobble silhouette)
+    const put=(px,py,pw,ph,col,al)=>{const x0=Math.max(X,px),y0=Math.max(Y,py),x1=Math.min(X+W,px+pw),y1=Math.min(Y+H,py+ph);if(x1>x0&&y1>y0)R(g,col,x0,y0,x1-x0,y1-y0,al);};
+    put(sx+1,sy+2,w-2,h-3,c);
+    put(sx+2,sy+1,w-4,1,c);
+    put(sx+2,sy+h-1,w-4,1,c);
+    // rim light top-left, shade bottom-right
+    put(sx+3,sy+1,w-6,1,shade(c,.26));
+    put(sx+1,sy+2,1,h-4,shade(c,.14));
+    put(sx+2,sy+h-1,w-4,1,shade(c,-.32));
+    put(sx+w-2,sy+3,1,h-5,shade(c,-.22));
+    // ink seam under the stone
+    put(sx+2,sy+h,w-4,1,shade(mortar,-.5),.8);
+    const q=r();
+    if(q<.3)put(sx+3+((r()*Math.max(1,w-8))|0),sy+3,2+((r()*3)|0),1,shade(c,.12));
+    else if(q<.45)put(sx+4+((r()*Math.max(1,w-8))|0),sy+3,1,3,shade(c,-.2));
+    else if(q<.55)put(sx+2,sy+2,2,1,shade(c,-.25));
+    // occasional moss in the joint beside the stone
+    if(r()<.16){const mx=sx+w-((r()*3)|0),my=sy+2+((r()*h)|0);put(mx,my,2,1,'#3f5a34',.8);if(r()<.5)put(mx+1,my+1,1,1,'#4a6a3a',.8);}
+    x+=w+1;
+   }
+  }
+  // moss clumps & grime
+  for(let k=0;k<(W*H)/9000;k++){const mx=X+r()*W,my=Y+r()*H;for(let i=0;i<5+((r()*7)|0);i++)R(g,pick(r,['#3f5a34','#4a6a3a','#354d2c','#56743f']),mx+(r()-.5)*14,my+(r()-.5)*7,1+((r()*2)|0),1,.8);}
+  for(let k=0;k<(W*H)/14000;k++)E(g,'#1a1822',X+r()*W,Y+r()*H,10+r()*26,5+r()*10,.16);
+ }
+
  /* ------------------------------ ground painters ------------------------------ */
  function groundFill(g,B,P,r,mw,mh){
   const kind=B.ground,pal=B.pal;
   const W=mw,H=mh;
   if(kind==='cobble'||kind==='sunkcobble'){
-   R(g,pal.mortar,0,0,W,H);
-   for(let y=0,row=0;y<H;y+=14,row++){const off=(row%2)*11;for(let x=-22+off;x<W;x+=22){
-    const c=pick(r,pal.cob),w=19+((r()*3)|0),h=11;
-    R(g,c,x+1,y+1,w,h);R(g,shade(c,.18),x+1,y+1,w,1);R(g,shade(c,-.25),x+1,y+h,w,1);if(r()<.3)R(g,shade(c,.1),x+3+((r()*8)|0),y+4,2,1);}}
+   cobbles(g,0,0,W,H,pal.cob,pal.mortar,r,kind==='sunkcobble');
   }else if(kind==='flag'||kind==='bonemosaic'){
    R(g,pal.mortar,0,0,W,H);
    for(let y=0,row=0;y<H;y+=32,row++){let x=-((r()*30)|0);while(x<W){
     const w=40+((r()*34)|0),c=pick(r,pal.flag);
     R(g,c,x+1,y+1,w-1,31);R(g,shade(c,.14),x+1,y+1,w-1,1);R(g,shade(c,.14),x+1,y+1,1,31);R(g,shade(c,-.28),x+1,y+31,w-1,1);R(g,shade(c,-.2),x+w-1,y+1,1,31);
     for(let k=0;k<3;k++)if(r()<.5){R(g,shade(c,r()<.5?-.12:.08),x+4+((r()*(w-12))|0),y+4+((r()*22)|0),2+((r()*3)|0),1);}
+    // mottled wear: small tone flecks, chipped corners, worn edge notches
+    for(let k=0;k<5;k++){const q=r();R(g,shade(c,q<.4?.09:q<.8?-.1:-.2),x+3+((r()*(w-8))|0),y+3+((r()*25)|0),1+((r()*4)|0),1+((r()*2)|0),.8);}
+    if(r()<.35){R(g,pal.mortar,x+1,y+1,2,1);R(g,pal.mortar,x+2,y+1,1,1);}
+    if(r()<.3){R(g,pal.mortar,x+w-3,y+30,2,1);}
+    if(r()<.25){const nx=x+6+((r()*(w-14))|0);R(g,shade(c,-.22),nx,y+29,3+((r()*4)|0),2);}
+    if(r()<.18){E(g,shade(c,-.16),x+w*.5,y+16,w*.3,8,.25);}
     if(r()<.22){let cx=x+6+r()*(w-14),cy=y+3;g.fillStyle=pal.mortar;for(let k=0;k<12;k++){g.fillRect(round(cx),round(cy),1,2);cx+=(r()-.45)*3;cy+=2;}}
     if(pal.moss&&r()<.12){for(let k=0;k<9;k++)R(g,pal.moss,x+2+((r()*w*.5)|0),y+26+((r()*5)|0),2,1+((r()*2)|0));}
     if(kind==='bonemosaic'&&r()<.28){const bx=x+8+r()*(w-24),by=y+8+r()*14;R(g,pal.bone,bx,by,10,2);R(g,pal.bone,bx-1,by-1,2,4);R(g,pal.bone,bx+9,by-1,2,4);g.globalAlpha=.4;R(g,pal.mortar,bx+1,by+2,10,1);g.globalAlpha=1;}
@@ -185,11 +227,19 @@ const BiomeArt=(()=>{
  const WALL={};
  WALL.tenement=WALL.sunken_tenement={
   top(g,x,y,w,h,r,P,ctx){
+   const slate=!P.mound; // hive: JJ's dark slate; buried village keeps its earthen roofs
    R(g,P.roofDark,x,y,w,h);
-   for(let yy=0,row=0;yy<h;yy+=6,row++){const off=(row%2)*6;for(let xx=-12+off;xx<w;xx+=12){const c=pick(r,P.roof),x0=Math.max(0,xx),x1=Math.min(w,xx+12);if(x1-x0<2)continue;R(g,c,x+x0,y+yy,x1-x0-1,Math.min(5,h-yy));R(g,shade(c,.22),x+x0,y+yy,x1-x0-1,1);R(g,shade(c,-.35),x+x0,y+yy+4,x1-x0-1,1);}}
-   if(w>=h){R(g,shade(P.roof[0],.3),x,y+h*.45|0,w,3);R(g,P.roofDark,x,(y+h*.45|0)+3,w,2);}else{R(g,shade(P.roof[0],.3),x+(w*.45|0),y,3,h);R(g,P.roofDark,x+(w*.45|0)+3,y,2,h);}
-   if(w>70&&h>36&&r()<.65){const cx=x+10+r()*(w-34),cy=y+6+r()*(h-26);R(g,'#000',cx+3,cy+3,14,14,.5);R(g,'#5a3a30',cx,cy,14,14);R(g,'#7a5040',cx,cy,14,2);R(g,'#1a1010',cx+3,cy+3,8,8);for(let k=0;k<3;k++)R(g,'#6a3a30',cx,cy+4*k+3,14,1);}
+   for(let yy=0,row=0;yy<h;yy+=5,row++){const off=(row%2)*4;for(let xx=-8+off;xx<w;xx+=8){const c=pick(r,P.roof),x0=Math.max(0,xx),x1=Math.min(w,xx+8);if(x1-x0<2)continue;
+    R(g,c,x+x0,y+yy,x1-x0-1,Math.min(4,h-yy));R(g,shade(c,slate?.26:.22),x+x0,y+yy,x1-x0-1,1);R(g,shade(c,-.4),x+x0,y+yy+Math.min(4,h-yy)-1,x1-x0-1,1);
+    if(slate&&r()<.18)R(g,shade(c,.4),x+x0+1,y+yy+1,1,2);}}
+   if(w>=h){R(g,shade(P.roof[0],slate?.34:.3),x,y+h*.45|0,w,2);R(g,P.roofDark,x,(y+h*.45|0)+2,w,2);
+    if(slate)for(let xx=6;xx<w-4;xx+=22+((r()*14)|0)){R(g,P.roofDark,x+xx,y+(h*.45|0)-7,2,7);R(g,shade(P.roof[0],.3),x+xx-1,y+(h*.45|0)-8,3,2);} }
+   else{R(g,shade(P.roof[0],slate?.34:.3),x+(w*.45|0),y,2,h);R(g,P.roofDark,x+(w*.45|0)+2,y,2,h);}
+   if(w>70&&h>36&&r()<.65){const cx=x+10+r()*(w-34),cy=y+6+r()*(h-26);R(g,'#000',cx+3,cy+3,14,14,.5);R(g,slate?'#4a3a36':'#5a3a30',cx,cy,14,14);R(g,slate?'#6e564c':'#7a5040',cx,cy,14,2);R(g,'#1a1010',cx+3,cy+3,8,8);for(let k=0;k<3;k++)R(g,slate?'#5a4440':'#6a3a30',cx,cy+4*k+3,14,1);}
    R(g,P.roofDark,x,y+h-4,w,4);R(g,shade(P.trim,-.1),x,y+h-5,w,1);
+   if(slate&&w>40){ // warm eave lanterns like JJ's street lamps
+    for(let xx=18+((r()*20)|0);xx<w-14;xx+=70+((r()*40)|0)){const lx=x+xx,ly=y+h-3;R(g,'#0a0a10',lx-2,ly-3,6,7);R(g,'#ffb347',lx-1,ly-2,4,5);R(g,'#fff0b0',lx,ly-1,2,2);ctx.glows.push([lx+1,ly+4,52,'#ffb347',.22]);}
+   }
   },
   face(g,x,y,w,h,r,P,ctx){
    R(g,P.plaster,x,y,w,h);for(let k=0;k<w*h/90;k++)R(g,pick(r,[P.plasterDark,shade(P.plaster,.1)]),x+r()*w,y+r()*h,2+((r()*5)|0),1+((r()*2)|0));
@@ -447,6 +497,165 @@ const BiomeArt=(()=>{
   for(let k=0;k<(z.n||Math.max(8,W*H/220));k++)E(g,k%3?col:shade(col,.25),x1+W/2+(r()-.5)*W,y1+H/2+(r()-.5)*H,3+r()*(W/8+3),2+r()*(H/8+2),z.alpha||.7);
  };
 
+ /* ------------------------------ JJ-style finishing passes (mod26) ------------------------------ */
+ // deterministic value noise for broad tonal mottling
+ function vnoise(seed){
+  const h=(x,y)=>{let n=Math.imul(x,374761393)+Math.imul(y,668265263)+seed;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296;};
+  return (x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+   const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);return (a+(b-a)*sx)+((c+(d-c)*sx)-(a+(b-a)*sx))*sy;};
+ }
+ const BAYER=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+ // broad mottled light/dark patches + ordered-dither grain, clipped to walkable floor (outside solids)
+ function mottle(g,lvl,B,mw,mh,seed){
+  const n1=vnoise(seed),n2=vnoise(seed^0x9e3779b9),C=6;
+  const mask=floorMask(lvl,mw,mh);
+  const cw=Math.ceil(mw/C);
+  for(let y=0;y<mh;y+=C)for(let x=0;x<mw;x+=C){
+   if(!mask[(y/C|0)*cw+(x/C|0)])continue;
+   const v=n1(x/150,y/150)*.65+n2(x/52,y/52)*.35;
+   if(v>.58)R(g,'#d8d4e0',x,y,C,C,Math.min(.13,(v-.58)*.34));
+   else if(v<.42)R(g,'#07060e',x,y,C,C,Math.min(.2,(.42-v)*.5));
+  }
+  // ordered dither grain (retro pixel texture, never blur)
+  const rr=mkRng(seed^0x51f3);
+  for(let k=0;k<(mw*mh)/70;k++){
+   const x=(rr()*mw)|0,y=(rr()*mh)|0;if(!mask[(y/C|0)*cw+(x/C|0)])continue;
+   const t=BAYER[y&3][x&3]/16;
+   if(rr()<t)R(g,rr()<.5?'#ffffff':'#000000',x,y,1,1,.07);
+  }
+ }
+ // 1 = floor cell that is not inside a solid wall / liquid
+ function floorMask(lvl,mw,mh){
+  const C=6,cw=Math.ceil(mw/C),ch=Math.ceil(mh/C),m=new Uint8Array(cw*ch).fill(1),map=lvl.map||{},b=map.bounds||[96,128,1440,896];
+  const B=biomeOf(lvl);
+  const mark=(x1,y1,x2,y2)=>{for(let cy=Math.max(0,Math.floor(y1/C));cy<Math.min(ch,Math.ceil(y2/C));cy++)for(let cx=Math.max(0,Math.floor(x1/C));cx<Math.min(cw,Math.ceil(x2/C));cx++)m[cy*cw+cx]=0;};
+  if(!(B&&B.outer==='void')){mark(0,0,mw,b[1]);mark(0,b[3],mw,mh);mark(0,b[1],b[0],b[3]);mark(b[2],b[1],mw,b[3]);}
+  for(const w of map.walls||[])mark(w[0],w[1],w[2],w[3]);
+  return m;
+ }
+ function solidRects(lvl){
+  const map=lvl.map||{},mw=map.width||1536,mh=map.height||1024,b=map.bounds||[96,128,1440,896],B=biomeOf(lvl),out=[];
+  if(!(B&&B.outer==='void'))out.push([0,0,mw,b[1],'outer'],[0,b[3],mw,mh,'outer'],[0,b[1],b[0],b[3],'outer'],[b[2],b[1],mw,b[3],'outer']);
+  for(const w of map.walls||[])if(!LIQUIDS[w[4]]&&w[4]!=='vine'&&w[4]!=='hedge')out.push([w[0],w[1],w[2],w[3],w[4]||'wall']);
+  return out;
+ }
+ function inAnySolid(rects,x,y,pad){
+  for(const q of rects)if(x>q[0]-pad&&x<q[2]+pad&&y>q[1]-pad&&y<q[3]+pad)return true;
+  return false;
+ }
+ // strong ambient-occlusion contact shadow where each wall meets the floor (south base + east side)
+ function contactShadows(g,lvl){
+  const rects=solidRects(lvl),map=lvl.map||{},mw=map.width||1536,mh=map.height||1024;
+  const liquids=(map.walls||[]).filter(w=>LIQUIDS[w[4]]);
+  for(const q of rects){
+   const [x1,y1,x2,y2]=q,W=x2-x1;
+   if(y2<mh-2){
+    const bands=[[0,4,.34],[4,9,.22],[9,15,.12],[15,22,.05]];
+    for(const [a,b2,al] of bands)R(g,'#000000',x1+2,y2+a,W-2,b2-a,al);
+   }
+   if(x2<mw-2){R(g,'#000000',x2,y1+6,5,y2-y1+6,.26);R(g,'#000000',x2+5,y1+6,5,y2-y1+4,.12);}
+  }
+  // AO where floor meets liquid curbs
+  for(const w of liquids){R(g,'#000000',w[0]-4,w[3]+4,w[2]-w[0]+8,5,.18);}
+ }
+ // non-blocking decorative dressing tucked against wall bases
+ const DRESS={
+  hive:['rubble','tuft','crate','barrel','puddle','tuft'],
+  buried:['rubble','tuft','crate','barrel'],
+  ragpickers:['rubble','crate','barrel','sack','tuft'],
+  tombs:['rubble','skull','bones','moss','candle'],
+  sanctum:['rubble','candle','bones','skull'],
+  deadnations:['bones','skull','moss','candle','rubble'],
+  mortuary:['ash','rubble','crate','bones'],
+  clerks:['rubble','tuft','crate'],
+  sewers:['moss','rubble','puddle','bones'],
+  githyanki:['rubble','crystal'],
+  undersigil:['moss','rubble','fungus','crystal'],
+  xorn:['rubble','crystal','timber'],
+  bridge:['rubble','bones']
+ };
+ function dressItem(g,kind,x,y,r,P,ctx,biome){
+  const stone=P.top||'#6a665c';
+  if(kind==='rubble'){
+   E(g,'#000',x+1,y+2,11,3,.3);
+   for(let k=0;k<4+((r()*3)|0);k++){const sx=x+(r()-.5)*20,sy=y+(r()-.5)*5,w=3+((r()*5)|0),h=2+((r()*3)|0),c=shade(stone,(r()-.5)*.3);R(g,shade(c,-.45),sx,sy+1,w,h);R(g,c,sx,sy,w,h-1);R(g,shade(c,.25),sx,sy,w,1);}
+  }else if(kind==='tuft'){
+   for(let k=0;k<6;k++){const sx=x+(r()-.5)*12;R(g,pick(r,['#3d5e30','#4d7238','#2f4a26']),sx,y-2-((r()*5)|0),1,3+((r()*4)|0));}
+  }else if(kind==='moss'){
+   for(let k=0;k<8;k++)E(g,pick(r,[P.moss||'#4a6a3a',shade(P.moss||'#4a6a3a',-.25),shade(P.moss||'#4a6a3a',.15)]),x+(r()-.5)*22,y+(r()-.5)*5,2+r()*4,1.5+r()*2,.7);
+  }else if(kind==='crate'){
+   const c='#76562f';E(g,'#000',x+2,y+3,11,3,.35);R(g,'#0c0806',x-8,y-14,17,16);R(g,c,x-7,y-13,15,14);R(g,shade(c,.2),x-7,y-13,15,1);R(g,shade(c,-.3),x-7,y-2,15,2);
+   R(g,shade(c,-.35),x-7,y-7,15,1);R(g,shade(c,.1),x-1,y-13,2,14);g.strokeStyle=shade(c,-.4);g.lineWidth=1;g.beginPath();g.moveTo(x-6,y-12);g.lineTo(x+6,y-2);g.stroke();
+  }else if(kind==='barrel'){
+   const c='#6a4a2a';E(g,'#000',x+2,y+3,9,3,.35);R(g,'#0c0806',x-7,y-15,15,17);R(g,c,x-6,y-14,13,15);for(let k=0;k<3;k++)R(g,shade(c,k%2?.12:-.18),x-5+k*4,y-14,3,15);
+   R(g,'#2a2a30',x-6,y-11,13,2);R(g,'#2a2a30',x-6,y-5,13,2);E(g,shade(c,.25),x,y-14,6,2);
+  }else if(kind==='sack'){
+   E(g,'#000',x+1,y+2,8,3,.3);E(g,'#8a7650',x,y-5,7,6);E(g,'#a08a60',x-2,y-7,3,2);R(g,'#4a3a24',x-2,y-12,4,2);
+  }else if(kind==='skull'){
+   const b=P.bone||'#d8d2bc';E(g,'#000',x+1,y+1,5,2,.35);E(g,b,x,y-4,4,3.5);R(g,b,x-2,y-2,5,3);R(g,'#0a0a0e',x-2,y-5,2,2);R(g,'#0a0a0e',x+1,y-5,2,2);
+  }else if(kind==='bones'){
+   const b=P.bone||'#cfcab4';R(g,b,x-6,y-2,11,2);R(g,b,x-7,y-3,2,4);R(g,b,x+5,y-3,2,4);R(g,shade(b,-.2),x-2,y+1,8,1);R(g,b,x+5,y,2,3);
+  }else if(kind==='candle'){
+   R(g,'#d8d0b0',x-1,y-7,3,7);R(g,'#fff0b0',x,y-10,1,3);R(g,'#ffb347',x-1,y-9,3,2);E(g,'#e8e0c0',x,y,4,1.5,.6);ctx.glows.push([x,y-8,34,'#ffb347',.2]);
+  }else if(kind==='ash'){
+   for(let k=0;k<10;k++)E(g,pick(r,['#74747e','#5a5a64','#8a8a94']),x+(r()-.5)*22,y+(r()-.5)*5,2+r()*3,1+r()*1.5,.5);
+  }else if(kind==='puddle'){
+   const c=P.puddle||'#26405e';E(g,'#000',x,y+1,13,5,.35);E(g,c,x,y,12,4.5);E(g,shade(c,.25),x-2,y-1,7,2,.7);R(g,P.puddleHi||'#9fbbe0',x-6,y-2,5,1);R(g,'#ffd9a0',x+2,y,3,1,.55);
+  }else if(kind==='crystal'){
+   const c=biome==='xorn'?pick(r,[P.amethyst||'#b46cff',P.gold||'#ffcf4a']):pick(r,[P.glow||'#3ef0c8',P.violet||'#a45cff']);crystalShard(g,x,y+2,.7,c);ctx.glows.push([x,y-4,26,c,.14]);
+  }else if(kind==='fungus'){
+   for(let k=0;k<3;k++){const sx=x+(k-1)*5;R(g,'#b8c8c0',sx,y-4,1,4);E(g,pick(r,['#3ef0c8','#a45cff']),sx,y-5,3,2);}
+  }else if(kind==='timber'){
+   R(g,'#000',x-9,y+1,20,2,.3);R(g,P.timberDark||'#4a321a',x-10,y-4,20,4);R(g,P.timber||'#80582e',x-10,y-5,20,3);
+  }
+ }
+ function edgeDressing(g,lvl,B,P,r,ctx){
+  const biome=lvl.biome,kinds=DRESS[biome]||['rubble'];
+  const rects=solidRects(lvl),map=lvl.map||{},mw=map.width||1536,mh=map.height||1024,b=map.bounds||[96,128,1440,896];
+  const avoid=[];
+  const add=(o,rad)=>{if(o&&typeof o.x==='number')avoid.push([o.x,o.y,rad]);};
+  for(const c of lvl.chests||[])add(c,40);
+  for(const c of lvl.supplies||[])add(c,34);
+  add(map.spawn,60);add(lvl.door,60);add(lvl.exit,50);
+  if(lvl.tavern)add(lvl.tavern.door||lvl.tavern,60);
+  for(const sd of lvl.sightDoors||[])avoid.push([sd.x+sd.w/2,sd.y+sd.h/2,Math.max(sd.w,sd.h)+34]);
+  for(const c of map.circles||[])avoid.push([c.x,c.y,Math.max(c.rx,c.ry)+22]);
+  for(const pr of lvl.props||[])add(pr,22);
+  const liquids=(map.walls||[]).filter(w=>LIQUIDS[w[4]]);
+  const ok=(x,y)=>{
+   if(x<b[0]+6||x>b[2]-6||y<b[1]+4||y>b[3]-6)return false;
+   if(inAnySolid(rects,x,y,3)||inAnySolid(rects,x,y-6,1))return false;
+   if(liquids.some(w=>x>w[0]-12&&x<w[2]+12&&y>w[1]-12&&y<w[3]+12))return false;
+   return !avoid.some(a=>Math.hypot(a[0]-x,a[1]-y)<a[2]);
+  };
+  for(const q of rects){
+   const [x1,y1,x2,y2]=q,W=x2-x1,H=y2-y1;
+   // south base of the wall (the visible foot of the 3/4 wall)
+   for(let x=x1+12;x<x2-10;x+=26+r()*30){
+    if(r()<.38)continue;
+    const px=x+(r()-.5)*10,py=y2+6+r()*5;
+    if(!ok(px,py))continue;
+    dressItem(g,pick(r,kinds),px,py,r,P,ctx,biome);
+   }
+   // east/west side bases for tall vertical walls
+   if(H>W*1.5){
+    for(let y=y1+16;y<y2-8;y+=40+r()*40){
+     for(const sx of [x2+9,x1-9]){if(r()<.5)continue;const py=y+(r()-.5)*8;if(ok(sx,py))dressItem(g,pick(r,kinds),sx,py,r,P,ctx,biome);}
+    }
+   }
+  }
+ }
+ // baked warm light pools on the floor under lanterns / windows / candles (warm vs cool contrast)
+ function bakeLightPools(g,lights){
+  for(const L of lights){
+   const col=L[3]||'';if(!/^#(ff|f[a-f]|e[a-f])/i.test(col))continue;
+   const rad=Math.min(70,(L[2]||40)*1.05);
+   const grd=g.createRadialGradient(L[0],L[1],2,L[0],L[1],rad);
+   grd.addColorStop(0,'rgba(255,176,80,0.20)');grd.addColorStop(.55,'rgba(255,150,60,0.08)');grd.addColorStop(1,'rgba(255,140,50,0)');
+   g.fillStyle=grd;g.fillRect(L[0]-rad,L[1]-rad,rad*2,rad*2);
+  }
+ }
+
  /* ------------------------------ bake ------------------------------ */
  function biomeOf(lvl){return BIOMES[lvl.biome]||null;}
  function wallStyleOf(lvl,B){return (lvl.theme&&lvl.theme.wallStyle)||B.wall;}
@@ -502,6 +711,11 @@ const BiomeArt=(()=>{
    }else if(s.c){const c=s.c,f=Props[c.kind]||Props.pillar;f.draw(g,{x:c.x,y:c.y,rx:c.rx,ry:c.ry,solid:true},B,r,ctx);}
    else if(s.p){Props[s.p.t].draw(g,s.p,B,r,ctx);}
   }
+  // mod26: JJ Map 1 finishing — contact shadows, edge dressing, mottling, baked warm light pools
+  contactShadows(g,lvl);
+  edgeDressing(g,lvl,B,P,r,ctx);
+  mottle(g,lvl,B,mw,mh,strSeed((lvl.id||'x')+'m'));
+  bakeLightPools(g,ctx.glows);
   const lights=ctx.glows.slice();
   for(const pr of props){const f=Props[pr.t];if(f&&f.light)lights.push([pr.x+(f.light[0]||0),pr.y+(f.light[1]||0),f.light[2],pr.color&&f.tintable?pr.color:f.light[3],f.light[4],f.flicker===false?0:1]);}
   for(const c of circles){const f=Props[c.kind];if(f&&f.light)lights.push([c.x+(f.light[0]||0),c.y+(f.light[1]||0),f.light[2],f.light[3],f.light[4],1]);}

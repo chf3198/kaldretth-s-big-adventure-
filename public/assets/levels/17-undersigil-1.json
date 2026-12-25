@@ -102,7 +102,7 @@
         976,
         128,
         1116,
-        240,
+        300,
         "rock"
       ],
       [
@@ -145,6 +145,20 @@
         330,
         976,
         380,
+        "rock"
+      ],
+      [
+        1116,
+        264,
+        1150,
+        300,
+        "rock"
+      ],
+      [
+        1206,
+        264,
+        1240,
+        300,
         "rock"
       ]
     ],
@@ -245,8 +259,8 @@
     {
       "type": "shadow",
       "name": "Necrotic Web",
-      "x": 1248,
-      "y": 360
+      "x": 1156,
+      "y": 204
     }
   ],
   "chests": [
@@ -274,8 +288,8 @@
       "trinket": "ledger_rubbing"
     },
     {
-      "x": 1208,
-      "y": 216,
+      "x": 1196,
+      "y": 184,
       "gold": 37,
       "xp": 23,
       "items": {
@@ -447,5 +461,24 @@
     "kind": "spores",
     "color": "#5ef2d0",
     "count": 80
-  }
+  },
+  "sightDoors": [
+    {
+      "id": "undersigil1-north-alcove",
+      "name": "Barred Cavern Gate",
+      "x": 1150,
+      "y": 264,
+      "w": 56,
+      "h": 36,
+      "orientation": "horizontal",
+      "room": {
+        "x": 1116,
+        "y": 128,
+        "w": 124,
+        "h": 136
+      },
+      "dc": 13,
+      "clueTarget": "damp stone, whispering shadow, and a hidden cache"
+    }
+  ]
 }

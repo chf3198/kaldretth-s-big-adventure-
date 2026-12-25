@@ -174,6 +174,8 @@ export interface SaveSnapshotV2 {
   }>;
   boxes: Array<{ opened: boolean }>;
   supply: Array<{ used: boolean }>;
+  /** mod25: IDs of opened sight-blocking dungeon doors on the current map. */
+  openedDoors?: string[];
 }
 
 export type SaveSnapshot = SaveSnapshotV1 | SaveSnapshotV2;

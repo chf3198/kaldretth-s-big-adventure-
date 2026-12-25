@@ -114,6 +114,18 @@
         984,
         896,
         "rift"
+      ],
+      [
+        1180,
+        230,
+        1216,
+        484
+      ],
+      [
+        1180,
+        540,
+        1216,
+        794
       ]
     ],
     "circles": [
@@ -201,7 +213,7 @@
     },
     {
       "type": "shadow",
-      "x": 1216,
+      "x": 1264,
       "y": 680
     },
     {
@@ -378,7 +390,7 @@
       },
       "trinket": "astral_shard"
     },
-    "x": 1250,
+    "x": 1310,
     "y": 512
   },
   "biome": "githyanki",
@@ -494,5 +506,24 @@
     "kind": "astral",
     "color": "#c59cff",
     "count": 80
-  }
+  },
+  "sightDoors": [
+    {
+      "id": "gith2-slaad-door",
+      "name": "Reinforced Vault Door",
+      "x": 1180,
+      "y": 484,
+      "w": 36,
+      "h": 56,
+      "orientation": "vertical",
+      "room": {
+        "x": 1216,
+        "y": 230,
+        "w": 224,
+        "h": 564
+      },
+      "dc": 13,
+      "clueTarget": "brimstone, heavy croaking, and the Red Slaad's lair"
+    }
+  ]
 }

@@ -97,6 +97,18 @@
         594,
         380,
         724
+      ],
+      [
+        1116,
+        300,
+        1156,
+        484
+      ],
+      [
+        1116,
+        540,
+        1156,
+        724
       ]
     ],
     "circles": [
@@ -621,5 +633,24 @@
     "kind": "dust",
     "color": "#cfc8b0",
     "count": 70
-  }
+  },
+  "sightDoors": [
+    {
+      "id": "belgroth2-sanctum-door",
+      "name": "Necromancer's Vault Door",
+      "x": 1116,
+      "y": 484,
+      "w": 40,
+      "h": 56,
+      "orientation": "vertical",
+      "room": {
+        "x": 1156,
+        "y": 300,
+        "w": 284,
+        "h": 424
+      },
+      "dc": 12,
+      "clueTarget": "incense, cold dread, and the Necromancer's sanctum"
+    }
+  ]
 }

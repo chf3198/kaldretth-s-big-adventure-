@@ -105,6 +105,20 @@
         1440,
         896,
         "rock"
+      ],
+      [
+        980,
+        364,
+        1022,
+        400,
+        "rock"
+      ],
+      [
+        1078,
+        364,
+        1120,
+        400,
+        "rock"
       ]
     ],
     "circles": [
@@ -196,8 +210,8 @@
     {
       "type": "shadow",
       "name": "Tunnel Stalker",
-      "x": 1040,
-      "y": 384
+      "x": 1068,
+      "y": 296
     },
     {
       "type": "bone",
@@ -468,5 +482,24 @@
     "kind": "glints",
     "color": "#e8d8ff",
     "count": 55
-  }
+  },
+  "sightDoors": [
+    {
+      "id": "xorn1-shaft-door",
+      "name": "Timber Mine Gate",
+      "x": 1022,
+      "y": 364,
+      "w": 56,
+      "h": 36,
+      "orientation": "horizontal",
+      "room": {
+        "x": 980,
+        "y": 128,
+        "w": 140,
+        "h": 236
+      },
+      "dc": 14,
+      "clueTarget": "mineral dust, gnawing wererats, and a dark mine shaft"
+    }
+  ]
 }

@@ -377,6 +377,7 @@ export function validateSaveSnapshot(
       enemies: cleanEnemies,
       boxes: cleanBoxes,
       supply: cleanSupply,
+      openedDoors: cleanStrArr(s.openedDoors, 20),
     },
   };
 }

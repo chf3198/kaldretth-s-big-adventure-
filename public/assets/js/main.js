@@ -141,7 +141,8 @@
        if(rp.textContent!==txt)rp.textContent=txt;
      }else{
        rp.hidden=false;rp.dataset.mode='door';
-       const txt=touch?'Tap: Open Heavy Door':'Open Heavy Door [E]';
+       const dn2=sd.name||'Heavy Door';
+       const txt=touch?('Tap: Open '+dn2):('Open '+dn2+' [E]');
        if(rp.textContent!==txt)rp.textContent=txt;
      }
    }

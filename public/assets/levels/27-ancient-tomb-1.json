@@ -87,6 +87,18 @@
         624,
         1440,
         694
+      ],
+      [
+        1164,
+        208,
+        1200,
+        484
+      ],
+      [
+        1164,
+        540,
+        1200,
+        816
       ]
     ],
     "circles": [
@@ -243,7 +255,7 @@
       "type": "bone",
       "name": "Tomb Guardian",
       "hp": 7,
-      "x": 1176,
+      "x": 1120,
       "y": 568
     },
     {
@@ -440,5 +452,24 @@
     "kind": "emerald",
     "color": "#6dffc0",
     "count": 70
-  }
+  },
+  "sightDoors": [
+    {
+      "id": "tomb1-sanctum-door",
+      "name": "Obsidian Tomb Door",
+      "x": 1164,
+      "y": 484,
+      "w": 36,
+      "h": 56,
+      "orientation": "vertical",
+      "room": {
+        "x": 1200,
+        "y": 208,
+        "w": 240,
+        "h": 608
+      },
+      "dc": 15,
+      "clueTarget": "ancient myrrh, leathery wings, and bone guardians"
+    }
+  ]
 }

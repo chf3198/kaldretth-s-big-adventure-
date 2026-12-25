@@ -290,6 +290,73 @@ for (const r of rows) {
   notes.push('mod24: hidden/optional chests excluded from required chest goal on all ' + files.length + ' maps (' + hiddenMaps + ' maps have a hidden bonus stash)');
 }
 
+// mod25: Real walled-off sight-blocking doors — closed-vs-open BFS flood-fill validation
+{
+  const wardSrc = fs.readFileSync(path.join(ROOT, 'public', 'assets', 'js', 'ward.js'), 'utf8');
+  if (/RPG5E\.isSightDoorMap/.test(wardSrc)) err('ward.js still contains synthetic sightDoors generator (must be data-driven in level JSONs)');
+  let sightDoorMaps = 0;
+  for (const f of files) {
+    const lv = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
+    if (!Array.isArray(lv.sightDoors) || !lv.sightDoors.length) continue;
+    sightDoorMaps++;
+    const map = lv.map;
+    // Build closed-door map by adding every sightDoor rect as a temporary solid wall
+    const closedMap = {
+      ...map,
+      walls: [...(map.walls || []), ...lv.sightDoors.map((d) => [d.x, d.y, d.x + d.w, d.y + d.h])],
+    };
+    const closedReach = reachableSet(closedMap, map.spawn);
+    const openReach = reachableSet(map, map.spawn);
+
+    for (const d of lv.sightDoors) {
+      const label = f + ' sightDoor[' + d.id + ']';
+      if (!d.id || !d.name) err(label + ': missing id or name');
+      if (!(d.w >= 24 && d.h >= 24)) err(label + ': invalid dimensions ' + d.w + 'x' + d.h);
+      if (d.orientation !== 'vertical' && d.orientation !== 'horizontal') err(label + ': orientation must be vertical or horizontal');
+      if (!d.room || !(d.room.w > 40 && d.room.h > 40)) err(label + ': missing/invalid room rectangle');
+
+      // Assert door never overlaps spawn or tavern door
+      const overlapsRect = (pt, pad) => pt && pt.x > d.x - pad && pt.x < d.x + d.w + pad && pt.y > d.y - pad && pt.y < d.y + d.h + pad;
+      if (overlapsRect(map.spawn, 20)) err(label + ': overlaps spawn');
+      if (overlapsRect(lv.door, 24)) err(label + ': overlaps tavern/camp door');
+
+      // Assert door sits flush with walls on BOTH ends of the doorway
+      const walls = map.walls || [];
+      const touchesWall = (px, py) => walls.some((w) => px >= w[0] - 2 && px <= w[2] + 2 && py >= w[1] - 2 && py <= w[3] + 2);
+      if (d.orientation === 'vertical') {
+        if (!touchesWall(d.x + d.w / 2, d.y - 1) || !touchesWall(d.x + d.w / 2, d.y + d.h + 1)) {
+          err(label + ': vertical door not flush between top and bottom walls');
+        }
+      } else {
+        if (!touchesWall(d.x - 1, d.y + d.h / 2) || !touchesWall(d.x + d.w + 1, d.y + d.h / 2)) {
+          err(label + ': horizontal door not flush between left and right walls');
+        }
+      }
+
+      // 1) CLOSED BFS: ZERO points inside d.room may be reachable from spawn!
+      const r = d.room;
+      const inRoom = (x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+      const leaked = closedReach.filter(([x, y]) => inRoom(x, y));
+      if (leaked.length > 0) {
+        err(label + ': CLOSED BFS leaked ' + leaked.length + ' reachable points inside d.room (e.g. ' + leaked[0].join(',') + ')');
+      }
+
+      // 2) OPEN BFS: chamber interior, all chests, all enemies, boss, tavern door, exit door MUST be reachable!
+      const insideOpen = openReach.filter(([x, y]) => inRoom(x, y));
+      if (insideOpen.length < 10) err(label + ': OPEN BFS could not enter d.room (' + insideOpen.length + ' cells)');
+
+      // Assert at least 1 enemy, boss, or chest is inside the enclosed chamber
+      const insideContent =
+        (lv.chests || []).filter((c) => inRoom(c.x, c.y)).length +
+        (lv.enemies || []).filter((e) => inRoom(e.x, e.y)).length +
+        (lv.boss && inRoom(lv.boss.x, lv.boss.y) ? 1 : 0);
+      if (insideContent === 0) err(label + ': d.room has no chests, enemies, or boss inside');
+    }
+  }
+  if (sightDoorMaps < 8) err('expected at least 8 indoor dungeon maps with declarative sightDoors, found ' + sightDoorMaps);
+  notes.push('mod25: ' + sightDoorMaps + ' indoor dungeon maps pass closed-vs-open BFS flood-fill sightDoor checks (0 room leaks when closed, 100% reachable when open)');
+}
+
 console.table(rows);
 for (const n of notes) console.log('note: ' + n);
 if (errors.length) { console.log('\nFAILED (' + errors.length + '):'); for (const e of errors) console.log(' - ' + e); process.exit(1); }

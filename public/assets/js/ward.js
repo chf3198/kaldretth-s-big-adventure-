@@ -913,7 +913,17 @@ class Ward{
       const a=this.walls[i];
       if(x>a[0]-r&&x<a[2]+r&&y>a[1]-r&&y<a[3]+r)return true;
     }
+    for(let i=0;i<this.sightDoors.length;i++){
+      const d=this.sightDoors[i];
+      if(!d.opened&&x>d.x-r&&x<d.x+d.w+r&&y>d.y-r&&y<d.y+d.h+r)return true;
+    }
     return false;
+  }
+
+  doorDist(pt,d){
+    const dx=Math.max(d.x-pt.x,0,pt.x-(d.x+d.w));
+    const dy=Math.max(d.y-pt.y,0,pt.y-(d.y+d.h));
+    return Math.hypot(dx,dy);
   }
 
   clear(a,b,r=2){
@@ -1359,7 +1369,7 @@ class Ward{
     }
     if(this.doorCooldown>0)this.doorCooldown=Math.max(0,this.doorCooldown-dt);
     this.nearDoor=Boolean(this.door)&&this.doorCooldown<=0&&dist(p,this.door)<=this.doorRange();
-    this.nearSightDoor=(this.sightDoors||[]).find(d=>!d.open&&dist(p,d)<=66)||null;
+    this.nearSightDoor=(this.sightDoors||[]).find(d=>!d.opened&&this.doorDist(p,d)<=46)||null;
     if(input.use){
       if(this.tryReviveInteract()){
         // revived / started field revive on a downed companion
@@ -1381,10 +1391,10 @@ class Ward{
   }
 
   enemy(e,dt){
+    if(this.isInsideClosedRoom(e))return;
     if(e.isBoss)return this.bossAI(e,dt);
     if(e.healer)return this.menderAI(e,dt);
     let p=this.p;
-    if(this.isShrouded(e.x,e.y))return;
     const focus=this.foeTargetFor(e);
     if(focus!==p)p=focus;
     let d=dist(e,p),a=aim(e,p),los=d<320&&this.clear(e,p,4);
@@ -1641,40 +1651,20 @@ class Ward{
       }
     }
 
-    // 5) Sight-blocking doors ONLY on appropriate indoor/dungeon/tomb/sewer/mine/hideout maps
+    // 5) Real walled-off sight-blocking doors (strictly data-driven from levelData.sightDoors)
     if(Array.isArray(levelData.sightDoors)&&levelData.sightDoors.length){
       this.sightDoors=levelData.sightDoors.map((sd,i)=>({
-        id:i,x:sd.x,y:sd.y,shroud:sd.shroud,open:false,fade:1,clueChecked:false,clueShown:false,
+        id:String(sd.id??('door-'+i)),
+        name:sd.name||'Heavy Door',
+        x:sd.x,y:sd.y,w:sd.w||40,h:sd.h||48,
+        cx:sd.x+(sd.w||40)/2,cy:sd.y+(sd.h||48)/2,
+        orientation:sd.orientation==='horizontal'?'horizontal':'vertical',
+        room:sd.room?{x:sd.room.x,y:sd.room.y,w:sd.room.w,h:sd.room.h}:null,
+        opened:false,shroudAlpha:1,clueChecked:false,clueShown:false,
         clueTarget:sd.clueTarget||'the chamber beyond',dc:sd.dc||11
       }));
-    }else if(RPG5E.isSightDoorMap(order)&&this.boxes.length>=2){
-      // Pick a far chest with clean clearance from spawn, tavern/camp door, and exit portals
-      const clearOfAnchors=(b)=>{
-        if(dist(b,this.p)<180)return false;
-        if(this.door&&dist(b,this.door)<135)return false;
-        if(this.brassDoor&&dist(b,this.brassDoor)<150)return false;
-        return true;
-      };
-      const farBox=this.boxes.filter(clearOfAnchors).sort((a,b)=>dist(b,this.p)-dist(a,this.p))[0];
-      if(farBox){
-        const sx1=Math.max(this.bounds[0],Math.round(farBox.x-78));
-        const sy1=Math.max(this.bounds[1],Math.round(farBox.y-64));
-        const sx2=Math.min(this.bounds[2],Math.round(farBox.x+78));
-        const sy2=Math.min(this.bounds[3],Math.round(farBox.y+64));
-        // Door sits cleanly on the shroud edge facing Kaldreth
-        const dirToP=aim(farBox,this.p);
-        let dx=Math.round(farBox.x+Math.cos(dirToP)*78);
-        let dy=Math.round(farBox.y+Math.sin(dirToP)*64);
-        dx=limit(dx,this.bounds[0]+24,this.bounds[2]-24);
-        dy=limit(dy,this.bounds[1]+24,this.bounds[3]-24);
-        if(this.blocked(dx,dy,14)){dx=farBox.x;dy=farBox.y;}
-        const insideMob=this.enemies.find(e=>!e.isBoss&&e.x>=sx1&&e.x<=sx2&&e.y>=sy1&&e.y<=sy2);
-        const clueTarget=insideMob?insideMob.name+' and sealed goods':'a sealed alcove and hidden stash';
-        this.sightDoors.push({
-          id:0,x:dx,y:dy,shroud:[sx1,sy1,sx2,sy2],open:false,fade:1,clueChecked:false,clueShown:false,
-          clueTarget,dc:11+Math.floor(order/7)
-        });
-      }
+    }else{
+      this.sightDoors=[];
     }
     for(const sd of this.sightDoors){
       if(typeof AI!=='undefined'&&AI.prefetchPerceptionClue)AI.prefetchPerceptionClue(levelData,'door',sd.clueTarget);
@@ -1682,10 +1672,15 @@ class Ward{
   }
 
   isShrouded(x,y){
-    for(const sd of this.sightDoors){
-      if(!sd.open&&sd.shroud&&x>=sd.shroud[0]&&x<=sd.shroud[2]&&y>=sd.shroud[1]&&y<=sd.shroud[3])return true;
+    for(let i=0;i<this.sightDoors.length;i++){
+      const sd=this.sightDoors[i];
+      if(!sd.opened&&sd.room&&x>=sd.room.x&&x<=sd.room.x+sd.room.w&&y>=sd.room.y&&y<=sd.room.y+sd.room.h)return true;
     }
     return false;
+  }
+
+  isInsideClosedRoom(u){
+    return Boolean(u&&this.isShrouded(u.x,u.y));
   }
 
   syncSecUnit(){
@@ -1937,6 +1932,7 @@ class Ward{
     for(const b of this.boxes){
       if(b.opened)continue;
       const d=dist(p,b);
+      if(this.isShrouded(b.x,b.y))continue;
       if(b.trapped&&!b.trapDisarmed&&!b.trapChecked&&d<92){
         b.trapChecked=true;
         const roll=RPG5E.rollCheck(this.campaign,'perception',b.trapDc||12,'Perception');
@@ -1976,17 +1972,17 @@ class Ward{
         }
       }
     }
-    // 4) Smoothly fade opened shrouds & run Passive Perception at closed dungeon doors -> AI smell/hearing clue
+    // 4) Smoothly fade opened shrouds (~0.35s) & run Passive Perception at closed dungeon doors -> AI smell/hearing clue
     for(const sd of this.sightDoors){
-      if(sd.open){if(sd.fade>0)sd.fade=Math.max(0,sd.fade-dt*2.4);continue;}
+      if(sd.opened){if(sd.shroudAlpha>0)sd.shroudAlpha=Math.max(0,sd.shroudAlpha-dt/0.35);continue;}
       if(sd.clueChecked)continue;
-      if(dist(p,sd)<96){
+      if(this.doorDist(p,sd)<88){
         sd.clueChecked=true;
         const roll=RPG5E.rollCheck(this.campaign,'perception',sd.dc||11,'Perception');
         this.pushRoll(roll);
         if(roll.ok){
           sd.clueShown=true;
-          this.word(sd,'Sensed Beyond Door!','#74ec9a',1.4,56);
+          this.word({x:sd.cx,y:sd.cy},'Sensed Beyond Door!','#74ec9a',1.4,56);
           if(typeof AI!=='undefined'&&AI.showPerceptionClue)AI.showPerceptionClue(this.level,'door',sd.clueTarget);
         }
       }
@@ -1997,12 +1993,12 @@ class Ward{
     if(typeof RPG5E==='undefined')return false;
     const p=this.p;
     // Open nearby closed sight-blocking door
-    const sd=this.sightDoors.find(d=>!d.open&&dist(p,d)<=64);
+    const sd=this.sightDoors.find(d=>!d.opened&&this.doorDist(p,d)<=48);
     if(sd){
-      sd.open=true;
+      sd.opened=true;
       this.sound('chest');
-      this.word(sd,'Door Opened!','#ffe179',1.2,52);
-      this.scatter(sd,12,['#ffe179','#d9a066'],75,20);
+      this.word({x:sd.cx,y:sd.cy},(sd.name||'Door')+' Opened!','#ffe179',1.2,52);
+      this.scatter({x:sd.cx,y:sd.cy},14,['#ffe179','#d9a066'],75,20);
       return true;
     }
     // Disable spotted floor trap
@@ -2679,7 +2675,8 @@ class Ward{
         hp:e.hp,wake:Boolean(e.wake),face:e.face===-1?-1:1
       })),
       boxes:this.boxes.map(b=>({opened:Boolean(b.opened)})),
-      supply:this.supply.map(s=>({used:Boolean(s.used)}))
+      supply:this.supply.map(s=>({used:Boolean(s.used)})),
+      openedDoors:this.sightDoors.filter(d=>d.opened).map(d=>d.id)
     };
   }
 
@@ -2722,6 +2719,12 @@ class Ward{
     }
     if(Array.isArray(snap.supply)&&snap.supply.length===this.supply.length){
       snap.supply.forEach((ss,i)=>{this.supply[i].used=Boolean(ss.used);});
+    }
+    if(Array.isArray(snap.openedDoors)&&this.sightDoors.length){
+      const openedSet=new Set(snap.openedDoors.map(String));
+      for(const sd of this.sightDoors){
+        if(openedSet.has(sd.id)){sd.opened=true;sd.shroudAlpha=0;sd.clueChecked=true;}
+      }
     }
     // Restore companion vitals exactly as saved (undoes the constructor's new-map revival).
     if(snap.campaign&&snap.campaign.compHp&&typeof snap.campaign.compHp==='object')this.campaign.compHp=Levels.normalizeCampaign(Object.assign({},this.campaign,{compHp:snap.campaign.compHp})).compHp;

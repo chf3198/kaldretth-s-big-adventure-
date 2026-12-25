@@ -138,6 +138,18 @@
         794,
         976,
         896
+      ],
+      [
+        1116,
+        330,
+        1156,
+        484
+      ],
+      [
+        1116,
+        540,
+        1156,
+        694
       ]
     ],
     "circles": [
@@ -493,5 +505,24 @@
     "kind": "embers",
     "color": "#ff9a3c",
     "count": 90
-  }
+  },
+  "sightDoors": [
+    {
+      "id": "mortuary2-reliquary-door",
+      "name": "Iron Mortuary Door",
+      "x": 1116,
+      "y": 484,
+      "w": 40,
+      "h": 56,
+      "orientation": "vertical",
+      "room": {
+        "x": 1156,
+        "y": 330,
+        "w": 284,
+        "h": 364
+      },
+      "dc": 12,
+      "clueTarget": "grave dust, shuffling Dustmen, and a bone sentinel"
+    }
+  ]
 }

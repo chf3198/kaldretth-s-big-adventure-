@@ -652,7 +652,7 @@ const scene=(()=>{
     if(game.hazards&&game.hazards.length)hazards(game.hazards,t);
     if(game.traps&&game.traps.length){
       for(const tr of game.traps){
-        if(!onScreen(tr)||(!tr.spotted&&!tr.disarmed&&!tr.triggered))continue;
+        if(!onScreen(tr)||(!tr.spotted&&!tr.disarmed&&!tr.triggered)||(game.isShrouded&&game.isShrouded(tr.x,tr.y)))continue;
         c.save();
         const col=tr.disarmed?'#6ee7b7':(tr.triggered?'#6b7280':'#ff9e57');
         c.strokeStyle=col;c.lineWidth=2;
@@ -664,7 +664,7 @@ const scene=(()=>{
         c.restore();
       }
     }
-    for(let d of game.supply)if(!d.used&&onScreen(d)){
+    for(let d of game.supply)if(!d.used&&onScreen(d)&&!(game.isShrouded&&game.isShrouded(d.x,d.y))){
       shadow(d.x,d.y,15,4);light(d.x,d.y-10,32,'#66e6aa',.18);
       const cdef=(Levels.getManifest().consumables||{})[d.item||'bandage'],icon=pics[(cdef&&cdef.icon)||'wrap']||pics.wrap;
       if(cdef&&d.item!=='bandage')light(d.x,d.y-14,26,cdef.color||'#fff',.32);
@@ -793,41 +793,90 @@ const scene=(()=>{
         c.restore();
       }
     }
-    // Sight-blocking dungeon doors & subtle wall-bounded room shroud (no floating text box)
+    // Solid walled-off sight-blocking dungeon doors & opaque fog-of-war room shrouds (mod25)
     if(game.sightDoors&&game.sightDoors.length){
       for(const sd of game.sightDoors){
-        const fade=sd.fade!==undefined?sd.fade:(sd.open?0:1);
-        if(fade>0.01&&sd.shroud){
-          const [x1,y1,x2,y2]=sd.shroud;
-          const rw=round(x2-x1),rh=round(y2-y1);
+        const alpha=sd.shroudAlpha!==undefined?sd.shroudAlpha:(sd.opened?0:1);
+        if(alpha>0.01&&sd.room){
+          const rx=round(sd.room.x),ry=round(sd.room.y),rw=round(sd.room.w),rh=round(sd.room.h);
           c.save();
-          c.globalAlpha=fade;
-          c.fillStyle='rgba(6,8,18,0.88)';
-          c.fillRect(round(x1),round(y1),rw,rh);
-          c.strokeStyle='rgba(58,52,74,0.72)';c.lineWidth=2;
-          c.strokeRect(round(x1)+1,round(y1)+1,rw-2,rh-2);
+          c.globalAlpha=alpha;
+          // Fully opaque dark stone/shadow shroud covering the enclosed chamber
+          c.fillStyle='#08080f';
+          c.fillRect(rx,ry,rw,rh);
+          // Subtle dark dungeon stone vignette & faint seam along inner walls
+          c.strokeStyle='#1b1826';c.lineWidth=3;
+          c.strokeRect(rx+1.5,ry+1.5,Math.max(1,rw-3),Math.max(1,rh-3));
+          c.fillStyle='rgba(28,25,40,0.22)';
+          for(let gy=ry+18;gy<ry+rh-12;gy+=28){
+            c.fillRect(rx+6,gy,rw-12,1);
+          }
           c.restore();
         }
-        if(onScreen(sd)){
+        const cx=round(sd.x+sd.w/2),cy=round(sd.y+sd.h/2);
+        if(onScreen({x:cx,y:cy},Math.max(sd.w,sd.h)+48)){
           c.save();
-          const dx=round(sd.x),dy=round(sd.y);
+          const dx=round(sd.x),dy=round(sd.y),dw=round(sd.w),dh=round(sd.h);
           const near=game.nearSightDoor===sd;
-          if(!sd.open){
-            if(near)light(dx,dy-14,28,'#ffd166',.22);
-            // Stone lintel & jambs
-            draw(dx-15,dy-32,30,5,'#4c4654');
-            draw(dx-15,dy-27,4,29,'#3a3542');
-            draw(dx+11,dy-27,4,29,'#3a3542');
-            // Heavy timber door with iron bands & brass ring
-            draw(dx-11,dy-27,22,28,'#4e3220');
-            draw(dx-11,dy-20,22,3,'#241d26');
-            draw(dx-11,dy-9,22,3,'#241d26');
-            draw(dx+5,dy-15,4,4,near?'#ffe88a':'#c99c4a');
+          const horiz=sd.orientation==='horizontal';
+          if(!sd.opened){
+            if(near)light(cx,cy,36,'#ffd166',.28);
+            if(horiz){
+              // Stone side jamb pillars flush with left/right walls
+              draw(dx,dy,6,dh,'#4c4654');
+              draw(dx+dw-6,dy,6,dh,'#4c4654');
+              draw(dx+1,dy+1,4,dh-2,'#342f3d');
+              draw(dx+dw-5,dy+1,4,dh-2,'#342f3d');
+              // Heavy timber & iron door slab spanning the doorway
+              draw(dx+6,dy+2,dw-12,dh-4,'#4e3220');
+              draw(dx+6,dy+2,dw-12,4,'#69452d');
+              draw(dx+6,dy+dh-6,dw-12,4,'#311e13');
+              // Vertical timber plank lines
+              for(let px=dx+14;px<dx+dw-10;px+=8)draw(px,dy+4,1,dh-8,'#2c1b11');
+              // Iron reinforcement bands & rivets
+              draw(dx+6,dy+9,dw-12,3,'#231d29');
+              draw(dx+6,dy+dh-12,dw-12,3,'#231d29');
+              draw(dx+10,dy+10,2,2,'#6e687a');draw(dx+dw-12,dy+10,2,2,'#6e687a');
+              // Brass ring handle on approach face
+              draw(cx-3,dy+dh-16,6,5,near?'#ffe88a':'#c99c4a');
+              draw(cx-1,dy+dh-15,2,3,'#3a2614');
+            }else{
+              // Vertical doorway: stone jamb caps flush with top/bottom walls
+              draw(dx,dy,dw,6,'#4c4654');
+              draw(dx,dy+dh-6,dw,6,'#4c4654');
+              draw(dx+1,dy+1,dw-2,4,'#342f3d');
+              draw(dx+1,dy+dh-5,dw-2,4,'#342f3d');
+              // Heavy timber & iron door slab filling [dx..dx+dw, dy+6..dy+dh-6]
+              draw(dx+4,dy+6,dw-8,dh-12,'#4e3220');
+              draw(dx+4,dy+6,5,dh-12,'#69452d');
+              draw(dx+dw-9,dy+6,5,dh-12,'#311e13');
+              // Horizontal timber plank grooves
+              for(let py=dy+14;py<dy+dh-10;py+=9)draw(dx+5,py,dw-10,1,'#2c1b11');
+              // Iron straps & rivets
+              draw(dx+4,dy+12,dw-8,3,'#231d29');
+              draw(dx+4,dy+dh-15,dw-8,3,'#231d29');
+              draw(dx+8,dy+13,2,2,'#6e687a');draw(dx+dw-10,dy+13,2,2,'#6e687a');
+              // Brass ring handle on west (approach) face
+              draw(dx+7,cy-3,5,6,near?'#ffe88a':'#c99c4a');
+              draw(dx+8,cy-1,3,2,'#3a2614');
+            }
           }else{
-            // Open stone doorway jambs
-            draw(dx-15,dy-32,30,5,'#4c4654');
-            draw(dx-15,dy-27,4,29,'#3a3542');
-            draw(dx+11,dy-27,4,29,'#3a3542');
+            // Open doorway: threshold stone + jambs + swung-open door leaf tucked against jamb
+            if(horiz){
+              draw(dx+6,dy+dh-5,dw-12,3,'#383340');
+              draw(dx,dy,6,dh,'#4c4654');
+              draw(dx+dw-6,dy,6,dh,'#4c4654');
+              // Swung-open door leaf tucked into top-left side
+              draw(dx+6,dy-14,6,20,'#4e3220');
+              draw(dx+6,dy-8,6,3,'#231d29');
+            }else{
+              draw(dx+4,dy+6,4,dh-12,'#383340');
+              draw(dx,dy,dw,6,'#4c4654');
+              draw(dx,dy+dh-6,dw,6,'#4c4654');
+              // Swung-open door leaf tucked cleanly against top-east jamb
+              draw(dx+dw-4,dy+6,20,6,'#4e3220');
+              draw(dx+dw+4,dy+6,3,6,'#231d29');
+            }
           }
           c.restore();
         }
@@ -914,9 +963,19 @@ const scene=(()=>{
    }
    if(g.dargathNpc&&!g.dargathNpc.joined)pin(g.dargathNpc,'#6ef0ff',10);
    if(g.brassDoor)pin(g.brassDoor,g.brassDoor.open?'#5bffde':'#e8a84a',11);
-   for(let e of g.enemies)if(e.hp)pin(e,e.isBoss?'#ffd84a':e.healer?'#5eff9b':'#ff5156',e.isBoss?14:8);
-   for(let b of g.boxes)if(!b.opened&&(!(b.hidden||b.optional)||b.revealed))pin(b,'#ffd254');
-   for(let b of g.supply)if(!b.used)pin(b,'#8ff3a5',6);
+   const sh=(o)=>Boolean(g.isShrouded&&g.isShrouded(o.x,o.y));
+   if(g.sightDoors&&g.sightDoors.length){
+     for(const sd of g.sightDoors){
+       if(!sd.opened&&sd.room){
+         m.fillStyle='#08080f';
+         m.fillRect(round(sd.room.x/4),round(sd.room.y/4),round(sd.room.w/4),round(sd.room.h/4));
+       }
+       if(!sd.opened)pin({x:sd.x+sd.w/2,y:sd.y+sd.h/2},'#c99c4a',8);
+     }
+   }
+   for(let e of g.enemies)if(e.hp&&!sh(e))pin(e,e.isBoss?'#ffd84a':e.healer?'#5eff9b':'#ff5156',e.isBoss?14:8);
+   for(let b of g.boxes)if(!b.opened&&!sh(b)&&(!(b.hidden||b.optional)||b.revealed))pin(b,'#ffd254');
+   for(let b of g.supply)if(!b.used&&!sh(b))pin(b,'#8ff3a5',6);
    for(let comp of (g.companions||[]))pin(comp,comp.def.color||'#b48cff',8);
    if(g.door){
      const dx=round(g.door.x/4),dy=round(g.door.y/4);

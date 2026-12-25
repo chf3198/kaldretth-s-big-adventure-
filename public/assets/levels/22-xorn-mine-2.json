@@ -112,6 +112,20 @@
         876,
         624,
         "rock"
+      ],
+      [
+        1206,
+        330,
+        1242,
+        484,
+        "rock"
+      ],
+      [
+        1206,
+        540,
+        1242,
+        694,
+        "rock"
       ]
     ],
     "circles": [
@@ -228,7 +242,7 @@
     {
       "type": "shadow",
       "name": "Tunnel Stalker",
-      "x": 1224,
+      "x": 1280,
       "y": 552
     }
   ],
@@ -287,7 +301,7 @@
       "y": 408
     },
     {
-      "x": 1208,
+      "x": 1170,
       "y": 376,
       "item": "might"
     }
@@ -483,5 +497,24 @@
     "kind": "glints",
     "color": "#e8d8ff",
     "count": 55
-  }
+  },
+  "sightDoors": [
+    {
+      "id": "xorn2-crystal-door",
+      "name": "Heavy Mine Door",
+      "x": 1206,
+      "y": 484,
+      "w": 36,
+      "h": 56,
+      "orientation": "vertical",
+      "room": {
+        "x": 1242,
+        "y": 330,
+        "w": 198,
+        "h": 364
+      },
+      "dc": 14,
+      "clueTarget": "cracked ore, clattering bones, and a crystal vault"
+    }
+  ]
 }

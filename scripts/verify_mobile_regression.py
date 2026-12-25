@@ -274,39 +274,67 @@ def run_viewport(p, name, vp, is_mobile, take_shots=False):
     results["checks"]["tavern_roundtrip"] = tavern_results
 
     # ------------------------------------------------------------------
-    # CHECK 4: Indoor Dungeon Sight-Blocking Door (Map 5 Belgroth Tombs)
+    # CHECK 4 (mod25): Solid Walled-Off Sight-Blocking Door (Map 5 Belgroth Tombs)
     # ------------------------------------------------------------------
     door_setup = page.evaluate("""async () => {
         await window.__qa.start(4, null);
+        if (window.__qa.mode === 'cutscene') window.__qa.skip();
         const w = window.__qa.ward;
         w.active = true;
         const sd = (w.sightDoors || [])[0];
         if (!sd) return { count: 0 };
-        // Clear mobs near door so we can inspect cleanly
+        const inRoom = (pt) => pt.x >= sd.room.x && pt.x <= sd.room.x + sd.room.w && pt.y >= sd.room.y && pt.y <= sd.room.y + sd.room.h;
+        // Clear mobs OUTSIDE the room so Kaldreth can test the door cleanly; keep mobs INSIDE alive to verify obscuration!
         for (const e of w.enemies) {
-            if (Math.hypot(e.x - sd.x, e.y - sd.y) < 260) e.hp = 0;
+            if (!inRoom(e)) e.hp = 0;
         }
-        // Position Kaldreth on a walkable tile right in front of the door (within 48px)
-        const baseA = Math.atan2(w.p.y - sd.y, w.p.x - sd.x);
-        let placed = false;
-        for (const r of [42, 50, 34, 58]) {
-            for (let i = 0; i < 12; i++) {
-                const a = baseA + (i % 2 === 0 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 6);
-                const nx = sd.x + Math.cos(a) * r;
-                const ny = sd.y + Math.sin(a) * r;
-                if (!w.blocked(nx, ny, w.p.r)) { w.p.x = nx; w.p.y = ny; placed = true; break; }
-            }
-            if (placed) break;
-        }
+        // Place Kaldreth directly west (outside) of the vertical door
+        w.p.x = sd.x - 32;
+        w.p.y = sd.y + sd.h / 2;
+        // Physically try to walk straight EAST through the closed door for 25 frames!
+        for (let i = 0; i < 25; i++) w.update(0.05, { dx: 1, dy: 0 });
+        const blockedStraightX = Math.round(w.p.x);
+        const enteredStraight = inRoom(w.p);
+        // Physically try to walk AROUND the door (north & east, then south & east) along the wall
+        w.p.x = sd.x - 32; w.p.y = sd.y - 80;
+        for (let i = 0; i < 30; i++) w.update(0.05, { dx: 1, dy: -0.3 });
+        const enteredAroundNorth = inRoom(w.p);
+        w.p.x = sd.x - 32; w.p.y = sd.y + sd.h + 120;
+        for (let i = 0; i < 30; i++) w.update(0.05, { dx: 1, dy: 0.3 });
+        const enteredAroundSouth = inRoom(w.p);
+
+        // Position Kaldreth cleanly right outside the closed door for prompt + screenshot
+        w.p.x = sd.x - 24;
+        w.p.y = sd.y + sd.h / 2;
+        for (let i = 0; i < 4; i++) w.update(0.05, { dx: 0, dy: 0 });
+
+        const roomEnemies = w.enemies.filter(e => e.hp > 0 && inRoom(e));
+        const roomChests = w.boxes.filter(b => inRoom(b));
         return {
             count: w.sightDoors.length,
-            doorDistFromTavern: w.door ? Math.round(Math.hypot(sd.x - w.door.x, sd.y - w.door.y)) : 999,
-            openBefore: sd.open,
-            fadeBefore: sd.fade,
+            doorId: sd.id,
+            doorName: sd.name,
+            openedBefore: sd.opened,
+            shroudAlphaBefore: sd.shroudAlpha,
+            blockedStraightX,
+            doorLeftX: sd.x,
+            enteredStraight,
+            enteredAroundNorth,
+            enteredAroundSouth,
+            roomEnemiesCount: roomEnemies.length,
+            roomEnemiesAllShrouded: roomEnemies.every(e => w.isShrouded(e.x, e.y)),
+            roomEnemiesAllIdle: roomEnemies.every(e => !e.wake),
+            roomChestsCount: roomChests.length,
+            roomChestsAllShrouded: roomChests.every(b => w.isShrouded(b.x, b.y)),
         };
     }""")
     page.wait_for_timeout(450)
     assert door_setup["count"] >= 1, f"[{name}] Map 5 should have a sight-blocking door"
+    assert not door_setup["openedBefore"] and door_setup["shroudAlphaBefore"] >= 0.99, f"[{name}] Door should start closed & opaque: {door_setup}"
+    assert not door_setup["enteredStraight"] and door_setup["blockedStraightX"] <= door_setup["doorLeftX"], f"[{name}] Player walked THROUGH closed door! {door_setup}"
+    assert not door_setup["enteredAroundNorth"] and not door_setup["enteredAroundSouth"], f"[{name}] Player walked AROUND closed door! {door_setup}"
+    assert door_setup["roomEnemiesCount"] >= 1 and door_setup["roomEnemiesAllShrouded"] and door_setup["roomEnemiesAllIdle"], f"[{name}] Room enemies not obscured/idle: {door_setup}"
+    assert door_setup["roomChestsCount"] >= 1 and door_setup["roomChestsAllShrouded"], f"[{name}] Room chests not obscured: {door_setup}"
 
     near_door_state = page.evaluate("""() => {
         const w = window.__qa.ward;
@@ -323,7 +351,7 @@ def run_viewport(p, name, vp, is_mobile, take_shots=False):
     assert near_door_state["clueChecked"], f"[{name}] Perception check did not run near dungeon door"
     assert near_door_state["nearSightDoor"] and not near_door_state["pillHidden"], f"[{name}] Contextual door prompt missing: {near_door_state}"
     if take_shots:
-        page.screenshot(path=f"{OUT_DIR}/fix_dungeon_door.png")
+        page.screenshot(path=f"{OUT_DIR}/solid_door_closed.png")
 
     # Open the door via contextual pill tap (mobile) or KeyE (desktop)
     if is_mobile:
@@ -333,10 +361,29 @@ def run_viewport(p, name, vp, is_mobile, take_shots=False):
     page.wait_for_timeout(650)
 
     after_open = page.evaluate("""() => {
-        const sd = window.__qa.ward.sightDoors[0];
-        return { open: sd.open, fade: sd.fade };
+        const w = window.__qa.ward;
+        const sd = w.sightDoors[0];
+        const inRoom = (pt) => pt.x >= sd.room.x && pt.x <= sd.room.x + sd.room.w && pt.y >= sd.room.y && pt.y <= sd.room.y + sd.room.h;
+        // Walk Kaldreth straight EAST through the opened doorway into d.room!
+        for (let i = 0; i < 35; i++) w.update(0.05, { dx: 1, dy: 0 });
+        const enteredAfterOpen = inRoom(w.p);
+        const pxAfter = Math.round(w.p.x);
+        const snap = w.serialize();
+        return {
+            opened: sd.opened,
+            shroudAlpha: sd.shroudAlpha,
+            enteredAfterOpen,
+            pxAfter,
+            roomLeftX: sd.room.x,
+            savedOpenedDoors: snap.openedDoors || [],
+        };
     }""")
-    assert after_open["open"] and after_open["fade"] <= 0.05, f"[{name}] Dungeon door did not open/fade cleanly: {after_open}"
+    assert after_open["opened"] and after_open["shroudAlpha"] <= 0.05, f"[{name}] Dungeon door did not open/fade cleanly: {after_open}"
+    assert after_open["enteredAfterOpen"], f"[{name}] Kaldreth could not walk into d.room after opening door: {after_open}"
+    assert door_setup["doorId"] in after_open["savedOpenedDoors"], f"[{name}] Opened door ID not saved in snapshot: {after_open}"
+    page.wait_for_timeout(200)
+    if take_shots:
+        page.screenshot(path=f"{OUT_DIR}/solid_door_open.png")
     results["checks"]["dungeon_door"] = {"setup": door_setup, "near": near_door_state, "after_open": after_open}
 
 

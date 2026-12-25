@@ -100,6 +100,18 @@
         724,
         1440,
         896
+      ],
+      [
+        1116,
+        300,
+        1156,
+        484
+      ],
+      [
+        1116,
+        540,
+        1156,
+        724
       ]
     ],
     "circles": [
@@ -405,5 +417,24 @@
     "kind": "astral",
     "color": "#c59cff",
     "count": 80
-  }
+  },
+  "sightDoors": [
+    {
+      "id": "gith1-barracks-door",
+      "name": "Astral Bulkhead Door",
+      "x": 1116,
+      "y": 484,
+      "w": 40,
+      "h": 56,
+      "orientation": "vertical",
+      "room": {
+        "x": 1156,
+        "y": 300,
+        "w": 284,
+        "h": 424
+      },
+      "dc": 13,
+      "clueTarget": "ozone, rasping imps, and githyanki raiders"
+    }
+  ]
 }

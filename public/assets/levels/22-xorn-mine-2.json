@@ -1,0 +1,520 @@
+{
+  "id": "22-xorn-mine-2",
+  "order": 22,
+  "region": "UNDERSIGIL · XORN MINE",
+  "title": "Xorn Mine: Silverite Veins",
+  "subtitle": "Rescue the Xornlet from the voidstone elementals",
+  "introText": "Silverite veins glitter in the walls. A trapped Xornlet needs rescue from the voidstone elementals.",
+  "winTitle": "Xornlet rescued",
+  "winStory": "The Xorn family thanks the party with silverite, voidstone, and a 500 gp ruby.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 270,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 496,
+    "y": 696,
+    "kind": "camp",
+    "label": "Xorn Hollow Camp"
+  },
+  "tavern": {
+    "id": "xorn-hollow-camp",
+    "name": "Xorn Hollow Camp",
+    "kind": "camp",
+    "keeper": "Xorn Elder",
+    "flavor": "A hollow carved by xorn, lined with glinting silverite.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
+      "planar_ward",
+      "whetstone",
+      "dargath_manual",
+      "cog_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "xorn",
+    "wallStyle": "crystal_mine",
+    "bgColor": "#060508",
+    "ambientTint": "#1a100840",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#2a2930",
+    "wallTop": "#403e4a",
+    "wallTrim": "#80582e",
+    "lanternColor": "#ffcf4a",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 152,
+      "y": 512
+    },
+    "layout": "Crystal Heart Cavern",
+    "walls": [
+      [
+        96,
+        128,
+        330,
+        330,
+        "rock"
+      ],
+      [
+        96,
+        694,
+        330,
+        896,
+        "rock"
+      ],
+      [
+        1206,
+        128,
+        1440,
+        330,
+        "rock"
+      ],
+      [
+        1206,
+        694,
+        1440,
+        896,
+        "rock"
+      ],
+      [
+        480,
+        128,
+        1056,
+        230,
+        "rock"
+      ],
+      [
+        480,
+        794,
+        1056,
+        896,
+        "rock"
+      ],
+      [
+        660,
+        400,
+        876,
+        624,
+        "rock"
+      ],
+      [
+        1206,
+        330,
+        1242,
+        484,
+        "rock"
+      ],
+      [
+        1206,
+        540,
+        1242,
+        694,
+        "rock"
+      ]
+    ],
+    "circles": [
+      {
+        "x": 560,
+        "y": 300,
+        "rx": 20,
+        "ry": 10,
+        "kind": "amethyst"
+      },
+      {
+        "x": 976,
+        "y": 300,
+        "rx": 20,
+        "ry": 10,
+        "kind": "goldore"
+      },
+      {
+        "x": 560,
+        "y": 724,
+        "rx": 20,
+        "ry": 10,
+        "kind": "quartz"
+      },
+      {
+        "x": 976,
+        "y": 724,
+        "rx": 20,
+        "ry": 10,
+        "kind": "amethyst"
+      },
+      {
+        "x": 768,
+        "y": 350,
+        "rx": 20,
+        "ry": 10,
+        "kind": "goldore"
+      },
+      {
+        "x": 768,
+        "y": 680,
+        "rx": 20,
+        "ry": 10,
+        "kind": "quartz"
+      },
+      {
+        "x": 420,
+        "y": 512,
+        "rx": 26,
+        "ry": 12,
+        "kind": "minecart"
+      },
+      {
+        "x": 1116,
+        "y": 512,
+        "rx": 26,
+        "ry": 12,
+        "kind": "minecart"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "bone",
+      "name": "Voidstone Elemental",
+      "hp": 7,
+      "x": 416,
+      "y": 408
+    },
+    {
+      "type": "bone",
+      "name": "Voidstone Elemental",
+      "hp": 7,
+      "x": 400,
+      "y": 264
+    },
+    {
+      "type": "ooze",
+      "name": "Voidstone Elemental",
+      "hp": 7,
+      "x": 376,
+      "y": 808
+    },
+    {
+      "type": "wererat",
+      "name": "Carrion Crawler",
+      "x": 656,
+      "y": 328
+    },
+    {
+      "type": "wererat",
+      "name": "Carrion Crawler",
+      "x": 936,
+      "y": 344
+    },
+    {
+      "type": "shadow",
+      "name": "Tunnel Stalker",
+      "x": 1016,
+      "y": 680
+    },
+    {
+      "type": "planar_imp",
+      "x": 1104,
+      "y": 832
+    },
+    {
+      "type": "bone",
+      "name": "Voidstone Elemental",
+      "hp": 7,
+      "x": 1352,
+      "y": 560
+    },
+    {
+      "type": "shadow",
+      "name": "Tunnel Stalker",
+      "x": 1280,
+      "y": 552
+    }
+  ],
+  "chests": [
+    {
+      "x": 624,
+      "y": 520,
+      "gold": 36,
+      "xp": 26,
+      "trinket": "silverite_shard"
+    },
+    {
+      "x": 1320,
+      "y": 376,
+      "gold": 38,
+      "xp": 26,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 912,
+      "y": 760,
+      "gold": 40,
+      "xp": 26,
+      "trinket": "silverite_shard"
+    },
+    {
+      "x": 1160,
+      "y": 264,
+      "gold": 42,
+      "xp": 26,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 848,
+      "y": 272,
+      "gold": 44,
+      "xp": 26,
+      "trinket": "silverite_shard"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 552,
+      "y": 424
+    },
+    {
+      "x": 704,
+      "y": 696
+    },
+    {
+      "x": 1024,
+      "y": 408
+    },
+    {
+      "x": 1170,
+      "y": 376,
+      "item": "might"
+    }
+  ],
+  "biome": "xorn",
+  "zones": [
+    {
+      "t": "rails",
+      "r": [
+        330,
+        330,
+        1206,
+        360
+      ]
+    },
+    {
+      "t": "rails",
+      "r": [
+        330,
+        664,
+        1206,
+        694
+      ]
+    },
+    {
+      "t": "rails",
+      "r": [
+        330,
+        345,
+        360,
+        680
+      ]
+    },
+    {
+      "t": "rails",
+      "r": [
+        1176,
+        345,
+        1206,
+        680
+      ]
+    }
+  ],
+  "props": [
+    {
+      "t": "hanglamp",
+      "x": 908,
+      "y": 480,
+      "color": "#ffb347"
+    },
+    {
+      "t": "hanglamp",
+      "x": 150,
+      "y": 376,
+      "color": "#ffb347"
+    },
+    {
+      "t": "hanglamp",
+      "x": 147,
+      "y": 648,
+      "color": "#ffb347"
+    },
+    {
+      "t": "hanglamp",
+      "x": 809,
+      "y": 376,
+      "color": "#ffb347"
+    },
+    {
+      "t": "hanglamp",
+      "x": 1099,
+      "y": 152,
+      "color": "#ffb347"
+    },
+    {
+      "t": "hanglamp",
+      "x": 778,
+      "y": 768,
+      "color": "#ffb347"
+    },
+    {
+      "t": "ore",
+      "x": 1371,
+      "y": 400
+    },
+    {
+      "t": "ore",
+      "x": 1154,
+      "y": 560
+    },
+    {
+      "t": "ore",
+      "x": 765,
+      "y": 312
+    },
+    {
+      "t": "ore",
+      "x": 1084,
+      "y": 232
+    },
+    {
+      "t": "ore",
+      "x": 371,
+      "y": 432
+    },
+    {
+      "t": "ore",
+      "x": 623,
+      "y": 688
+    },
+    {
+      "t": "amethyst",
+      "x": 449,
+      "y": 872
+    },
+    {
+      "t": "amethyst",
+      "x": 454,
+      "y": 184
+    },
+    {
+      "t": "amethyst",
+      "x": 823,
+      "y": 648
+    },
+    {
+      "t": "goldore",
+      "x": 535,
+      "y": 256
+    },
+    {
+      "t": "goldore",
+      "x": 1256,
+      "y": 664
+    },
+    {
+      "t": "quartz",
+      "x": 1389,
+      "y": 672
+    },
+    {
+      "t": "quartz",
+      "x": 285,
+      "y": 352
+    },
+    {
+      "t": "beam",
+      "x": 903,
+      "y": 576
+    },
+    {
+      "t": "beam",
+      "x": 256,
+      "y": 664
+    },
+    {
+      "t": "beam",
+      "x": 1175,
+      "y": 760
+    },
+    {
+      "t": "beam",
+      "x": 1416,
+      "y": 488
+    },
+    {
+      "t": "rubble",
+      "x": 821,
+      "y": 720
+    },
+    {
+      "t": "rubble",
+      "x": 443,
+      "y": 696
+    },
+    {
+      "t": "rubble",
+      "x": 465,
+      "y": 416
+    },
+    {
+      "t": "rubble",
+      "x": 372,
+      "y": 608
+    },
+    {
+      "t": "rubble",
+      "x": 247,
+      "y": 488
+    }
+  ],
+  "atmosphere": {
+    "kind": "glints",
+    "color": "#e8d8ff",
+    "count": 55
+  },
+  "sightDoors": [
+    {
+      "id": "xorn2-crystal-door",
+      "name": "Heavy Mine Door",
+      "x": 1206,
+      "y": 484,
+      "w": 36,
+      "h": 56,
+      "orientation": "vertical",
+      "room": {
+        "x": 1242,
+        "y": 330,
+        "w": 198,
+        "h": 364
+      },
+      "dc": 14,
+      "clueTarget": "cracked ore, clattering bones, and a crystal vault"
+    }
+  ]
+}

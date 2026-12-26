@@ -1,0 +1,3 @@
+body{margin:0;padding:16px;background:#0b0e1a;color:#ffd58a;font:16px monospace}
+h1{font-size:18px;margin:0 0 12px}
+canvas{image-rendering:pixelated;display:block;max-width:100%;height:auto}

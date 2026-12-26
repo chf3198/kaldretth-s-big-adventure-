@@ -1,0 +1,114 @@
+/* AI features: retro 16-bit dialogue strip, bounty chip and tavern panels (same gold-on-navy pixel style as the HUD) */
+#barkStrip{position:absolute;left:var(--left);bottom:calc(var(--bottom) + 62px);z-index:3;display:flex;align-items:center;gap:.6em;width:min(470px,46vw);padding:.4em .7em .5em;pointer-events:none;
+  background:#080b17ec;border:2px solid #937147;box-shadow:0 0 0 2px #090812,inset 0 0 0 2px #292c38,0 4px 0 1px #09091399;font-size:.92em;line-height:1.25}
+#barkStrip.in{animation:barkin .28s steps(5) both}
+#barkStrip.fade{opacity:0;transition:opacity .6s steps(6)}
+#barkStrip[data-kind=relic]{border-color:#c9a0ff;box-shadow:0 0 0 2px #090812,inset 0 0 0 2px #292c38,0 0 12px #c9a0ff55}
+#barkPortrait{flex:0 0 36px;height:36px;background:#0b0f1f;border:2px solid #4e4034}
+#barkPortrait canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+#barkPortrait:empty{display:none}
+.bark-body{min-width:0}
+#barkWho{display:block;color:var(--gold);font-size:.82em;letter-spacing:.04em;text-transform:uppercase}
+#barkText{margin:.1em 0 0;color:#fff0ce;text-shadow:2px 2px #050818;overflow-wrap:anywhere}
+@keyframes barkin{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+#bountyHud{position:absolute;left:var(--left);top:calc(var(--top) + 136px);font-size:.74em;--c:#96ffa5;pointer-events:none;white-space:nowrap}
+.mobile #barkStrip{left:50%;translate:-50% 0;bottom:auto;top:calc(var(--top) + 124px);width:min(92vw,360px)}
+.mobile #barkStrip.under-boss{top:calc(var(--top) + 250px)}
+@media (max-width:590px){#bountyHud{left:auto;right:var(--right);top:calc(var(--top) + 100px)}.mobile #barkStrip{top:calc(var(--top) + 190px)}.mobile #barkStrip.under-boss{top:calc(var(--top) + 250px)}}
+@media (max-height:520px) and (orientation:landscape){.mobile #barkStrip{top:calc(var(--top) + 44px);width:min(42vw,350px);font-size:.82em}.mobile #barkStrip.under-boss{top:calc(var(--top) + 104px)}#bountyHud{left:auto;right:calc(var(--right) + 140px);top:var(--top)}}
+@media(prefers-reduced-motion:reduce){#barkStrip.in{animation:none}}
+
+/* tavern: six tabs wrap into two rows */
+.tavern-tabs{grid-template-columns:repeat(3,1fr)}
+.tavern-tab{font-size:13px;padding:6px 4px;line-height:1.15}
+.ai-dialog{display:flex;gap:10px;align-items:flex-start;background:#0c101c;border:2px solid #6b5842;box-shadow:inset 0 0 0 2px #1b2236;padding:8px 10px;text-align:left;margin-bottom:8px}
+.ai-dialog-portrait{flex:0 0 40px;height:40px;background:#0b0f1f;border:1px solid #292c38}
+.ai-dialog-portrait:empty{display:none}
+.ai-dialog-portrait canvas{width:100%;height:100%;image-rendering:pixelated}
+.ai-dialog-body{min-width:0;flex:1}
+.ai-dialog-body strong{display:block;font-size:13px;color:var(--gold);letter-spacing:.04em;text-transform:uppercase}
+.ai-dialog-body p{margin:.2em 0 0;font-size:15px;line-height:1.35;color:var(--pale);overflow-wrap:anywhere;min-height:2.7em}
+.ai-btn{min-height:36px;padding:6px 12px;font-size:14px;margin:2px 0 6px}
+.ai-who{display:flex;gap:6px;margin:4px 0 6px}
+.ai-who-btn{flex:1;min-height:32px;padding:4px 6px;font-size:13px;color:#b8ab95;background:#111624;border:2px solid #4e4034}
+.ai-who-btn.active{color:var(--gold);border-color:#dfa756;background:#202a42}
+.ai-who-btn:disabled{opacity:.4}
+.ai-ask{display:flex;gap:6px;align-items:stretch}
+.ai-ask .ai-btn{margin:0;flex:0 0 auto}
+.ai-input{flex:1;min-width:0;font:inherit;font-size:15px;padding:6px 8px;color:var(--pale);background:#090c18;border:2px solid #6b5842;border-radius:0;outline:none}
+.ai-input:focus{border-color:var(--gold)}
+.ai-input::placeholder{color:#7d7360}
+.ai-choices{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.ai-choice{text-align:left;min-height:38px;padding:6px 10px;font-size:14px;white-space:normal}
+.ai-choice.right{border-color:#96ffa5;color:#96ffa5}
+.ai-choice.wrong{border-color:#ff7a6a;color:#ff7a6a}
+.ai-reward{display:block;font-size:13px;color:#96ffa5;margin:4px 0}
+.ai-where{display:block;font-size:13px;color:#b8ab95}
+.ai-lore{display:block;font-size:12.5px;color:#c9a0ff;font-style:italic;margin-top:2px}
+.ai-bounty{background:#0c101c;border:2px solid #6b5842;padding:8px 10px;text-align:left;margin-bottom:8px}
+.ai-bounty.done{border-color:#96ffa5}
+.ai-bounty strong{display:block;color:var(--gold);font-size:15px}
+.ai-bounty p{margin:.25em 0;font-size:14px;color:var(--pale);line-height:1.35}
+.ai-source{display:none}
+@media (max-width:590px){.ai-dialog-body p{font-size:14px}.ai-ask{flex-wrap:wrap}.ai-ask .ai-btn{width:100%}.tavern-tab{font-size:12.5px}}
+
+/* ---------- mod7: unobtrusive text strips (never cover the centre playfield or touch controls) ---------- */
+/* One slim, translucent strip per message, pass-through touches, max 2 lines. */
+#barkStrip{background:rgba(10,12,22,.72);border-width:1px;box-shadow:0 0 0 1px #09081299;padding:.22em .55em .28em;gap:.45em;line-height:1.2;font-size:.8em;pointer-events:none}
+#barkStrip[data-kind=relic]{box-shadow:0 0 0 1px #09081299,0 0 8px #c9a0ff44}
+#barkPortrait{flex:0 0 26px;height:26px;border-width:1px}
+#barkWho{display:inline;font-size:.78em;margin-right:.45em}
+#barkText{display:inline;margin:0}
+.bark-body{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2}
+/* desktop: top-centre, just under the kills/chests pill */
+#barkStrip{left:50%;translate:-50% 0;bottom:auto;top:calc(var(--top) + 56px);width:min(560px,46vw)}
+#barkStrip.under-boss{top:calc(var(--top) + 128px)}
+/* phones: portrait, just under the kills/chests pill (and buff chips row) */
+.mobile #barkStrip{top:calc(var(--top) + 168px);width:min(94vw,380px);font-size:14px}
+.mobile #barkStrip.under-boss{top:calc(var(--top) + 236px)}
+@media (max-width:590px){.mobile #barkStrip{top:calc(var(--top) + 168px)}.mobile #barkStrip.under-boss{top:calc(var(--top) + 236px)}}
+/* phones: landscape, a slim single-row strip along the bottom edge between the joystick and the attack button */
+@media (max-height:520px) and (orientation:landscape){
+  .mobile #barkStrip{top:auto;bottom:var(--bottom);left:50%;width:min(52vw,460px);font-size:13px;padding:.16em .5em .2em}
+  .mobile #barkStrip.under-boss{top:auto;bottom:var(--bottom)}
+  .mobile #barkStrip #barkPortrait{flex-basis:22px;height:22px}
+  /* banner moves up beside the strip's lane: keep it just above the strip */
+  .mobile #banner{bottom:calc(var(--bottom) + 50px)}
+}
+/* mod7: separate speaker/relic name from the line */
+#barkWho:not(:empty)::after{content:" \00b7";opacity:.8}
+
+/* 5e Difficulty, Special Attacks, Roll Pill, Conditions & Perception Sensory Strip */
+#diffPicker{display:flex;flex-direction:column;align-items:center;gap:5px;margin:0 0 10px}
+.diff-pills{display:flex;gap:6px}
+.diff-pill{background:#121728d9;color:#cbd5e1;border:1px solid #4d5a7a;border-radius:4px;padding:4px 10px;font:700 11px/1.2 monospace;cursor:pointer;letter-spacing:.4px}
+.diff-pill.active{background:#3a2a14;color:#ffe179;border-color:#ffd166;box-shadow:0 0 8px #ffd16644}
+.diff-desc{color:#b8c4db;font-size:11px;text-align:center;max-width:300px;text-shadow:0 1px 2px #000}
+.diff-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:3px;font:700 10px/1.3 monospace;background:#1a2236cc;border:1px solid #64748b;color:#e2e8f0;text-transform:uppercase}
+.diff-badge[data-diff="story"]{border-color:#6ee7b7;color:#a7f3d0}
+.diff-badge[data-diff="planar"]{border-color:#f87171;color:#fecaca}
+.char-btn{pointer-events:auto;background:#1c2338d9;color:#ffe179;border:1px solid #b58c3c;border-radius:4px;padding:2px 7px;font:700 11px/1.2 monospace;cursor:pointer}
+.char-btn.has-picks{background:#4d3410;border-color:#ffd166;color:#fff7cc;box-shadow:0 0 10px #ffd16688;animation:pulse5e 1.3s ease-in-out infinite}
+@keyframes pulse5e{0%,100%{box-shadow:0 0 6px #ffd16666}50%{box-shadow:0 0 14px #ffd166cc}}
+#condChips{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.cond-chip{background:#0d111ecc;border:1px solid #fff;border-radius:3px;padding:1px 5px;font:700 10px/1.2 monospace}
+.roll-pill{position:absolute;top:52px;left:50%;transform:translateX(-50%);z-index:6;background:#0d1222e6;border:1px solid #72f3ff;color:#e6f7ff;border-radius:14px;padding:3px 12px;font:700 11px/1.3 monospace;pointer-events:none;white-space:nowrap;box-shadow:0 2px 10px #0009}
+.roll-pill.ok{border-color:#74ec9a;color:#c9ffd9}
+.roll-pill.fail{border-color:#f87171;color:#ffd2d2}
+.roll-pill.nat20{border-color:#ffd166;color:#fff3a1}
+#specBar{position:absolute;right:14px;bottom:108px;z-index:6;display:flex;gap:7px;pointer-events:auto}
+#game.mobile #specBar{right:72px;bottom:124px;gap:5px}
+#game.mobile .spec-btn{width:46px;height:36px;font-size:9px}
+#game.mobile .roll-pill{top:136px;font-size:10px;padding:2px 10px}
+.spec-btn{position:relative;width:54px;height:44px;border-radius:8px;background:#111728d9;border:1.5px solid var(--ac,#ffd166);color:#f8fafc;font:700 10px/1.1 monospace;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px}
+.spec-btn kbd{font-size:9px;opacity:.7;background:none;border:none;padding:0;color:#cbd5e1}
+.spec-btn.cooling{opacity:.48;filter:grayscale(.45)}
+.spec-btn .spec-cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 12px monospace;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+#barkStrip.sense{border-color:#5ce1e6;background:linear-gradient(180deg,#0c1f24ee,#071319f2)}
+#barkStrip.sense #barkWho{color:#74ec9a}
+#barkStrip.boss{border-color:#ffd166;background:linear-gradient(180deg,#241118ee,#12090ef2)}
+.rpg-head{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;padding:6px 8px;background:#0e1322;border:1px solid #35415e;border-radius:5px}
+.rpg-head strong{color:#ffe179;font-size:13px}
+.rpg-head small{color:#b8c4db;font-size:11px;font-family:monospace}
+.rpg-list .tavern-row.locked{opacity:.62}
+.rpg-comp-hdr{margin:8px 0 3px;font:700 11px/1.3 monospace;color:#72f3ff;border-bottom:1px solid #25314a;padding-bottom:2px}

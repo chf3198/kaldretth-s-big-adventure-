@@ -1,0 +1,514 @@
+{
+  "id": "26-dead-nations-2",
+  "order": 26,
+  "region": "DEAD NATIONS · COURT",
+  "title": "Dead Nations: Quiet Prince's Court",
+  "subtitle": "Sir Kaldriss's duelists and skeletal knights",
+  "introText": "In the Quiet Prince's court, Sir Kaldriss and his skeletal knights test all who seek the Prince's favor.",
+  "winTitle": "Court honored",
+  "winStory": "The Quiet Prince asks for a crystalline heart from an ancient tomb full of guardians.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 310,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 552,
+    "y": 416,
+    "kind": "camp",
+    "label": "Quiet Prince's Guest Camp"
+  },
+  "tavern": {
+    "id": "quiet-prince-camp",
+    "name": "Quiet Prince's Guest Camp",
+    "kind": "camp",
+    "keeper": "Quiet Prince's Steward",
+    "flavor": "A guest camp in the Prince's court, silent but strangely courteous.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
+      "planar_ward",
+      "whetstone",
+      "thorne_manual",
+      "cog_manual",
+      "ocosc_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "deadnations",
+    "wallStyle": "necropolis",
+    "bgColor": "#060c0c",
+    "ambientTint": "#04202a50",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#5e6b69",
+    "wallTop": "#7b8781",
+    "wallTrim": "#b9c5b7",
+    "lanternColor": "#3ee0c8",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 176,
+      "y": 304
+    },
+    "layout": "Funerary Courtyards",
+    "walls": [
+      [
+        96,
+        330,
+        620,
+        370
+      ],
+      [
+        760,
+        330,
+        1440,
+        370
+      ],
+      [
+        96,
+        654,
+        680,
+        694
+      ],
+      [
+        820,
+        654,
+        1440,
+        694
+      ]
+    ],
+    "circles": [
+      {
+        "x": 240,
+        "y": 230,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 480,
+        "y": 230,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 720,
+        "y": 230,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 960,
+        "y": 230,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 1200,
+        "y": 230,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 300,
+        "y": 512,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 560,
+        "y": 512,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 820,
+        "y": 512,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 1080,
+        "y": 512,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 1300,
+        "y": 512,
+        "rx": 40,
+        "ry": 16,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 240,
+        "y": 780,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 480,
+        "y": 780,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 740,
+        "y": 780,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 1000,
+        "y": 780,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 1240,
+        "y": 780,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "bone",
+      "name": "Skeletal Knight",
+      "hp": 7,
+      "x": 600,
+      "y": 288
+    },
+    {
+      "type": "bone",
+      "name": "Skeletal Knight",
+      "hp": 7,
+      "x": 632,
+      "y": 552
+    },
+    {
+      "type": "bone",
+      "name": "Skeletal Knight",
+      "hp": 7,
+      "x": 792,
+      "y": 608
+    },
+    {
+      "type": "dustman",
+      "name": "Sir Kaldriss's Duelist",
+      "hp": 6,
+      "x": 1072,
+      "y": 200
+    },
+    {
+      "type": "dustman",
+      "name": "Sir Kaldriss's Duelist",
+      "hp": 6,
+      "x": 600,
+      "y": 800
+    },
+    {
+      "type": "shadow",
+      "name": "Court Wraith",
+      "x": 944,
+      "y": 840
+    },
+    {
+      "type": "bone",
+      "name": "Sir Kaldriss",
+      "hp": 10,
+      "xp": 100,
+      "power": 3,
+      "x": 296,
+      "y": 840
+    },
+    {
+      "type": "fiend",
+      "x": 1232,
+      "y": 824
+    },
+    {
+      "type": "bone",
+      "x": 1400,
+      "y": 760
+    }
+  ],
+  "chests": [
+    {
+      "x": 536,
+      "y": 616,
+      "gold": 40,
+      "xp": 28,
+      "trinket": "nation_relic"
+    },
+    {
+      "x": 136,
+      "y": 840,
+      "gold": 42,
+      "xp": 28,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 1144,
+      "y": 424,
+      "gold": 44,
+      "xp": 28,
+      "trinket": "nation_relic"
+    },
+    {
+      "x": 312,
+      "y": 600,
+      "gold": 46,
+      "xp": 28,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 504,
+      "y": 176,
+      "gold": 48,
+      "xp": 28,
+      "trinket": "nation_relic"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 648,
+      "y": 376
+    },
+    {
+      "x": 768,
+      "y": 432
+    },
+    {
+      "x": 1152,
+      "y": 280
+    },
+    {
+      "x": 1384,
+      "y": 184,
+      "item": "ward"
+    }
+  ],
+  "biome": "deadnations",
+  "zones": [
+    {
+      "t": "rug",
+      "r": [
+        96,
+        226,
+        1440,
+        262
+      ],
+      "color": "#1f4a4a",
+      "trim": "#9fb0a0"
+    },
+    {
+      "t": "inlay",
+      "x": 690,
+      "y": 350,
+      "r": 40,
+      "color": "#3ee0c8",
+      "squash": 0.7
+    },
+    {
+      "t": "inlay",
+      "x": 750,
+      "y": 674,
+      "r": 40,
+      "color": "#3ee0c8",
+      "squash": 0.7
+    }
+  ],
+  "props": [
+    {
+      "t": "soul_brazier",
+      "x": 983,
+      "y": 296
+    },
+    {
+      "t": "soul_brazier",
+      "x": 1418,
+      "y": 392
+    },
+    {
+      "t": "soul_brazier",
+      "x": 1284,
+      "y": 152
+    },
+    {
+      "t": "soul_brazier",
+      "x": 130,
+      "y": 560
+    },
+    {
+      "t": "soul_brazier",
+      "x": 1200,
+      "y": 720
+    },
+    {
+      "t": "bones",
+      "x": 754,
+      "y": 744
+    },
+    {
+      "t": "bones",
+      "x": 1293,
+      "y": 576
+    },
+    {
+      "t": "bones",
+      "x": 807,
+      "y": 248
+    },
+    {
+      "t": "bones",
+      "x": 711,
+      "y": 848
+    },
+    {
+      "t": "bones",
+      "x": 180,
+      "y": 832
+    },
+    {
+      "t": "bones",
+      "x": 321,
+      "y": 264
+    },
+    {
+      "t": "bones",
+      "x": 249,
+      "y": 488
+    },
+    {
+      "t": "candles",
+      "x": 1033,
+      "y": 720
+    },
+    {
+      "t": "candles",
+      "x": 978,
+      "y": 168
+    },
+    {
+      "t": "candles",
+      "x": 428,
+      "y": 296
+    },
+    {
+      "t": "candles",
+      "x": 452,
+      "y": 392
+    },
+    {
+      "t": "banner",
+      "x": 346,
+      "y": 160,
+      "color": "#2f6e6a"
+    },
+    {
+      "t": "banner",
+      "x": 1384,
+      "y": 600,
+      "color": "#2f6e6a"
+    },
+    {
+      "t": "banner",
+      "x": 896,
+      "y": 632,
+      "color": "#2f6e6a"
+    },
+    {
+      "t": "banner",
+      "x": 138,
+      "y": 400,
+      "color": "#2f6e6a"
+    },
+    {
+      "t": "urn",
+      "x": 693,
+      "y": 168
+    },
+    {
+      "t": "urn",
+      "x": 219,
+      "y": 168
+    },
+    {
+      "t": "urn",
+      "x": 434,
+      "y": 632
+    },
+    {
+      "t": "crack",
+      "x": 1134,
+      "y": 568
+    },
+    {
+      "t": "crack",
+      "x": 362,
+      "y": 728
+    },
+    {
+      "t": "crack",
+      "x": 143,
+      "y": 464
+    },
+    {
+      "t": "crack",
+      "x": 317,
+      "y": 416
+    },
+    {
+      "t": "crack",
+      "x": 861,
+      "y": 408
+    },
+    {
+      "t": "crack",
+      "x": 1165,
+      "y": 488
+    },
+    {
+      "t": "crack",
+      "x": 1257,
+      "y": 200
+    }
+  ],
+  "atmosphere": {
+    "kind": "wisps",
+    "color": "#7fe8ff",
+    "count": 55
+  }
+}

@@ -1,0 +1,656 @@
+{
+  "id": "06-belgroth-tombs-2",
+  "order": 6,
+  "region": "SIGIL · CATACOMBS",
+  "title": "Belgroth Tombs: The Portal Archway",
+  "subtitle": "A shadow demon claws at the dark door",
+  "introText": "A shadow demon claws at the portal archway. The Quiet Prince of the Dead Nation warns against Undersigil — but says Kaldreth may be of use to his people. A campaign boss waits here.",
+  "winTitle": "Necromancer of Gristral defeated",
+  "winStory": "The shadow demon dissolves. Emeril's dream returns: find Mother Husk, deep beneath Sigil.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 200,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 464,
+    "y": 768,
+    "kind": "camp",
+    "label": "Archway Watch Camp"
+  },
+  "tavern": {
+    "id": "archway-watch-camp",
+    "name": "Archway Watch Camp",
+    "kind": "camp",
+    "keeper": "Dustman Watcher",
+    "flavor": "A small camp beside the portal archway, watched by a silent Dustman.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "planar_ward",
+      "kaedryn_manual",
+      "dargath_manual",
+      "cog_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "tombs",
+    "wallStyle": "crypt",
+    "bgColor": "#0a0a0c",
+    "ambientTint": "#0a0e1a40",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#5d5a51",
+    "wallTop": "#6e6a5d",
+    "wallTrim": "#948d78",
+    "lanternColor": "#ffa04a",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 176,
+      "y": 512
+    },
+    "layout": "Ossuary Ring and Necromancer Dais",
+    "walls": [
+      [
+        96,
+        128,
+        420,
+        300
+      ],
+      [
+        96,
+        724,
+        420,
+        896
+      ],
+      [
+        1116,
+        128,
+        1440,
+        300
+      ],
+      [
+        1116,
+        724,
+        1440,
+        896
+      ],
+      [
+        330,
+        300,
+        380,
+        430
+      ],
+      [
+        330,
+        594,
+        380,
+        724
+      ],
+      [
+        1116,
+        300,
+        1156,
+        484
+      ],
+      [
+        1116,
+        540,
+        1156,
+        724
+      ]
+    ],
+    "circles": [
+      {
+        "x": 916,
+        "y": 649,
+        "rx": 40,
+        "ry": 17,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 769,
+        "y": 682,
+        "rx": 40,
+        "ry": 17,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 622,
+        "y": 650,
+        "rx": 40,
+        "ry": 17,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 531,
+        "y": 565,
+        "rx": 40,
+        "ry": 17,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 620,
+        "y": 375,
+        "rx": 40,
+        "ry": 17,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 767,
+        "y": 342,
+        "rx": 40,
+        "ry": 17,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 914,
+        "y": 374,
+        "rx": 40,
+        "ry": 17,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 1005,
+        "y": 459,
+        "rx": 40,
+        "ry": 17,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 1400,
+        "y": 512,
+        "rx": 22,
+        "ry": 16,
+        "kind": "altar"
+      },
+      {
+        "x": 560,
+        "y": 512,
+        "rx": 16,
+        "ry": 10,
+        "kind": "pillar"
+      },
+      {
+        "x": 976,
+        "y": 512,
+        "rx": 16,
+        "ry": 10,
+        "kind": "pillar"
+      },
+      {
+        "x": 470,
+        "y": 330,
+        "rx": 16,
+        "ry": 10,
+        "kind": "statue"
+      },
+      {
+        "x": 470,
+        "y": 694,
+        "rx": 16,
+        "ry": 10,
+        "kind": "statue"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "shadow",
+      "x": 600,
+      "y": 488
+    },
+    {
+      "type": "shadow",
+      "x": 600,
+      "y": 600
+    },
+    {
+      "type": "vargouille",
+      "x": 720,
+      "y": 440
+    },
+    {
+      "type": "vargouille",
+      "x": 816,
+      "y": 384
+    },
+    {
+      "type": "fiend",
+      "name": "Shadow Demon",
+      "hp": 8,
+      "xp": 70,
+      "power": 3,
+      "x": 680,
+      "y": 744
+    },
+    {
+      "type": "cultist",
+      "name": "Gristral's Cultist",
+      "x": 1000,
+      "y": 608
+    },
+    {
+      "type": "shadow",
+      "x": 1096,
+      "y": 344
+    },
+    {
+      "type": "vargouille",
+      "x": 1072,
+      "y": 856
+    },
+    {
+      "type": "fiend",
+      "x": 1376,
+      "y": 360
+    }
+  ],
+  "chests": [
+    {
+      "x": 1048,
+      "y": 504,
+      "gold": 20,
+      "xp": 18,
+      "trinket": "tomb_seal"
+    },
+    {
+      "x": 1080,
+      "y": 168,
+      "gold": 22,
+      "xp": 18,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 648,
+      "y": 176,
+      "gold": 24,
+      "xp": 18,
+      "trinket": "tomb_seal"
+    },
+    {
+      "x": 424,
+      "y": 408,
+      "gold": 26,
+      "xp": 18,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 1208,
+      "y": 328,
+      "gold": 28,
+      "xp": 18,
+      "trinket": "tomb_seal"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 424,
+      "y": 608
+    },
+    {
+      "x": 792,
+      "y": 624
+    },
+    {
+      "x": 968,
+      "y": 416
+    },
+    {
+      "x": 1168,
+      "y": 672,
+      "item": "haste"
+    }
+  ],
+  "isBossMap": true,
+  "cutscene": {
+    "title": "The Necromancer of Gristral",
+    "subtitle": "Belgroth Tombs: The Portal Archway",
+    "source": "Journal, Mar 5 and Mar 19: Emeril's dream",
+    "backdrop": {
+      "top": "#16301f",
+      "bottom": "#050a07",
+      "accent": "#7fff8a"
+    },
+    "lines": [
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "Mar 5. Kaldreth, last mortal of Navarith, is shoved through a portal into Sigil. Gristral's necromancer attacks with his undead warriors."
+      },
+      {
+        "speaker": "Necromancer of Gristral",
+        "who": "boss",
+        "text": "I know you, Kaldreth. My master wants you back in Navarith, walking or carried."
+      },
+      {
+        "speaker": "Kaldreth",
+        "who": "party",
+        "text": "Emeril warned me: Gristral cannot send too many at once. Let us see what he sent."
+      }
+    ]
+  },
+  "boss": {
+    "id": "necromancer",
+    "name": "Necromancer of Gristral",
+    "title": "Death-Priest of the Last Mortal Hunt",
+    "hp": 38,
+    "speed": 44,
+    "power": 3,
+    "r": 24,
+    "color": "#7fff8a",
+    "keep": 160,
+    "xp": 260,
+    "worth": 100,
+    "phases": [
+      {
+        "from": 1,
+        "attacks": [
+          {
+            "kind": "volley",
+            "count": 3
+          },
+          {
+            "kind": "pool",
+            "count": 2,
+            "radius": 42,
+            "color": "#6aff8a"
+          },
+          {
+            "kind": "volley",
+            "count": 4,
+            "spread": 0.8
+          }
+        ]
+      },
+      {
+        "from": 0.5,
+        "banner": "Gristral's power surges through the tomb!",
+        "speedMult": 1.2,
+        "summon": {
+          "type": "bone",
+          "name": "Undead Warrior",
+          "count": 2,
+          "hp": 4,
+          "say": "Rise!"
+        },
+        "attacks": [
+          {
+            "kind": "nova",
+            "count": 10
+          },
+          {
+            "kind": "volley",
+            "count": 5,
+            "spread": 0.9
+          },
+          {
+            "kind": "pool",
+            "count": 3,
+            "radius": 40,
+            "color": "#6aff8a"
+          },
+          {
+            "kind": "summon",
+            "type": "bone",
+            "name": "Undead Warrior",
+            "count": 2,
+            "hp": 4
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "coins": 80,
+      "xp": 180,
+      "items": {
+        "haste": 1,
+        "might": 1
+      },
+      "trinket": "tomb_seal"
+    },
+    "x": 1290,
+    "y": 512
+  },
+  "biome": "tombs",
+  "zones": [
+    {
+      "t": "rug",
+      "r": [
+        1180,
+        424,
+        1440,
+        600
+      ],
+      "color": "#2a2036",
+      "trim": "#8a7a58"
+    },
+    {
+      "t": "rug",
+      "r": [
+        380,
+        488,
+        1180,
+        536
+      ],
+      "color": "#3a2630",
+      "trim": "#8a7a58"
+    }
+  ],
+  "props": [
+    {
+      "t": "moss",
+      "x": 124,
+      "y": 400
+    },
+    {
+      "t": "moss",
+      "x": 978,
+      "y": 160
+    },
+    {
+      "t": "moss",
+      "x": 466,
+      "y": 264
+    },
+    {
+      "t": "moss",
+      "x": 823,
+      "y": 152
+    },
+    {
+      "t": "moss",
+      "x": 151,
+      "y": 696
+    },
+    {
+      "t": "moss",
+      "x": 779,
+      "y": 872
+    },
+    {
+      "t": "moss",
+      "x": 1398,
+      "y": 664
+    },
+    {
+      "t": "moss",
+      "x": 230,
+      "y": 328
+    },
+    {
+      "t": "brazier",
+      "x": 270,
+      "y": 688
+    },
+    {
+      "t": "brazier",
+      "x": 1096,
+      "y": 768
+    },
+    {
+      "t": "brazier",
+      "x": 1271,
+      "y": 704
+    },
+    {
+      "t": "brazier",
+      "x": 1417,
+      "y": 560
+    },
+    {
+      "t": "brazier",
+      "x": 561,
+      "y": 152
+    },
+    {
+      "t": "skulls",
+      "x": 555,
+      "y": 872
+    },
+    {
+      "t": "skulls",
+      "x": 1419,
+      "y": 456
+    },
+    {
+      "t": "skulls",
+      "x": 896,
+      "y": 872
+    },
+    {
+      "t": "skulls",
+      "x": 461,
+      "y": 152
+    },
+    {
+      "t": "skulls",
+      "x": 305,
+      "y": 384
+    },
+    {
+      "t": "bones",
+      "x": 436,
+      "y": 336
+    },
+    {
+      "t": "bones",
+      "x": 1196,
+      "y": 400
+    },
+    {
+      "t": "bones",
+      "x": 1225,
+      "y": 440
+    },
+    {
+      "t": "bones",
+      "x": 1049,
+      "y": 552
+    },
+    {
+      "t": "crack",
+      "x": 530,
+      "y": 368
+    },
+    {
+      "t": "crack",
+      "x": 182,
+      "y": 424
+    },
+    {
+      "t": "crack",
+      "x": 1151,
+      "y": 336
+    },
+    {
+      "t": "crack",
+      "x": 1014,
+      "y": 712
+    },
+    {
+      "t": "crack",
+      "x": 652,
+      "y": 424
+    },
+    {
+      "t": "crack",
+      "x": 469,
+      "y": 384
+    },
+    {
+      "t": "crack",
+      "x": 742,
+      "y": 512
+    },
+    {
+      "t": "crack",
+      "x": 879,
+      "y": 320
+    },
+    {
+      "t": "crack",
+      "x": 1081,
+      "y": 608
+    },
+    {
+      "t": "candles",
+      "x": 123,
+      "y": 608
+    },
+    {
+      "t": "candles",
+      "x": 654,
+      "y": 872
+    },
+    {
+      "t": "candles",
+      "x": 459,
+      "y": 864
+    },
+    {
+      "t": "candles",
+      "x": 397,
+      "y": 696
+    }
+  ],
+  "atmosphere": {
+    "kind": "dust",
+    "color": "#cfc8b0",
+    "count": 70
+  },
+  "sightDoors": [
+    {
+      "id": "belgroth2-sanctum-door",
+      "name": "Necromancer's Vault Door",
+      "x": 1116,
+      "y": 484,
+      "w": 40,
+      "h": 56,
+      "orientation": "vertical",
+      "room": {
+        "x": 1156,
+        "y": 300,
+        "w": 284,
+        "h": 424
+      },
+      "dc": 12,
+      "clueTarget": "incense, cold dread, and the Necromancer's sanctum"
+    }
+  ]
+}

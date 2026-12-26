@@ -1,0 +1,608 @@
+{
+  "id": "10-rag-pickers-2",
+  "order": 10,
+  "region": "SIGIL · RAG PICKER'S SQUARE",
+  "title": "Rag Picker's Square: The Warehouse",
+  "subtitle": "The warehouse ooze and Talvert Marm's ambush",
+  "introText": "Inside the Rag Picker's warehouse a great ooze waits — and Talvert Marm's ambush is close behind. A campaign boss waits here.",
+  "winTitle": "The Warehouse Ooze defeated",
+  "winStory": "Talvert Marm falls, claiming Sergeant Nameth was in on it. The Harmonium bounty is paid.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 200,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 608,
+    "y": 248,
+    "kind": "tavern",
+    "label": "Talok's Bits and Bobs"
+  },
+  "tavern": {
+    "id": "taloks-bits",
+    "name": "Talok's Bits and Bobs",
+    "kind": "tavern",
+    "keeper": "Talok",
+    "flavor": "Talok's Needs and Things: oddments, charms and salvage stacked to the rafters.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
+      "whetstone",
+      "planar_ward",
+      "kaedryn_manual",
+      "ocosc_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "ragpickers",
+    "wallStyle": "shanty",
+    "bgColor": "#0b0806",
+    "ambientTint": "#120c0640",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#4c3b2a",
+    "wallTop": "#7e5c3a",
+    "wallTrim": "#b39d6c",
+    "lanternColor": "#ffb347",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 200,
+      "y": 512
+    },
+    "layout": "Warehouse Yard",
+    "walls": [
+      [
+        520,
+        300,
+        1000,
+        640
+      ],
+      [
+        150,
+        200,
+        320,
+        330,
+        "junk"
+      ],
+      [
+        150,
+        700,
+        320,
+        830,
+        "junk"
+      ],
+      [
+        1150,
+        170,
+        1300,
+        290,
+        "junk"
+      ],
+      [
+        1150,
+        730,
+        1300,
+        850,
+        "junk"
+      ],
+      [
+        560,
+        140,
+        880,
+        200,
+        "junk"
+      ],
+      [
+        560,
+        740,
+        880,
+        800,
+        "junk"
+      ],
+      [
+        96,
+        128,
+        150,
+        200
+      ],
+      [
+        1340,
+        128,
+        1440,
+        180
+      ],
+      [
+        1340,
+        850,
+        1440,
+        896
+      ],
+      [
+        1100,
+        330,
+        1150,
+        380,
+        "vine"
+      ]
+    ],
+    "circles": [
+      {
+        "x": 420,
+        "y": 380,
+        "rx": 30,
+        "ry": 18,
+        "kind": "junkheap"
+      },
+      {
+        "x": 1080,
+        "y": 400,
+        "rx": 30,
+        "ry": 18,
+        "kind": "junkheap"
+      },
+      {
+        "x": 420,
+        "y": 660,
+        "rx": 30,
+        "ry": 16,
+        "kind": "shanty"
+      },
+      {
+        "x": 1100,
+        "y": 670,
+        "rx": 30,
+        "ry": 16,
+        "kind": "shanty"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "ooze",
+      "x": 480,
+      "y": 552
+    },
+    {
+      "type": "tough",
+      "name": "Talvert's Ambusher",
+      "x": 488,
+      "y": 720
+    },
+    {
+      "type": "tough",
+      "name": "Talvert's Ambusher",
+      "x": 504,
+      "y": 832
+    },
+    {
+      "type": "cultist",
+      "name": "Talvert Marm",
+      "hp": 9,
+      "xp": 80,
+      "power": 3,
+      "x": 912,
+      "y": 800
+    },
+    {
+      "type": "rat",
+      "x": 1160,
+      "y": 632
+    },
+    {
+      "type": "imp",
+      "x": 1048,
+      "y": 592
+    },
+    {
+      "type": "tough",
+      "name": "Talvert's Ambusher",
+      "x": 1096,
+      "y": 856
+    },
+    {
+      "type": "ooze",
+      "x": 1192,
+      "y": 368
+    }
+  ],
+  "chests": [
+    {
+      "x": 408,
+      "y": 176,
+      "gold": 24,
+      "xp": 20,
+      "trinket": "moander_idol"
+    },
+    {
+      "x": 856,
+      "y": 272,
+      "gold": 26,
+      "xp": 20,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 1352,
+      "y": 816,
+      "gold": 28,
+      "xp": 20,
+      "trinket": "moander_idol"
+    },
+    {
+      "x": 480,
+      "y": 360,
+      "gold": 30,
+      "xp": 20,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 368,
+      "y": 744,
+      "gold": 32,
+      "xp": 20,
+      "trinket": "moander_idol"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 352,
+      "y": 616
+    },
+    {
+      "x": 704,
+      "y": 688
+    },
+    {
+      "x": 1080,
+      "y": 264
+    },
+    {
+      "x": 1344,
+      "y": 312,
+      "item": "might"
+    }
+  ],
+  "isBossMap": true,
+  "cutscene": {
+    "title": "The Warehouse Ooze",
+    "subtitle": "Rag Picker's Square: The Warehouse",
+    "source": "Journal, May 6 and May 21",
+    "backdrop": {
+      "top": "#1d3a1c",
+      "bottom": "#060b06",
+      "accent": "#7af08a"
+    },
+    "lines": [
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "May 6. The Priest of Moander traded the party information for Lennik's bundle, and handed over a bottle of green goo scooped from the warehouse monster."
+      },
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "May 21. Talvert Marm's ambush at the warehouse. Cog tried to repair the warehouse door. The ooze did not respect the repair."
+      },
+      {
+        "speaker": "Cog",
+        "who": "party",
+        "text": "Door repair: unsuccessful. Recommending violence."
+      }
+    ]
+  },
+  "boss": {
+    "id": "ooze",
+    "name": "The Warehouse Ooze",
+    "title": "Moander's Green Goo",
+    "hp": 46,
+    "speed": 34,
+    "power": 3,
+    "r": 30,
+    "color": "#7af08a",
+    "keep": 40,
+    "xp": 320,
+    "worth": 110,
+    "sprite": "boss_ooze",
+    "phases": [
+      {
+        "from": 1,
+        "keep": 40,
+        "attacks": [
+          {
+            "kind": "slam",
+            "radius": 96
+          },
+          {
+            "kind": "pool",
+            "count": 2,
+            "radius": 48,
+            "color": "#7af08a"
+          },
+          {
+            "kind": "slam",
+            "radius": 104,
+            "windup": 0.9
+          }
+        ]
+      },
+      {
+        "from": 0.5,
+        "banner": "The ooze splits and spits!",
+        "speedMult": 1.3,
+        "summon": {
+          "type": "ooze",
+          "name": "Ooze Spawn",
+          "count": 2,
+          "hp": 3,
+          "say": "It splits!"
+        },
+        "attacks": [
+          {
+            "kind": "slam",
+            "radius": 110
+          },
+          {
+            "kind": "pool",
+            "count": 3,
+            "radius": 50,
+            "color": "#7af08a"
+          },
+          {
+            "kind": "charge",
+            "len": 240
+          },
+          {
+            "kind": "summon",
+            "type": "ooze",
+            "name": "Ooze Spawn",
+            "count": 2,
+            "hp": 3
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "coins": 90,
+      "xp": 220,
+      "items": {
+        "haste": 1,
+        "might": 1,
+        "ward": 1
+      },
+      "trinket": "moander_idol"
+    },
+    "x": 1290,
+    "y": 512
+  },
+  "biome": "ragpickers",
+  "zones": [
+    {
+      "t": "road",
+      "r": [
+        96,
+        440,
+        520,
+        590
+      ],
+      "style": "plank"
+    },
+    {
+      "t": "road",
+      "r": [
+        1000,
+        440,
+        1440,
+        590
+      ],
+      "style": "plank"
+    },
+    {
+      "t": "road",
+      "r": [
+        400,
+        590,
+        1100,
+        720
+      ],
+      "style": "plank"
+    }
+  ],
+  "props": [
+    {
+      "t": "hanglamp",
+      "x": 914,
+      "y": 152
+    },
+    {
+      "t": "hanglamp",
+      "x": 134,
+      "y": 384
+    },
+    {
+      "t": "hanglamp",
+      "x": 570,
+      "y": 664
+    },
+    {
+      "t": "hanglamp",
+      "x": 296,
+      "y": 176
+    },
+    {
+      "t": "hanglamp",
+      "x": 255,
+      "y": 856
+    },
+    {
+      "t": "hanglamp",
+      "x": 1111,
+      "y": 160
+    },
+    {
+      "t": "hanglamp",
+      "x": 1353,
+      "y": 200
+    },
+    {
+      "t": "puddle",
+      "x": 1292,
+      "y": 384,
+      "color": "#3a2f22"
+    },
+    {
+      "t": "puddle",
+      "x": 958,
+      "y": 728,
+      "color": "#3a2f22"
+    },
+    {
+      "t": "puddle",
+      "x": 1050,
+      "y": 648,
+      "color": "#3a2f22"
+    },
+    {
+      "t": "puddle",
+      "x": 1372,
+      "y": 600,
+      "color": "#3a2f22"
+    },
+    {
+      "t": "puddle",
+      "x": 1054,
+      "y": 768,
+      "color": "#3a2f22"
+    },
+    {
+      "t": "puddle",
+      "x": 348,
+      "y": 160,
+      "color": "#3a2f22"
+    },
+    {
+      "t": "rubble",
+      "x": 1079,
+      "y": 464
+    },
+    {
+      "t": "rubble",
+      "x": 1160,
+      "y": 416
+    },
+    {
+      "t": "rubble",
+      "x": 121,
+      "y": 680
+    },
+    {
+      "t": "rubble",
+      "x": 970,
+      "y": 168
+    },
+    {
+      "t": "rubble",
+      "x": 396,
+      "y": 536
+    },
+    {
+      "t": "rubble",
+      "x": 149,
+      "y": 640
+    },
+    {
+      "t": "rubble",
+      "x": 1314,
+      "y": 680
+    },
+    {
+      "t": "barrel",
+      "x": 815,
+      "y": 688
+    },
+    {
+      "t": "barrel",
+      "x": 740,
+      "y": 872
+    },
+    {
+      "t": "barrel",
+      "x": 518,
+      "y": 152
+    },
+    {
+      "t": "barrel",
+      "x": 156,
+      "y": 872
+    },
+    {
+      "t": "crate",
+      "x": 125,
+      "y": 224
+    },
+    {
+      "t": "crate",
+      "x": 367,
+      "y": 872
+    },
+    {
+      "t": "crate",
+      "x": 1416,
+      "y": 688
+    },
+    {
+      "t": "crate",
+      "x": 1033,
+      "y": 376
+    },
+    {
+      "t": "vine",
+      "x": 637,
+      "y": 872
+    },
+    {
+      "t": "vine",
+      "x": 280,
+      "y": 360
+    },
+    {
+      "t": "vine",
+      "x": 956,
+      "y": 272
+    },
+    {
+      "t": "vine",
+      "x": 764,
+      "y": 256
+    },
+    {
+      "t": "bones",
+      "x": 1363,
+      "y": 760
+    },
+    {
+      "t": "bones",
+      "x": 1309,
+      "y": 568
+    }
+  ],
+  "atmosphere": {
+    "kind": "soot",
+    "color": "#3a3430",
+    "count": 80
+  }
+}

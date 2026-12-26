@@ -1,0 +1,625 @@
+{
+  "id": "24-trapped-bridge-2",
+  "order": 24,
+  "region": "DEAD NATIONS · GATE",
+  "title": "Gate of the Dead Nations",
+  "subtitle": "Threshold wraiths and bone archers",
+  "introText": "Through a door, the party finds the Dead Nations. Threshold wraiths and bone archers guard the gate. A campaign boss waits here.",
+  "winTitle": "The Invisible Stalker defeated",
+  "winStory": "A skeleton guard points north, toward the Quiet Prince.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 290,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 696,
+    "y": 512,
+    "kind": "camp",
+    "label": "Gatekeeper's Rest"
+  },
+  "tavern": {
+    "id": "gatekeeper-rest",
+    "name": "Gatekeeper's Rest",
+    "kind": "camp",
+    "keeper": "Skeleton Gatekeeper",
+    "flavor": "A polite skeleton keeps a small rest stop beside the gate.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
+      "planar_ward",
+      "whetstone",
+      "kaedryn_manual",
+      "cog_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "bridge",
+    "wallStyle": "parapet",
+    "bgColor": "#03040a",
+    "ambientTint": "#05061a58",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#3e4458",
+    "wallTop": "#6e7494",
+    "wallTrim": "#9097b8",
+    "lanternColor": "#ff8a2b",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 200,
+      "y": 512
+    },
+    "layout": "The Long Span and the Stalker's Landing",
+    "walls": [
+      [
+        96,
+        128,
+        1440,
+        152,
+        "chasm"
+      ],
+      [
+        1136,
+        152,
+        1440,
+        200,
+        "chasm"
+      ],
+      [
+        96,
+        152,
+        848,
+        248,
+        "chasm"
+      ],
+      [
+        1136,
+        200,
+        1264,
+        248,
+        "chasm"
+      ],
+      [
+        96,
+        248,
+        968,
+        296,
+        "chasm"
+      ],
+      [
+        336,
+        296,
+        968,
+        328,
+        "chasm"
+      ],
+      [
+        1016,
+        248,
+        1264,
+        328,
+        "chasm"
+      ],
+      [
+        1136,
+        328,
+        1264,
+        424,
+        "chasm"
+      ],
+      [
+        336,
+        328,
+        848,
+        456,
+        "chasm"
+      ],
+      [
+        336,
+        568,
+        848,
+        696,
+        "chasm"
+      ],
+      [
+        1136,
+        600,
+        1264,
+        696,
+        "chasm"
+      ],
+      [
+        336,
+        696,
+        968,
+        728,
+        "chasm"
+      ],
+      [
+        96,
+        728,
+        968,
+        776,
+        "chasm"
+      ],
+      [
+        1016,
+        696,
+        1264,
+        776,
+        "chasm"
+      ],
+      [
+        1136,
+        776,
+        1264,
+        824,
+        "chasm"
+      ],
+      [
+        96,
+        776,
+        848,
+        888,
+        "chasm"
+      ],
+      [
+        1136,
+        824,
+        1440,
+        888,
+        "chasm"
+      ],
+      [
+        96,
+        888,
+        1440,
+        896,
+        "chasm"
+      ],
+      [
+        1050,
+        360,
+        1100,
+        400,
+        "parapet"
+      ],
+      [
+        1050,
+        624,
+        1100,
+        664,
+        "parapet"
+      ]
+    ],
+    "circles": [
+      {
+        "x": 960,
+        "y": 440,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 960,
+        "y": 584,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 1340,
+        "y": 300,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 1340,
+        "y": 724,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "shadow",
+      "name": "Threshold Wraith",
+      "hp": 6,
+      "x": 528,
+      "y": 504
+    },
+    {
+      "type": "shadow",
+      "name": "Threshold Wraith",
+      "hp": 6,
+      "x": 824,
+      "y": 496
+    },
+    {
+      "type": "fiend",
+      "name": "Threshold Wraith",
+      "x": 944,
+      "y": 528
+    },
+    {
+      "type": "bone",
+      "name": "Bone Archer",
+      "style": "ranged",
+      "range": 200,
+      "x": 1080,
+      "y": 488
+    },
+    {
+      "type": "bone",
+      "name": "Bone Archer",
+      "style": "ranged",
+      "range": 200,
+      "x": 1008,
+      "y": 632
+    },
+    {
+      "type": "bone",
+      "name": "Bone Archer",
+      "style": "ranged",
+      "range": 200,
+      "x": 1000,
+      "y": 368
+    },
+    {
+      "type": "dustman",
+      "name": "Skeleton Guard",
+      "x": 1040,
+      "y": 200
+    },
+    {
+      "type": "shadow",
+      "name": "Threshold Wraith",
+      "x": 1296,
+      "y": 312
+    },
+    {
+      "type": "bone",
+      "x": 1392,
+      "y": 688
+    }
+  ],
+  "chests": [
+    {
+      "x": 1296,
+      "y": 760,
+      "gold": 38,
+      "xp": 27,
+      "trinket": "nation_relic"
+    },
+    {
+      "x": 1392,
+      "y": 256,
+      "gold": 40,
+      "xp": 27,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 880,
+      "y": 832,
+      "gold": 42,
+      "xp": 27,
+      "trinket": "nation_relic"
+    },
+    {
+      "x": 896,
+      "y": 200,
+      "gold": 44,
+      "xp": 27,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 1064,
+      "y": 856,
+      "gold": 46,
+      "xp": 27,
+      "trinket": "nation_relic"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 176,
+      "y": 336
+    },
+    {
+      "x": 888,
+      "y": 640
+    },
+    {
+      "x": 1152,
+      "y": 560
+    },
+    {
+      "x": 1416,
+      "y": 784,
+      "item": "haste"
+    }
+  ],
+  "isBossMap": true,
+  "cutscene": {
+    "title": "The Invisible Stalker",
+    "subtitle": "Gate of the Dead Nations",
+    "source": "Journal, Sep 2",
+    "backdrop": {
+      "top": "#143048",
+      "bottom": "#04080d",
+      "accent": "#8ff3ff"
+    },
+    "lines": [
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "Sep 2. Back through the stone-face portal, One of Many joins the party. A lightning-trapped bridge fries SecUnit on every step."
+      },
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "Something unseen stalks the span: an Invisible Stalker. One of Many finds the lever that shuts off the traps."
+      },
+      {
+        "speaker": "One of Many",
+        "who": "party",
+        "text": "We are many. We do not see it. But we feel the wind move."
+      }
+    ]
+  },
+  "boss": {
+    "id": "stalker",
+    "name": "The Invisible Stalker",
+    "title": "Hunter of the Lightning Bridge",
+    "hp": 64,
+    "speed": 76,
+    "power": 3,
+    "r": 24,
+    "color": "#8ff3ff",
+    "keep": 120,
+    "cloak": true,
+    "xp": 520,
+    "worth": 170,
+    "phases": [
+      {
+        "from": 1,
+        "attacks": [
+          {
+            "kind": "storm",
+            "count": 4,
+            "radius": 40,
+            "color": "#8ff3ff"
+          },
+          {
+            "kind": "blink"
+          },
+          {
+            "kind": "volley",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "from": 0.5,
+        "banner": "The bridge traps flare: lightning everywhere!",
+        "speedMult": 1.3,
+        "summon": {
+          "type": "shadow",
+          "name": "Wind Wraith",
+          "count": 2,
+          "hp": 3,
+          "say": "Wind wraiths!"
+        },
+        "attacks": [
+          {
+            "kind": "storm",
+            "count": 6,
+            "radius": 40,
+            "color": "#8ff3ff"
+          },
+          {
+            "kind": "blink",
+            "windup": 0.7
+          },
+          {
+            "kind": "nova",
+            "count": 12
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "coins": 140,
+      "xp": 380,
+      "items": {
+        "haste": 2,
+        "might": 1,
+        "ward": 1
+      },
+      "trinket": "nation_relic"
+    },
+    "x": 1340,
+    "y": 512
+  },
+  "biome": "bridge",
+  "zones": [
+    {
+      "t": "bridge",
+      "r": [
+        336,
+        456,
+        848,
+        568
+      ],
+      "dir": "h",
+      "style": "stone"
+    },
+    {
+      "t": "bridge",
+      "r": [
+        968,
+        248,
+        1016,
+        328
+      ],
+      "dir": "v",
+      "style": "stone"
+    },
+    {
+      "t": "bridge",
+      "r": [
+        1136,
+        424,
+        1264,
+        600
+      ],
+      "dir": "h",
+      "style": "stone"
+    },
+    {
+      "t": "bridge",
+      "r": [
+        968,
+        696,
+        1016,
+        776
+      ],
+      "dir": "v",
+      "style": "stone"
+    }
+  ],
+  "props": [
+    {
+      "t": "trapplate",
+      "x": 592,
+      "y": 512,
+      "s": 20
+    },
+    {
+      "t": "trapplate",
+      "x": 1200,
+      "y": 512,
+      "s": 16
+    },
+    {
+      "t": "torchpost",
+      "x": 893,
+      "y": 368
+    },
+    {
+      "t": "torchpost",
+      "x": 431,
+      "y": 480
+    },
+    {
+      "t": "torchpost",
+      "x": 311,
+      "y": 704
+    },
+    {
+      "t": "torchpost",
+      "x": 136,
+      "y": 696
+    },
+    {
+      "t": "torchpost",
+      "x": 119,
+      "y": 424
+    },
+    {
+      "t": "torchpost",
+      "x": 311,
+      "y": 408
+    },
+    {
+      "t": "rubble",
+      "x": 957,
+      "y": 472
+    },
+    {
+      "t": "rubble",
+      "x": 397,
+      "y": 536
+    },
+    {
+      "t": "rubble",
+      "x": 905,
+      "y": 464
+    },
+    {
+      "t": "rubble",
+      "x": 1084,
+      "y": 584
+    },
+    {
+      "t": "rubble",
+      "x": 1345,
+      "y": 616
+    },
+    {
+      "t": "crack",
+      "x": 294,
+      "y": 584
+    },
+    {
+      "t": "crack",
+      "x": 122,
+      "y": 488
+    },
+    {
+      "t": "crack",
+      "x": 1215,
+      "y": 520
+    },
+    {
+      "t": "crack",
+      "x": 193,
+      "y": 600
+    },
+    {
+      "t": "crack",
+      "x": 1341,
+      "y": 256
+    },
+    {
+      "t": "crack",
+      "x": 300,
+      "y": 512
+    },
+    {
+      "t": "crack",
+      "x": 128,
+      "y": 648
+    },
+    {
+      "t": "crack",
+      "x": 1009,
+      "y": 416
+    }
+  ],
+  "atmosphere": {
+    "kind": "mist",
+    "color": "#9fb4d8",
+    "count": 40
+  }
+}

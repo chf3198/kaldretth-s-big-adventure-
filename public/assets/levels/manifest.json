@@ -1,0 +1,814 @@
+{
+  "version": 3,
+  "title": "Kaldreth's Big Adventure",
+  "levelThresholds": [
+    0,
+    110,
+    250,
+    430,
+    650,
+    910,
+    1210,
+    1550,
+    1930,
+    2350,
+    2810,
+    3310,
+    3850,
+    4430,
+    5050,
+    5710,
+    6410,
+    7150,
+    7930,
+    8750
+  ],
+  "levels": [
+    {
+      "id": "01-hive-ward",
+      "order": 1,
+      "title": "The Hive Ward",
+      "file": "/assets/levels/01-hive-ward-1.json"
+    },
+    {
+      "id": "02-hive-ward-2",
+      "order": 2,
+      "title": "Hive Ward: The Old Well",
+      "file": "/assets/levels/02-hive-ward-2.json"
+    },
+    {
+      "id": "03-hive-ward-3",
+      "order": 3,
+      "title": "Hive Ward: Lantern Market",
+      "file": "/assets/levels/03-hive-ward-3.json"
+    },
+    {
+      "id": "04-hive-ward-4",
+      "order": 4,
+      "title": "Hive Ward: Dabus Conduits",
+      "file": "/assets/levels/04-hive-ward-4.json"
+    },
+    {
+      "id": "05-belgroth-tombs-1",
+      "order": 5,
+      "title": "Belgroth Tombs: Sealed Vaults",
+      "file": "/assets/levels/05-belgroth-tombs-1.json"
+    },
+    {
+      "id": "06-belgroth-tombs-2",
+      "order": 6,
+      "title": "Belgroth Tombs: The Portal Archway",
+      "file": "/assets/levels/06-belgroth-tombs-2.json"
+    },
+    {
+      "id": "07-mortuary-1",
+      "order": 7,
+      "title": "The Mortuary: Receiving Halls",
+      "file": "/assets/levels/07-mortuary-1.json"
+    },
+    {
+      "id": "08-mortuary-2",
+      "order": 8,
+      "title": "The Mortuary: Vesper's Ledger & Furnace",
+      "file": "/assets/levels/08-mortuary-2.json"
+    },
+    {
+      "id": "09-rag-pickers-1",
+      "order": 9,
+      "title": "Rag Picker's Square: Lennik's Trail",
+      "file": "/assets/levels/09-rag-pickers-1.json"
+    },
+    {
+      "id": "10-rag-pickers-2",
+      "order": 10,
+      "title": "Rag Picker's Square: The Warehouse",
+      "file": "/assets/levels/10-rag-pickers-2.json"
+    },
+    {
+      "id": "11-clerks-ward",
+      "order": 11,
+      "title": "Clerk's Ward: Broken Portal & Civic Lanes",
+      "file": "/assets/levels/11-clerks-ward.json"
+    },
+    {
+      "id": "12-sigil-sewers",
+      "order": 12,
+      "title": "Sigil Sewers: The Cleansifier",
+      "file": "/assets/levels/12-sigil-sewers.json"
+    },
+    {
+      "id": "13-buried-village-1",
+      "order": 13,
+      "title": "Buried Village: Sunken Lanes",
+      "file": "/assets/levels/13-buried-village-1.json"
+    },
+    {
+      "id": "14-buried-village-2",
+      "order": 14,
+      "title": "Buried Village: Granny's Quarter",
+      "file": "/assets/levels/14-buried-village-2.json"
+    },
+    {
+      "id": "15-githyanki-hideout-1",
+      "order": 15,
+      "title": "Githyanki Hideout: Astral Outpost",
+      "file": "/assets/levels/15-githyanki-hideout-1.json"
+    },
+    {
+      "id": "16-githyanki-hideout-2",
+      "order": 16,
+      "title": "Githyanki Hideout: Limbo Gate",
+      "file": "/assets/levels/16-githyanki-hideout-2.json"
+    },
+    {
+      "id": "17-undersigil-1",
+      "order": 17,
+      "title": "Undersigil: The Plea Statue",
+      "file": "/assets/levels/17-undersigil-1.json"
+    },
+    {
+      "id": "18-undersigil-2",
+      "order": 18,
+      "title": "Undersigil: Wererat Warren",
+      "file": "/assets/levels/18-undersigil-2.json"
+    },
+    {
+      "id": "19-undersigil-3",
+      "order": 19,
+      "title": "Undersigil: Two Great Stone Faces",
+      "file": "/assets/levels/19-undersigil-3.json"
+    },
+    {
+      "id": "20-undersigil-4",
+      "order": 20,
+      "title": "Undersigil: The Founder's Door",
+      "file": "/assets/levels/20-undersigil-4.json"
+    },
+    {
+      "id": "21-xorn-mine-1",
+      "order": 21,
+      "title": "Xorn Mine: Hacketh's Tunnels",
+      "file": "/assets/levels/21-xorn-mine-1.json"
+    },
+    {
+      "id": "22-xorn-mine-2",
+      "order": 22,
+      "title": "Xorn Mine: Silverite Veins",
+      "file": "/assets/levels/22-xorn-mine-2.json"
+    },
+    {
+      "id": "23-trapped-bridge-1",
+      "order": 23,
+      "title": "Undersigil Crossing: Lightning Bridge",
+      "file": "/assets/levels/23-trapped-bridge-1.json"
+    },
+    {
+      "id": "24-trapped-bridge-2",
+      "order": 24,
+      "title": "Gate of the Dead Nations",
+      "file": "/assets/levels/24-trapped-bridge-2.json"
+    },
+    {
+      "id": "25-dead-nations-1",
+      "order": 25,
+      "title": "Dead Nations: Ash Streets",
+      "file": "/assets/levels/25-dead-nations-1.json"
+    },
+    {
+      "id": "26-dead-nations-2",
+      "order": 26,
+      "title": "Dead Nations: Quiet Prince's Court",
+      "file": "/assets/levels/26-dead-nations-2.json"
+    },
+    {
+      "id": "27-ancient-tomb-1",
+      "order": 27,
+      "title": "Ancient Tomb: Star-and-Moon Coffins",
+      "file": "/assets/levels/27-ancient-tomb-1.json"
+    },
+    {
+      "id": "28-ancient-tomb-2",
+      "order": 28,
+      "title": "Ancient Tomb: The Crystalline Heart",
+      "file": "/assets/levels/28-ancient-tomb-2.json"
+    }
+  ],
+  "companions": [
+    {
+      "id": "kaedryn",
+      "name": "Kaedryn",
+      "title": "Shadar-kai Rogue · Arcane Trickster",
+      "sprite": "comp_kaedryn",
+      "color": "#b48cff",
+      "abilityName": "Shadow Bolt",
+      "abilityDesc": "Fires a shadow bolt that damages and slows foes. Damage & slow grow with Party Level.",
+      "upgradeId": "kaedryn_manual",
+      "upgradeName": "Umbral Codex",
+      "role": "ranged",
+      "range": 195,
+      "preferredDist": 92,
+      "speed": 144,
+      "baseCooldown": 2.3,
+      "minCooldown": 1.25,
+      "baseDamage": 1,
+      "boltColor": "#a46bff"
+    },
+    {
+      "id": "dargath",
+      "name": "Dar'gath",
+      "title": "Githyanki Lancer · Monk",
+      "sprite": "comp_dargath",
+      "color": "#ffd166",
+      "abilityName": "Lance Interrupt & Stunning Strike",
+      "abilityDesc": "Dashes in with rapid monk strikes that stun and knock back enemies. Scales with Party Level.",
+      "upgradeId": "dargath_manual",
+      "upgradeName": "Githzerai Kata Scroll",
+      "role": "melee",
+      "range": 62,
+      "preferredDist": 44,
+      "speed": 162,
+      "baseCooldown": 2,
+      "minCooldown": 1.05,
+      "baseDamage": 1,
+      "boltColor": "#ffd166",
+      "desc": "A disciplined githyanki wielding a double-ended steel lance. Lunges to trigger Lance Interrupt against boss Psychic Blasts."
+    },
+    {
+      "id": "thorne",
+      "name": "Thorne Thunderhoof",
+      "title": "Bariaur Bard",
+      "sprite": "comp_thorne",
+      "color": "#7ae582",
+      "abilityName": "Inspiring Chord",
+      "abilityDesc": "Plays a thunderwave that knocks back nearby foes and mends Kaldreth's spirit. Scales with Party Level.",
+      "upgradeId": "thorne_manual",
+      "upgradeName": "Bariaur Songbook",
+      "role": "support",
+      "range": 112,
+      "preferredDist": 64,
+      "speed": 148,
+      "baseCooldown": 3.1,
+      "minCooldown": 1.8,
+      "baseDamage": 1,
+      "boltColor": "#ffe066"
+    },
+    {
+      "id": "cog",
+      "name": "Cog & SecUnit",
+      "title": "Modron Fixer & Steel Defender",
+      "sprite": "comp_cog",
+      "color": "#5ce1e6",
+      "abilityName": "Arcane Mend & Shock",
+      "abilityDesc": "SecUnit zaps foes with lightning while Cog patches Kaldreth's wounds. Scales with Party Level.",
+      "upgradeId": "cog_manual",
+      "upgradeName": "Mechanus Gear Manual",
+      "role": "fixer",
+      "range": 175,
+      "preferredDist": 72,
+      "speed": 146,
+      "baseCooldown": 2.6,
+      "minCooldown": 1.4,
+      "baseDamage": 1,
+      "boltColor": "#5ce1e6"
+    },
+    {
+      "id": "ocosc",
+      "name": "Ocosc",
+      "title": "Earth Genasi Cleric",
+      "sprite": "comp_ocosc",
+      "color": "#d9a066",
+      "abilityName": "Earth Tremor",
+      "abilityDesc": "Stomps the ground, damaging and stunning nearby foes. Earth Tremor grows with Party Level.",
+      "secondAbilityName": "Stone Ward",
+      "secondAbilityDesc": "Periodically wraps Kaldreth in stone, reducing damage taken.",
+      "upgradeId": "ocosc_manual",
+      "upgradeName": "Tablet of the Stone Speaker",
+      "role": "earth",
+      "range": 120,
+      "preferredDist": 64,
+      "speed": 142,
+      "baseCooldown": 3.2,
+      "minCooldown": 1.9,
+      "baseDamage": 1,
+      "boltColor": "#d9a066"
+    },
+    {
+      "id": "one-of-many",
+      "name": "One of Many",
+      "title": "Myconid Druid",
+      "sprite": "comp_many",
+      "color": "#8fe3c0",
+      "abilityName": "Spore Cloud",
+      "abilityDesc": "Releases a spore cloud that damages and slows nearby foes. Grows with Party Level.",
+      "secondAbilityName": "Regenerative Spores",
+      "secondAbilityDesc": "Periodically releases healing spores that restore Kaldreth's health.",
+      "upgradeId": "many_manual",
+      "upgradeName": "Colony Spore Codex",
+      "role": "druid",
+      "range": 118,
+      "preferredDist": 66,
+      "speed": 140,
+      "baseCooldown": 3,
+      "minCooldown": 1.8,
+      "baseDamage": 1,
+      "boltColor": "#8fe3c0"
+    }
+  ],
+  "enemyArchetypes": {
+    "tough": {
+      "name": "City Tough",
+      "sprite": "tough",
+      "style": "melee",
+      "hp": 3,
+      "range": 49,
+      "aggro": 196,
+      "spd": 57,
+      "reload": 1.24,
+      "cast": 0.53,
+      "power": 2,
+      "r": 12,
+      "worth": 4,
+      "xp": 18
+    },
+    "rat": {
+      "name": "Cranium Rat Swarm",
+      "sprite": "rat",
+      "style": "swarm",
+      "hp": 2,
+      "range": 54,
+      "aggro": 200,
+      "spd": 88,
+      "reload": 1.06,
+      "cast": 0.32,
+      "power": 1,
+      "r": 13,
+      "worth": 3,
+      "xp": 14
+    },
+    "imp": {
+      "name": "Imp",
+      "sprite": "imp",
+      "style": "ranged",
+      "hp": 3,
+      "range": 184,
+      "aggro": 222,
+      "spd": 51,
+      "reload": 1.78,
+      "cast": 0.61,
+      "power": 2,
+      "r": 11,
+      "worth": 6,
+      "xp": 24
+    },
+    "shadow": {
+      "name": "Tomb Shadow",
+      "sprite": "shadow",
+      "style": "swarm",
+      "hp": 3,
+      "range": 56,
+      "aggro": 215,
+      "spd": 92,
+      "reload": 1.08,
+      "cast": 0.36,
+      "power": 2,
+      "r": 12,
+      "worth": 5,
+      "xp": 24
+    },
+    "vargouille": {
+      "name": "Vargouille",
+      "sprite": "vargouille",
+      "style": "ranged",
+      "hp": 3,
+      "range": 190,
+      "aggro": 230,
+      "spd": 58,
+      "reload": 1.72,
+      "cast": 0.58,
+      "power": 2,
+      "r": 11,
+      "worth": 7,
+      "xp": 28
+    },
+    "cultist": {
+      "name": "Gristral's Cultist",
+      "sprite": "cultist",
+      "style": "melee",
+      "hp": 4,
+      "range": 52,
+      "aggro": 205,
+      "spd": 62,
+      "reload": 1.22,
+      "cast": 0.5,
+      "power": 2,
+      "r": 12,
+      "worth": 6,
+      "xp": 26
+    },
+    "dustman": {
+      "name": "Dustman Guardian",
+      "sprite": "dustman",
+      "style": "melee",
+      "hp": 4,
+      "range": 54,
+      "aggro": 206,
+      "spd": 60,
+      "reload": 1.2,
+      "cast": 0.48,
+      "power": 2,
+      "r": 12,
+      "worth": 7,
+      "xp": 30
+    },
+    "bone": {
+      "name": "Bone Construct",
+      "sprite": "bone",
+      "style": "melee",
+      "hp": 5,
+      "range": 52,
+      "aggro": 196,
+      "spd": 54,
+      "reload": 1.32,
+      "cast": 0.54,
+      "power": 3,
+      "r": 13,
+      "worth": 9,
+      "xp": 36
+    },
+    "fiend": {
+      "name": "Shadow Fiend",
+      "sprite": "fiend",
+      "style": "ranged",
+      "hp": 4,
+      "range": 196,
+      "aggro": 234,
+      "spd": 58,
+      "reload": 1.68,
+      "cast": 0.56,
+      "power": 2,
+      "r": 11,
+      "worth": 8,
+      "xp": 34
+    },
+    "ooze": {
+      "name": "Warehouse Ooze",
+      "sprite": "ooze",
+      "style": "melee",
+      "hp": 6,
+      "range": 54,
+      "aggro": 195,
+      "spd": 48,
+      "reload": 1.38,
+      "cast": 0.55,
+      "power": 3,
+      "r": 14,
+      "worth": 10,
+      "xp": 40
+    },
+    "wererat": {
+      "name": "Wererat Scout",
+      "sprite": "wererat",
+      "style": "swarm",
+      "hp": 4,
+      "range": 56,
+      "aggro": 220,
+      "spd": 94,
+      "reload": 1.02,
+      "cast": 0.34,
+      "power": 2,
+      "r": 12,
+      "worth": 7,
+      "xp": 32
+    },
+    "planar_imp": {
+      "name": "Planar Imp",
+      "sprite": "planar_imp",
+      "style": "ranged",
+      "hp": 4,
+      "range": 202,
+      "aggro": 238,
+      "spd": 60,
+      "reload": 1.62,
+      "cast": 0.55,
+      "power": 3,
+      "r": 11,
+      "worth": 9,
+      "xp": 38
+    }
+  },
+  "trinkets": {
+    "sigil_token": {
+      "id": "sigil_token",
+      "name": "Hive Brass Token",
+      "value": 12,
+      "desc": "Stamped coin of the Hive Ward."
+    },
+    "tomb_seal": {
+      "id": "tomb_seal",
+      "name": "Belgroth Wax Seal",
+      "value": 18,
+      "desc": "Ancient family signet from the sealed tombs."
+    },
+    "dustman_badge": {
+      "id": "dustman_badge",
+      "name": "Dustman Ledger Pin",
+      "value": 22,
+      "desc": "Ashen iron pin worn by Mortuary clerks."
+    },
+    "silverite_shard": {
+      "id": "silverite_shard",
+      "name": "Silverite Shard",
+      "value": 26,
+      "desc": "Glinting planar ore prized by Sigil smiths."
+    },
+    "modron_cog": {
+      "id": "modron_cog",
+      "name": "Mechanus Brass Cog",
+      "value": 30,
+      "desc": "Precisely machined gear from the clockwork plane."
+    },
+    "moander_idol": {
+      "id": "moander_idol",
+      "name": "Moander Rot Idol",
+      "value": 24,
+      "desc": "A small idol from the rot cult in Rag Picker's Square."
+    },
+    "astral_shard": {
+      "id": "astral_shard",
+      "name": "Astral Silver Shard",
+      "value": 32,
+      "desc": "A sliver of astral silver from the githyanki hideout."
+    },
+    "ledger_rubbing": {
+      "id": "ledger_rubbing",
+      "name": "Ledger Stone Rubbing",
+      "value": 34,
+      "desc": "A rubbing of the Undersigil Ledger stone."
+    },
+    "nation_relic": {
+      "id": "nation_relic",
+      "name": "Dead Nations Relic",
+      "value": 38,
+      "desc": "A funerary relic from the Dead Nations."
+    },
+    "crystalline_shard": {
+      "id": "crystalline_shard",
+      "name": "Crystalline Shard",
+      "value": 44,
+      "desc": "A shard of crystal from the ancient tomb."
+    },
+    "crown_of_whispers": {
+      "id": "crown_of_whispers",
+      "name": "Crown of Whispers",
+      "desc": "Equipped. Psychic damage is halved.",
+      "rarity": "unique"
+    }
+  },
+  "shopCatalog": {
+    "bandage": {
+      "id": "bandage",
+      "name": "Fresh Bandage",
+      "kind": "consumable",
+      "price": 12,
+      "desc": "Restores 2 hearts. Goes to your quick-action bar (key 1 or H).",
+      "consumable": "bandage"
+    },
+    "whetstone": {
+      "id": "whetstone",
+      "name": "Godblade Whetstone",
+      "kind": "upgrade",
+      "maxRank": 3,
+      "price": 45,
+      "priceStep": 35,
+      "desc": "+1 sword damage per rank."
+    },
+    "planar_ward": {
+      "id": "planar_ward",
+      "name": "Planar Ward Charm",
+      "kind": "upgrade",
+      "maxRank": 3,
+      "price": 40,
+      "priceStep": 30,
+      "desc": "+1 max heart (+2 HP) and heals you."
+    },
+    "kaedryn_manual": {
+      "id": "kaedryn_manual",
+      "name": "Umbral Codex",
+      "kind": "companion_upgrade",
+      "companionId": "kaedryn",
+      "maxRank": 2,
+      "price": 38,
+      "priceStep": 32,
+      "desc": "Boosts Kaedryn's Shadow Bolt damage & speed."
+    },
+    "dargath_manual": {
+      "id": "dargath_manual",
+      "name": "Githzerai Kata Scroll",
+      "kind": "companion_upgrade",
+      "companionId": "dargath",
+      "maxRank": 2,
+      "price": 42,
+      "priceStep": 34,
+      "desc": "Boosts Dar'gath's Flurry power & stun."
+    },
+    "thorne_manual": {
+      "id": "thorne_manual",
+      "name": "Bariaur Songbook",
+      "kind": "companion_upgrade",
+      "companionId": "thorne",
+      "maxRank": 2,
+      "price": 48,
+      "priceStep": 36,
+      "desc": "Boosts Thorne's Inspiring Chord heal & wave."
+    },
+    "cog_manual": {
+      "id": "cog_manual",
+      "name": "Mechanus Gear Manual",
+      "kind": "companion_upgrade",
+      "companionId": "cog",
+      "maxRank": 2,
+      "price": 52,
+      "priceStep": 38,
+      "desc": "Boosts Cog & SecUnit's repair & shock bolt."
+    },
+    "ocosc_manual": {
+      "id": "ocosc_manual",
+      "name": "Tablet of the Stone Speaker",
+      "kind": "companion_upgrade",
+      "companionId": "ocosc",
+      "maxRank": 2,
+      "price": 56,
+      "priceStep": 40,
+      "desc": "Boosts Ocosc's Earth Tremor and Stone Ward."
+    },
+    "many_manual": {
+      "id": "many_manual",
+      "name": "Colony Spore Codex",
+      "kind": "companion_upgrade",
+      "companionId": "one-of-many",
+      "maxRank": 2,
+      "price": 60,
+      "priceStep": 42,
+      "desc": "Boosts One of Many's Spore Cloud and Regenerative Spores."
+    },
+    "haste_tonic": {
+      "id": "haste_tonic",
+      "name": "Quicksilver Tonic",
+      "kind": "consumable",
+      "consumable": "haste",
+      "price": 22,
+      "desc": "+40% speed and faster swings for 18s. Quick-action slot 2."
+    },
+    "might_elixir": {
+      "id": "might_elixir",
+      "name": "Giant's Might Elixir",
+      "kind": "consumable",
+      "consumable": "might",
+      "price": 30,
+      "desc": "+60% sword and companion damage for 20s. Slot 3."
+    },
+    "stoneskin_salve": {
+      "id": "stoneskin_salve",
+      "name": "Stoneskin Salve",
+      "kind": "consumable",
+      "consumable": "ward",
+      "price": 28,
+      "desc": "Three ward hearts absorb damage for 20s. Slot 4."
+    }
+  },
+  "combatRules": {
+    "recentDamageSeconds": 3.5,
+    "enemyCombatRange": 280,
+    "doorRange": 66
+  },
+  "slotChallenge": {
+    "firstMap": 17,
+    "delaySeconds": [
+      12,
+      28
+    ],
+    "opponentSeconds": 35,
+    "treasureSeconds": 40,
+    "opponentChance": 0.5,
+    "opponent": {
+      "type": "herald",
+      "name": "Gristral's Emissary",
+      "sprite": "fiend",
+      "style": "ranged",
+      "hp": 9,
+      "range": 200,
+      "aggro": 420,
+      "spd": 62,
+      "reload": 1.6,
+      "cast": 0.55,
+      "power": 3,
+      "r": 12,
+      "worth": 40,
+      "xp": 120
+    },
+    "treasure": {
+      "name": "Planar Reliquary",
+      "coins": 60,
+      "xp": 120
+    }
+  },
+  "legacyLevelIds": {
+    "01-hive-ward": "01-hive-ward-1",
+    "02-belgroth-tombs": "05-belgroth-tombs-1",
+    "03-the-mortuary": "07-mortuary-1",
+    "04-sigil-sewers": "12-sigil-sewers"
+  },
+  "consumables": {
+    "bandage": {
+      "name": "Bandage",
+      "slot": 1,
+      "icon": "wrap",
+      "kind": "heal",
+      "heal": 4,
+      "color": "#96ffa5",
+      "short": "HEAL",
+      "desc": "Instantly restores 2 hearts. Also on the H key."
+    },
+    "haste": {
+      "name": "Quicksilver Tonic",
+      "slot": 2,
+      "icon": "tonic_haste",
+      "kind": "buff",
+      "duration": 18,
+      "speedMult": 1.4,
+      "attackMult": 1.4,
+      "color": "#4fd6ff",
+      "short": "HASTE",
+      "desc": "+40% move speed and faster sword swings for 18 seconds."
+    },
+    "might": {
+      "name": "Giant's Might Elixir",
+      "slot": 3,
+      "icon": "elixir_might",
+      "kind": "buff",
+      "duration": 20,
+      "damageMult": 1.6,
+      "color": "#ff8a3a",
+      "short": "MIGHT",
+      "desc": "+60% sword and companion damage for 20 seconds."
+    },
+    "ward": {
+      "name": "Stoneskin Salve",
+      "slot": 4,
+      "icon": "salve_ward",
+      "kind": "buff",
+      "duration": 20,
+      "absorb": 6,
+      "color": "#d9a066",
+      "short": "WARD",
+      "desc": "Three ward hearts absorb damage for 20 seconds."
+    }
+  },
+  "consumableRules": {
+    "maxStack": 99,
+    "enemyDropChance": 0.1,
+    "dropPools": [
+      {
+        "fromMap": 1,
+        "items": [
+          "bandage"
+        ]
+      },
+      {
+        "fromMap": 3,
+        "items": [
+          "bandage",
+          "haste"
+        ]
+      },
+      {
+        "fromMap": 6,
+        "items": [
+          "bandage",
+          "haste",
+          "might"
+        ]
+      },
+      {
+        "fromMap": 9,
+        "items": [
+          "bandage",
+          "haste",
+          "might",
+          "ward"
+        ]
+      }
+    ]
+  },
+  "bossMaps": [
+    2,
+    4,
+    6,
+    10,
+    12,
+    16,
+    20,
+    24,
+    28
+  ]
+}

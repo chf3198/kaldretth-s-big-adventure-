@@ -1,0 +1,32 @@
+# Copy to .dev.vars for local development (never commit .dev.vars).
+# For Cloudflare Pages, set secrets via `wrangler pages secret put <NAME> --project-name=kaldreth-preview`
+# and non-secret config vars in the Pages project environment variables.
+
+# Required for signing HMAC hashes of provider subject IDs (generate 32+ random bytes, e.g. openssl rand -hex 32)
+SESSION_SECRET=replace-with-64-hex-chars
+
+# Google OpenID Connect (uses OIDC Discovery at ${OAUTH_GOOGLE_ISSUER}/.well-known/openid-configuration)
+# Authorized redirect URI to register in Google Cloud Console:
+#   https://<your-pages-domain>/api/auth/callback/google
+OAUTH_GOOGLE_ISSUER=https://accounts.google.com
+OAUTH_GOOGLE_CLIENT_ID=
+OAUTH_GOOGLE_CLIENT_SECRET=
+
+# GitHub OAuth 2.0 (Authorization Code + PKCE)
+# Authorization callback URL to register in GitHub Developer Settings:
+#   https://<your-pages-domain>/api/auth/callback/github
+OAUTH_GITHUB_AUTH_URL=https://github.com/login/oauth/authorize
+OAUTH_GITHUB_TOKEN_URL=https://github.com/login/oauth/access_token
+OAUTH_GITHUB_USER_URL=https://api.github.com/user
+OAUTH_GITHUB_CLIENT_ID=
+OAUTH_GITHUB_CLIENT_SECRET=
+
+# Discord OAuth 2.0 (Authorization Code + PKCE, minimal 'identify' scope — no email)
+# Redirect URI to register in Discord Developer Portal:
+#   https://<your-pages-domain>/api/auth/callback/discord
+OAUTH_DISCORD_AUTH_URL=https://discord.com/oauth2/authorize
+OAUTH_DISCORD_TOKEN_URL=https://discord.com/api/oauth2/token
+OAUTH_DISCORD_USER_URL=https://discord.com/api/users/@me
+OAUTH_DISCORD_AVATAR_BASE_URL=https://cdn.discordapp.com
+OAUTH_DISCORD_CLIENT_ID=
+OAUTH_DISCORD_CLIENT_SECRET=

@@ -1,0 +1,475 @@
+{
+  "id": "27-ancient-tomb-1",
+  "order": 27,
+  "region": "ANCIENT TOMB",
+  "title": "Ancient Tomb: Star-and-Moon Coffins",
+  "subtitle": "Possessing ghosts and noxious guardians",
+  "introText": "The ancient tomb opens on its own. Three star-and-moon coffins wait, with possessing ghosts and noxious guardians.",
+  "winTitle": "Coffins opened",
+  "winStory": "Silver, gold and ancient coins glitter among the coffins — but the crystalline heart is further in.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 320,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 848,
+    "y": 296,
+    "kind": "camp",
+    "label": "Tomb Antechamber Camp"
+  },
+  "tavern": {
+    "id": "tomb-antechamber",
+    "name": "Tomb Antechamber Camp",
+    "kind": "camp",
+    "keeper": "Skeleton Archivist",
+    "flavor": "An antechamber where a skeleton archivist records family lines, first regrets, and preferred burials.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
+      "whetstone",
+      "planar_ward",
+      "kaedryn_manual",
+      "dargath_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "sanctum",
+    "wallStyle": "obsidian_sanctum",
+    "bgColor": "#030308",
+    "ambientTint": "#02161a50",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#16151f",
+    "wallTop": "#2a2838",
+    "wallTrim": "#d8a838",
+    "lanternColor": "#35f0a0",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 176,
+      "y": 512
+    },
+    "layout": "Processional Hall of Coffins",
+    "walls": [
+      [
+        96,
+        128,
+        1440,
+        208
+      ],
+      [
+        96,
+        816,
+        1440,
+        896
+      ],
+      [
+        1300,
+        330,
+        1440,
+        400
+      ],
+      [
+        1300,
+        624,
+        1440,
+        694
+      ],
+      [
+        1164,
+        208,
+        1200,
+        484
+      ],
+      [
+        1164,
+        540,
+        1200,
+        816
+      ]
+    ],
+    "circles": [
+      {
+        "x": 450,
+        "y": 262,
+        "rx": 44,
+        "ry": 22,
+        "kind": "coffin"
+      },
+      {
+        "x": 450,
+        "y": 762,
+        "rx": 44,
+        "ry": 22,
+        "kind": "coffin"
+      },
+      {
+        "x": 768,
+        "y": 262,
+        "rx": 44,
+        "ry": 22,
+        "kind": "coffin"
+      },
+      {
+        "x": 768,
+        "y": 762,
+        "rx": 44,
+        "ry": 22,
+        "kind": "coffin"
+      },
+      {
+        "x": 1086,
+        "y": 262,
+        "rx": 44,
+        "ry": 22,
+        "kind": "coffin"
+      },
+      {
+        "x": 1086,
+        "y": 762,
+        "rx": 44,
+        "ry": 22,
+        "kind": "coffin"
+      },
+      {
+        "x": 310,
+        "y": 360,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 310,
+        "y": 664,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 610,
+        "y": 360,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 610,
+        "y": 664,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 930,
+        "y": 360,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 930,
+        "y": 664,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 1230,
+        "y": 360,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 1230,
+        "y": 664,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 1380,
+        "y": 512,
+        "rx": 24,
+        "ry": 16,
+        "kind": "altar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "shadow",
+      "name": "Possessing Ghost",
+      "hp": 6,
+      "x": 200,
+      "y": 776
+    },
+    {
+      "type": "shadow",
+      "name": "Possessing Ghost",
+      "hp": 6,
+      "x": 416,
+      "y": 328
+    },
+    {
+      "type": "fiend",
+      "name": "Possessing Ghost",
+      "x": 616,
+      "y": 576
+    },
+    {
+      "type": "ooze",
+      "name": "Noxious Guardian",
+      "hp": 7,
+      "x": 808,
+      "y": 584
+    },
+    {
+      "type": "ooze",
+      "name": "Noxious Guardian",
+      "hp": 7,
+      "x": 944,
+      "y": 416
+    },
+    {
+      "type": "bone",
+      "name": "Tomb Guardian",
+      "hp": 7,
+      "x": 1056,
+      "y": 536
+    },
+    {
+      "type": "bone",
+      "name": "Tomb Guardian",
+      "hp": 7,
+      "x": 1120,
+      "y": 568
+    },
+    {
+      "type": "shadow",
+      "name": "Possessing Ghost",
+      "x": 1240,
+      "y": 264
+    },
+    {
+      "type": "vargouille",
+      "x": 1328,
+      "y": 472
+    },
+    {
+      "type": "bone",
+      "x": 1272,
+      "y": 768
+    }
+  ],
+  "chests": [
+    {
+      "x": 1048,
+      "y": 712,
+      "gold": 41,
+      "xp": 28,
+      "trinket": "nation_relic"
+    },
+    {
+      "x": 1384,
+      "y": 264,
+      "gold": 43,
+      "xp": 28,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 568,
+      "y": 248,
+      "gold": 45,
+      "xp": 28,
+      "trinket": "nation_relic"
+    },
+    {
+      "x": 1304,
+      "y": 592,
+      "gold": 47,
+      "xp": 28,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 864,
+      "y": 776,
+      "gold": 49,
+      "xp": 28,
+      "trinket": "nation_relic"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 328,
+      "y": 248
+    },
+    {
+      "x": 504,
+      "y": 720
+    },
+    {
+      "x": 928,
+      "y": 568
+    },
+    {
+      "x": 1144,
+      "y": 376,
+      "item": "haste"
+    }
+  ],
+  "biome": "sanctum",
+  "zones": [
+    {
+      "t": "rug",
+      "r": [
+        96,
+        468,
+        1440,
+        556
+      ],
+      "color": "#0e3a2c",
+      "trim": "#d8a838"
+    },
+    {
+      "t": "ley",
+      "pts": [
+        [
+          96,
+          440
+        ],
+        [
+          1440,
+          440
+        ]
+      ],
+      "color": "#35f0a0",
+      "w": 2,
+      "glow": "#d8a838"
+    },
+    {
+      "t": "ley",
+      "pts": [
+        [
+          96,
+          584
+        ],
+        [
+          1440,
+          584
+        ]
+      ],
+      "color": "#35f0a0",
+      "w": 2,
+      "glow": "#d8a838"
+    }
+  ],
+  "props": [
+    {
+      "t": "emerald_brazier",
+      "x": 1399,
+      "y": 568
+    },
+    {
+      "t": "emerald_brazier",
+      "x": 120,
+      "y": 320
+    },
+    {
+      "t": "emerald_brazier",
+      "x": 129,
+      "y": 632
+    },
+    {
+      "t": "emerald_brazier",
+      "x": 681,
+      "y": 776
+    },
+    {
+      "t": "emerald_brazier",
+      "x": 722,
+      "y": 232
+    },
+    {
+      "t": "candles",
+      "x": 921,
+      "y": 240
+    },
+    {
+      "t": "candles",
+      "x": 335,
+      "y": 792
+    },
+    {
+      "t": "candles",
+      "x": 1187,
+      "y": 792
+    },
+    {
+      "t": "crack",
+      "x": 687,
+      "y": 368
+    },
+    {
+      "t": "crack",
+      "x": 816,
+      "y": 536
+    },
+    {
+      "t": "crack",
+      "x": 1395,
+      "y": 784
+    },
+    {
+      "t": "crack",
+      "x": 315,
+      "y": 728
+    },
+    {
+      "t": "crack",
+      "x": 178,
+      "y": 640
+    }
+  ],
+  "atmosphere": {
+    "kind": "emerald",
+    "color": "#6dffc0",
+    "count": 70
+  },
+  "sightDoors": [
+    {
+      "id": "tomb1-sanctum-door",
+      "name": "Obsidian Tomb Door",
+      "x": 1164,
+      "y": 484,
+      "w": 36,
+      "h": 56,
+      "orientation": "vertical",
+      "room": {
+        "x": 1200,
+        "y": 208,
+        "w": 240,
+        "h": 608
+      },
+      "dc": 15,
+      "clueTarget": "ancient myrrh, leathery wings, and bone guardians"
+    }
+  ]
+}

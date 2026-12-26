@@ -1,0 +1,535 @@
+{
+  "id": "25-dead-nations-1",
+  "order": 25,
+  "region": "DEAD NATIONS",
+  "title": "Dead Nations: Ash Streets",
+  "subtitle": "Restless dead and Talak's thralls",
+  "introText": "Undead mill about the ash streets, chatting. Talak, a vampire, sends his thralls after the living.",
+  "winTitle": "Ash streets cleared",
+  "winStory": "Talak offers a magical ring; Kaldreth politely declines.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 300,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 488,
+    "y": 640,
+    "kind": "camp",
+    "label": "Deveirth's Temple Camp"
+  },
+  "tavern": {
+    "id": "deveirth-temple",
+    "name": "Deveirth's Temple Camp",
+    "kind": "camp",
+    "keeper": "Priest Deveirth",
+    "flavor": "An old temple where grey-hooded Priest Deveirth of Thanatos offers rest.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
+      "whetstone",
+      "planar_ward",
+      "dargath_manual",
+      "ocosc_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "deadnations",
+    "wallStyle": "necropolis",
+    "bgColor": "#060c0c",
+    "ambientTint": "#04202a50",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#5e6b69",
+    "wallTop": "#7b8781",
+    "wallTrim": "#b9c5b7",
+    "lanternColor": "#3ee0c8",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 176,
+      "y": 512
+    },
+    "layout": "Pillared Mausoleum Cloister",
+    "walls": [
+      [
+        96,
+        128,
+        330,
+        260
+      ],
+      [
+        1206,
+        128,
+        1440,
+        260
+      ],
+      [
+        96,
+        764,
+        330,
+        896
+      ],
+      [
+        1206,
+        764,
+        1440,
+        896
+      ],
+      [
+        560,
+        380,
+        976,
+        644
+      ]
+    ],
+    "circles": [
+      {
+        "x": 1067,
+        "y": 533,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 1032,
+        "y": 614,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 958,
+        "y": 678,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 855,
+        "y": 718,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 738,
+        "y": 726,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 626,
+        "y": 701,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 481,
+        "y": 574,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 469,
+        "y": 491,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 504,
+        "y": 410,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 578,
+        "y": 346,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 681,
+        "y": 306,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 798,
+        "y": 298,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 910,
+        "y": 323,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      },
+      {
+        "x": 1055,
+        "y": 450,
+        "rx": 16,
+        "ry": 10,
+        "kind": "bonecolumn"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "bone",
+      "name": "Restless Dead",
+      "x": 392,
+      "y": 800
+    },
+    {
+      "type": "bone",
+      "name": "Restless Dead",
+      "x": 456,
+      "y": 168
+    },
+    {
+      "type": "dustman",
+      "name": "Restless Dead",
+      "hp": 5,
+      "x": 464,
+      "y": 320
+    },
+    {
+      "type": "shadow",
+      "name": "Restless Ghost",
+      "x": 680,
+      "y": 856
+    },
+    {
+      "type": "cultist",
+      "name": "Talak's Thrall",
+      "hp": 5,
+      "x": 736,
+      "y": 224
+    },
+    {
+      "type": "cultist",
+      "name": "Talak's Thrall",
+      "hp": 5,
+      "x": 1064,
+      "y": 656
+    },
+    {
+      "type": "fiend",
+      "x": 1016,
+      "y": 520
+    },
+    {
+      "type": "bone",
+      "name": "Restless Dead",
+      "x": 1208,
+      "y": 544
+    },
+    {
+      "type": "shadow",
+      "name": "Restless Ghost",
+      "x": 1072,
+      "y": 216
+    },
+    {
+      "type": "bone",
+      "x": 1360,
+      "y": 368
+    }
+  ],
+  "chests": [
+    {
+      "x": 856,
+      "y": 328,
+      "gold": 39,
+      "xp": 27,
+      "trinket": "nation_relic"
+    },
+    {
+      "x": 328,
+      "y": 304,
+      "gold": 41,
+      "xp": 27,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 1368,
+      "y": 728,
+      "gold": 43,
+      "xp": 27,
+      "trinket": "nation_relic"
+    },
+    {
+      "x": 784,
+      "y": 696,
+      "gold": 45,
+      "xp": 27,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 584,
+      "y": 160,
+      "gold": 47,
+      "xp": 27,
+      "trinket": "nation_relic"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 144,
+      "y": 688
+    },
+    {
+      "x": 520,
+      "y": 832
+    },
+    {
+      "x": 1000,
+      "y": 352
+    },
+    {
+      "x": 1240,
+      "y": 408,
+      "item": "might"
+    }
+  ],
+  "biome": "deadnations",
+  "zones": [
+    {
+      "t": "rug",
+      "r": [
+        96,
+        488,
+        560,
+        536
+      ],
+      "color": "#1f4a4a",
+      "trim": "#9fb0a0"
+    },
+    {
+      "t": "rug",
+      "r": [
+        976,
+        488,
+        1440,
+        536
+      ],
+      "color": "#1f4a4a",
+      "trim": "#9fb0a0"
+    },
+    {
+      "t": "inlay",
+      "x": 768,
+      "y": 512,
+      "r": 60,
+      "color": "#3ee0c8",
+      "squash": 0.7,
+      "points": 6
+    }
+  ],
+  "props": [
+    {
+      "t": "banner",
+      "x": 620,
+      "y": 380,
+      "color": "#2f6e6a"
+    },
+    {
+      "t": "banner",
+      "x": 768,
+      "y": 380,
+      "color": "#2f6e6a"
+    },
+    {
+      "t": "banner",
+      "x": 916,
+      "y": 380,
+      "color": "#2f6e6a"
+    },
+    {
+      "t": "soul_brazier",
+      "x": 142,
+      "y": 288
+    },
+    {
+      "t": "soul_brazier",
+      "x": 238,
+      "y": 744
+    },
+    {
+      "t": "soul_brazier",
+      "x": 958,
+      "y": 152
+    },
+    {
+      "t": "soul_brazier",
+      "x": 661,
+      "y": 664
+    },
+    {
+      "t": "soul_brazier",
+      "x": 759,
+      "y": 352
+    },
+    {
+      "t": "bones",
+      "x": 913,
+      "y": 208
+    },
+    {
+      "t": "bones",
+      "x": 1135,
+      "y": 848
+    },
+    {
+      "t": "bones",
+      "x": 823,
+      "y": 672
+    },
+    {
+      "t": "bones",
+      "x": 1314,
+      "y": 360
+    },
+    {
+      "t": "bones",
+      "x": 185,
+      "y": 392
+    },
+    {
+      "t": "bones",
+      "x": 774,
+      "y": 784
+    },
+    {
+      "t": "bones",
+      "x": 1094,
+      "y": 368
+    },
+    {
+      "t": "candles",
+      "x": 918,
+      "y": 688
+    },
+    {
+      "t": "candles",
+      "x": 1413,
+      "y": 456
+    },
+    {
+      "t": "candles",
+      "x": 1164,
+      "y": 176
+    },
+    {
+      "t": "candles",
+      "x": 241,
+      "y": 280
+    },
+    {
+      "t": "banner",
+      "x": 1420,
+      "y": 600,
+      "color": "#2f6e6a"
+    },
+    {
+      "t": "banner",
+      "x": 515,
+      "y": 512,
+      "color": "#2f6e6a"
+    },
+    {
+      "t": "banner",
+      "x": 993,
+      "y": 872,
+      "color": "#2f6e6a"
+    },
+    {
+      "t": "banner",
+      "x": 356,
+      "y": 184,
+      "color": "#2f6e6a"
+    },
+    {
+      "t": "urn",
+      "x": 617,
+      "y": 344
+    },
+    {
+      "t": "urn",
+      "x": 1255,
+      "y": 736
+    },
+    {
+      "t": "urn",
+      "x": 1258,
+      "y": 288
+    },
+    {
+      "t": "crack",
+      "x": 1113,
+      "y": 448
+    },
+    {
+      "t": "crack",
+      "x": 205,
+      "y": 576
+    },
+    {
+      "t": "crack",
+      "x": 838,
+      "y": 752
+    },
+    {
+      "t": "crack",
+      "x": 1111,
+      "y": 664
+    },
+    {
+      "t": "crack",
+      "x": 1254,
+      "y": 664
+    },
+    {
+      "t": "crack",
+      "x": 514,
+      "y": 784
+    },
+    {
+      "t": "crack",
+      "x": 628,
+      "y": 832
+    }
+  ],
+  "atmosphere": {
+    "kind": "wisps",
+    "color": "#7fe8ff",
+    "count": 55
+  }
+}

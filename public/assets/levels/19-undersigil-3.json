@@ -1,0 +1,437 @@
+{
+  "id": "19-undersigil-3",
+  "order": 19,
+  "region": "UNDERSIGIL",
+  "title": "Undersigil: Two Great Stone Faces",
+  "subtitle": "Ledger stone guardians and Abyssal imps",
+  "introText": "Between two great stone faces rests the Ledger stone. Its guardians and Abyssal imps defend it.",
+  "winTitle": "Ledger stone claimed",
+  "winStory": "The Ledger stone whispers once a day: 'What have I overlooked?'",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 240,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 704,
+    "y": 296,
+    "kind": "camp",
+    "label": "Stone Face Camp"
+  },
+  "tavern": {
+    "id": "stone-face-camp",
+    "name": "Stone Face Camp",
+    "kind": "camp",
+    "keeper": "Stone Face Hermit",
+    "flavor": "A camp beneath the gaze of the two great stone faces.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
+      "whetstone",
+      "planar_ward",
+      "dargath_manual",
+      "ocosc_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "undersigil",
+    "wallStyle": "cavern_rock",
+    "bgColor": "#07080d",
+    "ambientTint": "#041a2a50",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#2c303d",
+    "wallTop": "#4c5162",
+    "wallTrim": "#6c7388",
+    "lanternColor": "#3ef0c8",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 152,
+      "y": 512
+    },
+    "layout": "Hall of the Two Great Stone Faces",
+    "walls": [
+      [
+        96,
+        128,
+        420,
+        330,
+        "rock"
+      ],
+      [
+        96,
+        694,
+        420,
+        896,
+        "rock"
+      ],
+      [
+        420,
+        128,
+        700,
+        200,
+        "rock"
+      ],
+      [
+        840,
+        128,
+        1116,
+        200,
+        "rock"
+      ],
+      [
+        560,
+        380,
+        640,
+        450,
+        "rock"
+      ],
+      [
+        900,
+        600,
+        980,
+        670,
+        "rock"
+      ],
+      [
+        1116,
+        700,
+        1440,
+        896,
+        "rock"
+      ],
+      [
+        1240,
+        128,
+        1440,
+        230,
+        "rock"
+      ],
+      [
+        500,
+        700,
+        760,
+        810,
+        "pool"
+      ],
+      [
+        1000,
+        300,
+        1180,
+        390,
+        "pool"
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 230,
+        "rx": 86,
+        "ry": 26,
+        "kind": "stone_faces"
+      },
+      {
+        "x": 1200,
+        "y": 560,
+        "rx": 24,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 330,
+        "y": 520,
+        "rx": 22,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 680,
+        "y": 610,
+        "rx": 22,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 1000,
+        "y": 480,
+        "rx": 14,
+        "ry": 8,
+        "kind": "stalagmite"
+      },
+      {
+        "x": 460,
+        "y": 330,
+        "rx": 14,
+        "ry": 8,
+        "kind": "stalagmite"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "bone",
+      "name": "Ledger Stone Guardian",
+      "hp": 7,
+      "x": 504,
+      "y": 392
+    },
+    {
+      "type": "bone",
+      "name": "Ledger Stone Guardian",
+      "hp": 7,
+      "x": 552,
+      "y": 592
+    },
+    {
+      "type": "planar_imp",
+      "name": "Abyssal Imp",
+      "x": 696,
+      "y": 424
+    },
+    {
+      "type": "planar_imp",
+      "name": "Abyssal Imp",
+      "x": 872,
+      "y": 640
+    },
+    {
+      "type": "planar_imp",
+      "name": "Abyssal Imp",
+      "x": 680,
+      "y": 848
+    },
+    {
+      "type": "fiend",
+      "x": 872,
+      "y": 304
+    },
+    {
+      "type": "shadow",
+      "x": 944,
+      "y": 800
+    },
+    {
+      "type": "bone",
+      "x": 1360,
+      "y": 304
+    },
+    {
+      "type": "planar_imp",
+      "name": "Abyssal Imp",
+      "x": 1216,
+      "y": 280
+    }
+  ],
+  "chests": [
+    {
+      "x": 1096,
+      "y": 240,
+      "gold": 33,
+      "xp": 24,
+      "trinket": "ledger_rubbing"
+    },
+    {
+      "x": 1360,
+      "y": 656,
+      "gold": 35,
+      "xp": 24,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 1144,
+      "y": 424,
+      "gold": 37,
+      "xp": 24,
+      "trinket": "ledger_rubbing"
+    },
+    {
+      "x": 1392,
+      "y": 456,
+      "gold": 39,
+      "xp": 24,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 416,
+      "y": 640,
+      "gold": 41,
+      "xp": 24,
+      "trinket": "ledger_rubbing"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 424,
+      "y": 536
+    },
+    {
+      "x": 464,
+      "y": 280
+    },
+    {
+      "x": 1136,
+      "y": 528
+    },
+    {
+      "x": 1072,
+      "y": 672,
+      "item": "might"
+    }
+  ],
+  "biome": "undersigil",
+  "zones": [
+    {
+      "t": "rune",
+      "x": 768,
+      "y": 300,
+      "r": 110,
+      "color": "#3ef0c8",
+      "points": 6,
+      "squash": 0.5
+    }
+  ],
+  "props": [
+    {
+      "t": "glowmoss",
+      "x": 302,
+      "y": 368
+    },
+    {
+      "t": "glowmoss",
+      "x": 1128,
+      "y": 592
+    },
+    {
+      "t": "glowmoss",
+      "x": 713,
+      "y": 648
+    },
+    {
+      "t": "glowmoss",
+      "x": 402,
+      "y": 472
+    },
+    {
+      "t": "glowmoss",
+      "x": 1141,
+      "y": 200
+    },
+    {
+      "t": "glowmoss",
+      "x": 614,
+      "y": 296
+    },
+    {
+      "t": "glowmoss",
+      "x": 499,
+      "y": 560
+    },
+    {
+      "t": "glowmoss",
+      "x": 933,
+      "y": 384
+    },
+    {
+      "t": "glowmoss",
+      "x": 1294,
+      "y": 544
+    },
+    {
+      "t": "glowmoss",
+      "x": 1064,
+      "y": 856
+    },
+    {
+      "t": "mushroom",
+      "x": 453,
+      "y": 728,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 556,
+      "y": 832,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 315,
+      "y": 672,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 139,
+      "y": 360,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 143,
+      "y": 672,
+      "rx": 18
+    },
+    {
+      "t": "stalagmite",
+      "x": 840,
+      "y": 872
+    },
+    {
+      "t": "stalagmite",
+      "x": 970,
+      "y": 224
+    },
+    {
+      "t": "stalagmite",
+      "x": 1253,
+      "y": 680
+    },
+    {
+      "t": "stalagmite",
+      "x": 449,
+      "y": 824
+    },
+    {
+      "t": "stalagmite",
+      "x": 600,
+      "y": 672
+    },
+    {
+      "t": "bones",
+      "x": 888,
+      "y": 432
+    },
+    {
+      "t": "bones",
+      "x": 670,
+      "y": 480
+    },
+    {
+      "t": "bones",
+      "x": 251,
+      "y": 384
+    }
+  ],
+  "atmosphere": {
+    "kind": "spores",
+    "color": "#5ef2d0",
+    "count": 80
+  }
+}

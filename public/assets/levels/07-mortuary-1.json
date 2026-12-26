@@ -1,0 +1,516 @@
+{
+  "id": "07-mortuary-1",
+  "order": 7,
+  "region": "SIGIL · MORTUARY",
+  "title": "The Mortuary: Receiving Halls",
+  "subtitle": "Disguised as Dustmen among the dead",
+  "introText": "Following the Rat King's brass portal key ('Meet at the Mortuary's back gate at the third bell'), the party slips into the Mortuary receiving halls disguised as Dustmen.",
+  "winTitle": "Receiving halls cleared",
+  "winStory": "The halls are clear. Factoral Vesper's ledger lies somewhere deeper inside.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 120,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 608,
+    "y": 848,
+    "kind": "tavern",
+    "label": "The Gathering Dust"
+  },
+  "tavern": {
+    "id": "gathering-dust",
+    "name": "The Gathering Dust",
+    "kind": "tavern",
+    "keeper": "Imerissa",
+    "flavor": "The Dustmen's quiet hall. Imerissa speaks softly of the Source, and a Limbo portal hides somewhere inside.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "whetstone",
+      "planar_ward",
+      "thorne_manual",
+      "cog_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "mortuary",
+    "wallStyle": "iron_furnace",
+    "bgColor": "#08080b",
+    "ambientTint": "#14080a40",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#2e313d",
+    "wallTop": "#3d4151",
+    "wallTrim": "#6a7288",
+    "lanternColor": "#ff7a1c",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 160,
+      "y": 512
+    },
+    "layout": "Furnace Halls and Crematory Pits",
+    "walls": [
+      [
+        470,
+        128,
+        510,
+        400
+      ],
+      [
+        470,
+        624,
+        510,
+        896
+      ],
+      [
+        96,
+        128,
+        200,
+        200
+      ],
+      [
+        96,
+        824,
+        200,
+        896
+      ],
+      [
+        1340,
+        128,
+        1440,
+        200
+      ],
+      [
+        1340,
+        824,
+        1440,
+        896
+      ],
+      [
+        560,
+        230,
+        976,
+        320,
+        "pit"
+      ],
+      [
+        560,
+        704,
+        976,
+        794,
+        "pit"
+      ],
+      [
+        1026,
+        128,
+        1066,
+        484
+      ],
+      [
+        1026,
+        540,
+        1066,
+        896
+      ]
+    ],
+    "circles": [
+      {
+        "x": 270,
+        "y": 280,
+        "rx": 34,
+        "ry": 22,
+        "kind": "furnace"
+      },
+      {
+        "x": 270,
+        "y": 744,
+        "rx": 34,
+        "ry": 22,
+        "kind": "furnace"
+      },
+      {
+        "x": 1260,
+        "y": 280,
+        "rx": 34,
+        "ry": 22,
+        "kind": "furnace"
+      },
+      {
+        "x": 1260,
+        "y": 744,
+        "rx": 34,
+        "ry": 22,
+        "kind": "furnace"
+      },
+      {
+        "x": 680,
+        "y": 512,
+        "rx": 32,
+        "ry": 14,
+        "kind": "slab"
+      },
+      {
+        "x": 856,
+        "y": 512,
+        "rx": 32,
+        "ry": 14,
+        "kind": "slab"
+      },
+      {
+        "x": 600,
+        "y": 420,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 936,
+        "y": 420,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 600,
+        "y": 604,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 936,
+        "y": 604,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "dustman",
+      "x": 312,
+      "y": 816
+    },
+    {
+      "type": "dustman",
+      "x": 496,
+      "y": 432
+    },
+    {
+      "type": "dustman",
+      "x": 800,
+      "y": 600
+    },
+    {
+      "type": "bone",
+      "x": 1120,
+      "y": 512
+    },
+    {
+      "type": "bone",
+      "x": 880,
+      "y": 848
+    },
+    {
+      "type": "fiend",
+      "x": 1168,
+      "y": 656
+    },
+    {
+      "type": "dustman",
+      "x": 1344,
+      "y": 608
+    },
+    {
+      "type": "bone",
+      "x": 1280,
+      "y": 208
+    },
+    {
+      "type": "fiend",
+      "x": 1352,
+      "y": 328
+    }
+  ],
+  "chests": [
+    {
+      "x": 1096,
+      "y": 160,
+      "gold": 21,
+      "xp": 18,
+      "trinket": "dustman_badge"
+    },
+    {
+      "x": 656,
+      "y": 576,
+      "gold": 23,
+      "xp": 18,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 424,
+      "y": 280,
+      "gold": 25,
+      "xp": 18,
+      "trinket": "dustman_badge"
+    },
+    {
+      "x": 440,
+      "y": 776,
+      "gold": 27,
+      "xp": 18,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 1120,
+      "y": 808,
+      "gold": 29,
+      "xp": 18,
+      "trinket": "dustman_badge"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 424,
+      "y": 576
+    },
+    {
+      "x": 648,
+      "y": 376
+    },
+    {
+      "x": 984,
+      "y": 384
+    },
+    {
+      "x": 1240,
+      "y": 800,
+      "item": "might"
+    }
+  ],
+  "biome": "mortuary",
+  "zones": [
+    {
+      "t": "conduit",
+      "pts": [
+        [
+          270,
+          310
+        ],
+        [
+          270,
+          512
+        ],
+        [
+          470,
+          512
+        ]
+      ],
+      "color": "#b06a3c",
+      "w": 4,
+      "glow": "#ff7a1c"
+    },
+    {
+      "t": "conduit",
+      "pts": [
+        [
+          1260,
+          310
+        ],
+        [
+          1260,
+          512
+        ],
+        [
+          1066,
+          512
+        ]
+      ],
+      "color": "#b06a3c",
+      "w": 4,
+      "glow": "#ff7a1c"
+    }
+  ],
+  "props": [
+    {
+      "t": "banner",
+      "x": 620,
+      "y": 200
+    },
+    {
+      "t": "banner",
+      "x": 768,
+      "y": 200
+    },
+    {
+      "t": "banner",
+      "x": 916,
+      "y": 200
+    },
+    {
+      "t": "grate",
+      "x": 1086,
+      "y": 304
+    },
+    {
+      "t": "grate",
+      "x": 382,
+      "y": 200
+    },
+    {
+      "t": "grate",
+      "x": 120,
+      "y": 584
+    },
+    {
+      "t": "grate",
+      "x": 712,
+      "y": 592
+    },
+    {
+      "t": "banner",
+      "x": 812,
+      "y": 200
+    },
+    {
+      "t": "banner",
+      "x": 1303,
+      "y": 864
+    },
+    {
+      "t": "banner",
+      "x": 1389,
+      "y": 768
+    },
+    {
+      "t": "banner",
+      "x": 538,
+      "y": 728
+    },
+    {
+      "t": "ash",
+      "x": 737,
+      "y": 352
+    },
+    {
+      "t": "ash",
+      "x": 363,
+      "y": 368
+    },
+    {
+      "t": "ash",
+      "x": 239,
+      "y": 392
+    },
+    {
+      "t": "ash",
+      "x": 969,
+      "y": 576
+    },
+    {
+      "t": "ash",
+      "x": 1233,
+      "y": 424
+    },
+    {
+      "t": "ash",
+      "x": 143,
+      "y": 672
+    },
+    {
+      "t": "ash",
+      "x": 1187,
+      "y": 848
+    },
+    {
+      "t": "skulls",
+      "x": 981,
+      "y": 832
+    },
+    {
+      "t": "skulls",
+      "x": 740,
+      "y": 872
+    },
+    {
+      "t": "urn",
+      "x": 977,
+      "y": 184
+    },
+    {
+      "t": "urn",
+      "x": 852,
+      "y": 680
+    },
+    {
+      "t": "urn",
+      "x": 138,
+      "y": 256
+    },
+    {
+      "t": "hanglamp",
+      "x": 578,
+      "y": 168,
+      "color": "#ff9a3c"
+    },
+    {
+      "t": "hanglamp",
+      "x": 1420,
+      "y": 392,
+      "color": "#ff9a3c"
+    },
+    {
+      "t": "hanglamp",
+      "x": 703,
+      "y": 200,
+      "color": "#ff9a3c"
+    },
+    {
+      "t": "hanglamp",
+      "x": 126,
+      "y": 368,
+      "color": "#ff9a3c"
+    }
+  ],
+  "atmosphere": {
+    "kind": "embers",
+    "color": "#ff9a3c",
+    "count": 90
+  },
+  "sightDoors": [
+    {
+      "id": "mortuary1-embalm-door",
+      "name": "Mortuary Inner Door",
+      "x": 1026,
+      "y": 484,
+      "w": 40,
+      "h": 56,
+      "orientation": "vertical",
+      "room": {
+        "x": 1066,
+        "y": 128,
+        "w": 374,
+        "h": 768
+      },
+      "dc": 12,
+      "clueTarget": "embalming herbs, rattling bones, and Dustmen guards"
+    }
+  ]
+}

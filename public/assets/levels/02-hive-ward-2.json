@@ -1,0 +1,349 @@
+{
+  "id": "02-hive-ward-2",
+  "order": 2,
+  "region": "SIGIL \u00b7 HIVE WARD",
+  "title": "Hive Ward: The Old Well",
+  "subtitle": "Herald of the Many-as-One \u00b7 The Rat King rises from the Old Well",
+  "introText": "Beyond the brass door lies the Old Well. A familiar voice echoes from the dark shaft \u2014 and the crowned Rat King rises.",
+  "winTitle": "King defeated",
+  "winStory": "Crown of Whispers equipped. Psychic damage is halved. The portal key bears a message. Meet at the Mortuary's back gate at the third bell.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Lure the Rat King's Devouring Charge into the Old Well to stun him, keep Dar'gath close to interrupt Psychic Blast, and cut down green healing rats.",
+  "clearBonusXp": 180,
+  "recruitsCompanion": "dargath",
+  "isBossMap": true,
+  "door": null,
+  "tavern": null,
+  "theme": {
+    "backdrop": null,
+    "style": "hive",
+    "wallStyle": "tenement",
+    "bgColor": "#090814",
+    "ambientTint": "#0c08223d",
+    "rain": true,
+    "rainColor": "#a8b8e8",
+    "floorBase": "#363649",
+    "wallTop": "#4a2730",
+    "wallTrim": "#8f7154",
+    "lanternColor": "#ffb54a",
+    "lanterns": [
+      [
+        440,
+        290
+      ],
+      [
+        1080,
+        290
+      ],
+      [
+        440,
+        690
+      ],
+      [
+        1080,
+        690
+      ],
+      [
+        761,
+        250
+      ],
+      [
+        761,
+        730
+      ]
+    ]
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 500,
+      "y": 527
+    },
+    "layout": "The Old Well Square",
+    "circles": [
+      {
+        "x": 761,
+        "y": 489,
+        "rx": 55,
+        "ry": 46,
+        "kind": "old_well"
+      }
+    ],
+    "walls": [
+      [
+        96,
+        128,
+        380,
+        300
+      ],
+      [
+        1156,
+        128,
+        1440,
+        300
+      ],
+      [
+        96,
+        720,
+        380,
+        896
+      ],
+      [
+        1156,
+        720,
+        1440,
+        896
+      ]
+    ]
+  },
+  "boss": {
+    "id": "rat_king",
+    "name": "The Rat King",
+    "title": "Herald of the Many-as-One",
+    "kind": "rat_king",
+    "sprite": "boss_rat_king",
+    "x": 960,
+    "y": 489,
+    "hp": 84,
+    "r": 24,
+    "spd": 88,
+    "color": "#c95bff",
+    "xp": 180,
+    "worth": 150,
+    "well": {
+      "x": 761,
+      "y": 489,
+      "rx": 55,
+      "ry": 46
+    },
+    "arena": {
+      "x": 761,
+      "y": 489,
+      "rx": 278,
+      "ry": 174
+    },
+    "spoils": {
+      "gold": 150,
+      "cloth": 3,
+      "crownOfWhispers": true,
+      "portalKey": true,
+      "inscription": "Meet at the Mortuary's back gate at the third bell."
+    },
+    "phases": [
+      {
+        "from": 1,
+        "label": "Phase I \u00b7 Armored",
+        "speedMult": 1.0,
+        "pause": 0.96,
+        "attacks": [
+          {
+            "kind": "charge",
+            "name": "Devouring Charge",
+            "dmg": 3
+          },
+          {
+            "kind": "slam",
+            "name": "Crushing Blow",
+            "dmg": 3,
+            "r": 105
+          },
+          {
+            "kind": "blast",
+            "name": "Psychic Blast",
+            "dmg": 2,
+            "len": 287
+          },
+          {
+            "kind": "brood",
+            "name": "Swarm Release"
+          }
+        ]
+      },
+      {
+        "from": 0.5,
+        "label": "Phase II \u00b7 Exposed",
+        "speedMult": 1.25,
+        "pause": 0.63,
+        "attacks": [
+          {
+            "kind": "brood",
+            "name": "Stop the healing rats"
+          },
+          {
+            "kind": "charge",
+            "name": "Devouring Charge",
+            "dmg": 3
+          },
+          {
+            "kind": "slam",
+            "name": "Crushing Blow",
+            "dmg": 3,
+            "r": 105
+          },
+          {
+            "kind": "blast",
+            "name": "Psychic Blast",
+            "dmg": 2,
+            "len": 287
+          }
+        ],
+        "summon": {
+          "type": "rat",
+          "count": 2
+        }
+      }
+    ],
+    "rewards": {
+      "coins": 150,
+      "xp": 180,
+      "trinket": "crown_of_whispers",
+      "items": {
+        "bandage": 3
+      }
+    }
+  },
+  "cutscene": {
+    "title": "The Rat King",
+    "subtitle": "Herald of the Many-as-One \u00b7 The Old Well",
+    "tactic": "Lure his charge into the well. Strike while he's stunned. Keep Dar'gath close to interrupt Psychic Blast.",
+    "backdrop": {
+      "top": "#1c0e32",
+      "bottom": "#080612",
+      "accent": "#d07eff",
+      "theme": "hive"
+    },
+    "lines": [
+      {
+        "who": "boss",
+        "speaker": "Kaldreth's voice from the well",
+        "portrait": "/assets/img/jj-rat-king.webp",
+        "text": "Dargath, there you are! Let's go."
+      },
+      {
+        "who": "party",
+        "speaker": "Dar'gath",
+        "portrait": "/assets/img/jj-dargath-portrait.webp",
+        "text": "That wasn't you, was it?"
+      },
+      {
+        "who": "boss",
+        "speaker": "The Rat King",
+        "portrait": "/assets/img/jj-rat-king.webp",
+        "text": "We have been listening. We know where your friends are."
+      },
+      {
+        "who": "narrator",
+        "speaker": "Battle Tactics",
+        "portrait": "/assets/img/jj-rat-king.webp",
+        "text": "Lure his Devouring Charge into the Old Well to stun him. Keep Dar'gath close for Lance Interrupt on Psychic Blast, cut down green healing rats, and step out of the red circle slam."
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "rat",
+      "x": 960,
+      "y": 400
+    },
+    {
+      "type": "rat",
+      "x": 960,
+      "y": 590
+    }
+  ],
+  "chests": [
+    {
+      "x": 450,
+      "y": 489,
+      "gold": 25,
+      "xp": 20,
+      "items": {
+        "bandage": 1
+      }
+    },
+    {
+      "x": 1072,
+      "y": 489,
+      "gold": 25,
+      "xp": 20,
+      "items": {
+        "haste": 1
+      }
+    }
+  ],
+  "supplies": [
+    {
+      "x": 620,
+      "y": 360
+    },
+    {
+      "x": 900,
+      "y": 620
+    }
+  ],
+  "biome": "hive",
+  "atmosphere": {
+    "kind": "rain",
+    "color": "#a8b8e8",
+    "density": 1.0
+  },
+  "props": [
+    {
+      "t": "puddle",
+      "x": 500,
+      "y": 420
+    },
+    {
+      "t": "puddle",
+      "x": 1020,
+      "y": 580
+    },
+    {
+      "t": "crate",
+      "x": 420,
+      "y": 330
+    },
+    {
+      "t": "crate",
+      "x": 1100,
+      "y": 330
+    },
+    {
+      "t": "barrel",
+      "x": 420,
+      "y": 680
+    },
+    {
+      "t": "barrel",
+      "x": 1100,
+      "y": 680
+    },
+    {
+      "t": "lamp",
+      "x": 440,
+      "y": 290
+    },
+    {
+      "t": "lamp",
+      "x": 1080,
+      "y": 290
+    },
+    {
+      "t": "lamp",
+      "x": 440,
+      "y": 690
+    },
+    {
+      "t": "lamp",
+      "x": 1080,
+      "y": 690
+    }
+  ]
+}

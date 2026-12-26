@@ -1,0 +1,525 @@
+{
+  "id": "11-clerks-ward",
+  "order": 11,
+  "region": "SIGIL · CLERK'S WARD",
+  "title": "Clerk's Ward: Broken Portal & Civic Lanes",
+  "subtitle": "Doomguard raiders and a night hag after the compass",
+  "introText": "Seris delivered the planar compass from the Broken Portal. Now Doomguard raiders and the night hag Auntie Ashcrow want it.",
+  "winTitle": "Compass safe",
+  "winStory": "Auntie Ashcrow flees, dropping the Gem of Spell Echoes. The compass is safe — for now.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 160,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 880,
+    "y": 704,
+    "kind": "tavern",
+    "label": "Smoldering Corpse Bar"
+  },
+  "tavern": {
+    "id": "smoldering-corpse",
+    "name": "Smoldering Corpse Bar",
+    "kind": "tavern",
+    "keeper": "Barkis",
+    "flavor": "The floating embers of Ignus light every mug in this famous bar near Harmonium headquarters.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
+      "whetstone",
+      "planar_ward",
+      "dargath_manual",
+      "ocosc_manual",
+      "cog_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "clerks",
+    "wallStyle": "marble_civic",
+    "bgColor": "#3a2e1c",
+    "ambientTint": "#ffe5a022",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#d4c8ae",
+    "wallTop": "#ebdfc4",
+    "wallTrim": "#d9ac40",
+    "lanternColor": "#ffe6a0",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 176,
+      "y": 512
+    },
+    "layout": "Marble Plaza and Colonnades",
+    "walls": [
+      [
+        96,
+        128,
+        420,
+        260
+      ],
+      [
+        96,
+        764,
+        420,
+        896
+      ],
+      [
+        1116,
+        128,
+        1440,
+        260
+      ],
+      [
+        1116,
+        764,
+        1440,
+        896
+      ],
+      [
+        470,
+        128,
+        1066,
+        168
+      ],
+      [
+        470,
+        856,
+        1066,
+        896
+      ],
+      [
+        96,
+        330,
+        260,
+        360,
+        "hedge"
+      ],
+      [
+        96,
+        664,
+        260,
+        694,
+        "hedge"
+      ],
+      [
+        1276,
+        330,
+        1440,
+        360,
+        "hedge"
+      ],
+      [
+        1276,
+        664,
+        1440,
+        694,
+        "hedge"
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 64,
+        "ry": 42,
+        "kind": "fountain"
+      },
+      {
+        "x": 348,
+        "y": 320,
+        "rx": 16,
+        "ry": 10,
+        "kind": "column"
+      },
+      {
+        "x": 348,
+        "y": 704,
+        "rx": 16,
+        "ry": 10,
+        "kind": "column"
+      },
+      {
+        "x": 468,
+        "y": 320,
+        "rx": 16,
+        "ry": 10,
+        "kind": "column"
+      },
+      {
+        "x": 468,
+        "y": 704,
+        "rx": 16,
+        "ry": 10,
+        "kind": "column"
+      },
+      {
+        "x": 588,
+        "y": 320,
+        "rx": 16,
+        "ry": 10,
+        "kind": "column"
+      },
+      {
+        "x": 588,
+        "y": 704,
+        "rx": 16,
+        "ry": 10,
+        "kind": "column"
+      },
+      {
+        "x": 948,
+        "y": 320,
+        "rx": 16,
+        "ry": 10,
+        "kind": "column"
+      },
+      {
+        "x": 948,
+        "y": 704,
+        "rx": 16,
+        "ry": 10,
+        "kind": "column"
+      },
+      {
+        "x": 1068,
+        "y": 320,
+        "rx": 16,
+        "ry": 10,
+        "kind": "column"
+      },
+      {
+        "x": 1068,
+        "y": 704,
+        "rx": 16,
+        "ry": 10,
+        "kind": "column"
+      },
+      {
+        "x": 1188,
+        "y": 320,
+        "rx": 16,
+        "ry": 10,
+        "kind": "column"
+      },
+      {
+        "x": 1188,
+        "y": 704,
+        "rx": 16,
+        "ry": 10,
+        "kind": "column"
+      },
+      {
+        "x": 330,
+        "y": 430,
+        "rx": 22,
+        "ry": 12,
+        "kind": "planter"
+      },
+      {
+        "x": 330,
+        "y": 594,
+        "rx": 22,
+        "ry": 12,
+        "kind": "planter"
+      },
+      {
+        "x": 1206,
+        "y": 430,
+        "rx": 22,
+        "ry": 12,
+        "kind": "planter"
+      },
+      {
+        "x": 1206,
+        "y": 594,
+        "rx": 22,
+        "ry": 12,
+        "kind": "planter"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "tough",
+      "name": "Doomguard Raider",
+      "x": 584,
+      "y": 504
+    },
+    {
+      "type": "tough",
+      "name": "Doomguard Raider",
+      "x": 400,
+      "y": 688
+    },
+    {
+      "type": "tough",
+      "name": "Doomguard Raider",
+      "hp": 5,
+      "x": 808,
+      "y": 584
+    },
+    {
+      "type": "cultist",
+      "name": "Doomguard Raider",
+      "x": 888,
+      "y": 496
+    },
+    {
+      "type": "fiend",
+      "name": "Auntie Ashcrow",
+      "hp": 8,
+      "xp": 75,
+      "x": 1096,
+      "y": 464
+    },
+    {
+      "type": "planar_imp",
+      "x": 1128,
+      "y": 688
+    },
+    {
+      "type": "planar_imp",
+      "x": 1016,
+      "y": 704
+    },
+    {
+      "type": "imp",
+      "x": 1360,
+      "y": 464
+    },
+    {
+      "type": "tough",
+      "name": "Doomguard Raider",
+      "x": 1296,
+      "y": 624
+    }
+  ],
+  "chests": [
+    {
+      "x": 696,
+      "y": 584,
+      "gold": 25,
+      "xp": 20,
+      "trinket": "modron_cog"
+    },
+    {
+      "x": 1008,
+      "y": 816,
+      "gold": 27,
+      "xp": 20,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 1072,
+      "y": 208,
+      "gold": 29,
+      "xp": 20,
+      "trinket": "modron_cog"
+    },
+    {
+      "x": 1384,
+      "y": 736,
+      "gold": 31,
+      "xp": 20,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 712,
+      "y": 808,
+      "gold": 33,
+      "xp": 20,
+      "trinket": "modron_cog"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 392,
+      "y": 320
+    },
+    {
+      "x": 512,
+      "y": 376
+    },
+    {
+      "x": 1048,
+      "y": 592
+    },
+    {
+      "x": 1208,
+      "y": 368,
+      "item": "ward"
+    }
+  ],
+  "biome": "clerks",
+  "zones": [
+    {
+      "t": "rug",
+      "r": [
+        96,
+        488,
+        700,
+        536
+      ],
+      "color": "#7a1f2c",
+      "trim": "#d9ac40"
+    },
+    {
+      "t": "rug",
+      "r": [
+        836,
+        488,
+        1440,
+        536
+      ],
+      "color": "#7a1f2c",
+      "trim": "#d9ac40"
+    },
+    {
+      "t": "inlay",
+      "x": 768,
+      "y": 512,
+      "r": 132,
+      "color": "#d9ac40",
+      "squash": 0.74,
+      "points": 8
+    },
+    {
+      "t": "inlay",
+      "x": 768,
+      "y": 512,
+      "r": 200,
+      "color": "#d9ac40",
+      "squash": 0.74,
+      "points": 12
+    }
+  ],
+  "props": [
+    {
+      "t": "bench",
+      "x": 640,
+      "y": 420
+    },
+    {
+      "t": "bench",
+      "x": 896,
+      "y": 420
+    },
+    {
+      "t": "bench",
+      "x": 640,
+      "y": 610
+    },
+    {
+      "t": "bench",
+      "x": 896,
+      "y": 610
+    },
+    {
+      "t": "lamp",
+      "x": 469,
+      "y": 808
+    },
+    {
+      "t": "lamp",
+      "x": 120,
+      "y": 632
+    },
+    {
+      "t": "lamp",
+      "x": 173,
+      "y": 304
+    },
+    {
+      "t": "lamp",
+      "x": 1399,
+      "y": 608
+    },
+    {
+      "t": "lamp",
+      "x": 258,
+      "y": 720
+    },
+    {
+      "t": "lamp",
+      "x": 125,
+      "y": 728
+    },
+    {
+      "t": "lamp",
+      "x": 441,
+      "y": 160
+    },
+    {
+      "t": "lamp",
+      "x": 1413,
+      "y": 288
+    },
+    {
+      "t": "lamp",
+      "x": 281,
+      "y": 296
+    },
+    {
+      "t": "bench",
+      "x": 875,
+      "y": 192
+    },
+    {
+      "t": "bench",
+      "x": 1266,
+      "y": 288
+    },
+    {
+      "t": "bench",
+      "x": 975,
+      "y": 192
+    },
+    {
+      "t": "planter",
+      "x": 755,
+      "y": 448
+    },
+    {
+      "t": "planter",
+      "x": 125,
+      "y": 432
+    },
+    {
+      "t": "planter",
+      "x": 1223,
+      "y": 720
+    },
+    {
+      "t": "planter",
+      "x": 565,
+      "y": 832
+    },
+    {
+      "t": "signpost",
+      "x": 878,
+      "y": 832
+    }
+  ],
+  "atmosphere": {
+    "kind": "motes",
+    "color": "#ffe6a0",
+    "count": 60
+  }
+}

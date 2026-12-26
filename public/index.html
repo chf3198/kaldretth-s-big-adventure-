@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#080b17">
+<meta name="description" content="An original 16-bit Planescape adventure in Sigil. Draw your sword, recruit companions, trade in taverns, and explore modular levels.">
+<title>Kaldreth's Big Adventure</title>
+<link rel="stylesheet" href="/assets/css/game.css?v=mod27">
+<link rel="stylesheet" href="/assets/css/cloud.css?v=mod23">
+<link rel="stylesheet" href="/assets/css/ai.css?v=mod12">
+</head>
+<body>
+<main id="game" class="title">
+  <div id="backdrop"><img alt="" id="cover" src="/assets/img/cover.png" fetchpriority="high"></div>
+  <canvas id="screen" aria-label="The streets of Sigil"></canvas>
+  <button id="accountBtn" type="button" aria-label="Account and sign in"><span>Sign in</span></button>
+  <div id="home">
+    <h1><canvas id="logo" aria-label="Kaldreth's Big Adventure">Kaldreth's Big Adventure</canvas></h1>
+    <p class="intro">Oh no! Kaldreth has gotten separated<br>from his companions and must<br>survive the <em>Hive Ward.</em></p>
+    <div id="diffPicker" aria-label="Difficulty selection"></div>
+    <button id="begin" class="gold"><i data-art="sword"></i><span>Begin Adventure</span></button>
+    <button id="resumeBtn" type="button" hidden><span>Continue Adventure</span><small id="resumeMeta"></small></button>
+    <div class="title-actions">
+      <button id="help" class="plain"><i data-art="pad"></i>Controls</button>
+      <button id="tavernTitleBtn" class="plain" type="button" hidden><i data-art="tavern"></i>Tavern</button>
+      <button id="boardBtn" class="plain" type="button"><i data-art="xp"></i>High Scores</button>
+    </div>
+    <p id="authNotice" role="status" hidden></p>
+  </div>
+  <section id="hud" hidden aria-label="Game status">
+    <div id="status">
+      <div id="hp" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="12"></div>
+      <div class="resources">
+        <span id="diffBadge" class="diff-badge" data-diff="standard" title="Difficulty">Std</span>
+        <span title="Character Level &amp; XP" class="xp-res"><i data-art="xp"></i><b id="xpHud">Lv1 · 0</b></span>
+        <button id="charBtn" type="button" class="char-btn" title="Kaldreth 5e Sheet (C)">5e</button>
+        <span title="Coins"><i data-art="coin"></i><b id="gold">0</b></span>
+        <button id="healHud" title="Use bandage (H)" aria-label="Use bandage"><i data-art="wrap"></i><b id="cloth">1</b></button>
+      </div>
+      <div id="partyHud" hidden></div>
+      <div id="compChips" class="comp-chips" hidden aria-label="Companion health. Tap a companion to share a bandage or revive."></div>
+      <div id="buffChips" hidden aria-live="polite"></div>
+      <div id="condChips" hidden aria-live="polite"></div>
+      <div id="crownBadge" hidden title="Crown of Whispers equipped: Psychic damage is halved"><i id="crownHudIcon"></i><span>Crown of Whispers</span></div>
+    </div>
+    <div id="bossBar" hidden aria-live="polite"><div class="boss-names"><strong id="bossName"></strong><small id="bossTitle"></small><em id="bossPhase"></em></div><div class="boss-track"><div id="bossFill"></div></div><span id="bossIntent" class="boss-intent"></span></div>
+    <div id="quick" role="toolbar" aria-label="Quick actions: bandage and buffs (keys 1 to 4)"></div>
+    <button id="progress" title="View map and objectives (M)" aria-label="View map and objectives">
+      <span><i data-art="skull"></i><b id="kills">0/9</b></span>
+      <span><i data-art="chest"></i><b id="loot">0/5</b></span>
+    </button>
+    <div id="location" hidden><small>SIGIL</small><strong>The Hive Ward</strong></div>
+    <div id="rollPill" class="roll-pill" aria-live="polite" hidden></div>
+    <button id="revivePill" class="revive-pill" type="button" hidden></button>
+    <div id="playerDownBanner" class="player-down" hidden aria-live="polite"></div>
+    <div id="banner" aria-live="polite" hidden></div>
+    <div id="specBar" hidden role="toolbar" aria-label="Kaldreth special attacks (Q, R, V)"></div>
+    <div id="riftHud" class="rift-hud" aria-live="polite" hidden></div>
+    <div id="bountyHud" class="chip" hidden aria-live="polite"></div>
+    <div id="barkStrip" hidden aria-live="polite" role="status"><div id="barkPortrait"></div><div class="bark-body"><strong id="barkWho"></strong><p id="barkText"></p></div></div>
+    <div id="hint"><span><kbd>WASD</kbd> Move</span><span><kbd>Space</kbd> Swing</span><span><kbd>E</kbd> Open</span><span><kbd>1-4</kbd> Items</span><span><kbd>H</kbd> Heal</span><span><kbd>M</kbd> Map</span></div>
+    <div id="touch">
+      <div id="joystick"><div id="base"><b id="stick"></b></div></div>
+      <button id="strike" class="touch-button" aria-label="Swing sword"><i data-art="sword"></i></button>
+      <button id="doorBtn" class="touch-button door-button" type="button" aria-label="Enter tavern or camp" hidden><span>Enter</span></button>
+    </div>
+  </section>
+  <div id="cutscene" hidden role="dialog" aria-label="Boss cut-scene">
+    <div class="cs-bar top"></div>
+    <header><small>BOSS BATTLE</small><h2 id="csTitle"></h2><p id="csSub"></p></header>
+    <div id="csBox" data-who="narrator">
+      <div id="csPortrait"></div>
+      <div class="cs-body"><strong id="csSpeaker"></strong><p id="csText"></p></div>
+    </div>
+    <footer><span id="csSource"></span><span class="cs-hint">Space / Enter / tap to continue</span><button id="csNext" type="button" tabindex="-1">Next</button><button id="csSkip" type="button">Skip</button></footer>
+    <div class="cs-bar bot"></div>
+  </div>
+  <nav aria-label="Game options">
+    <button id="audio" class="square" data-art="sound" aria-label="Mute audio" title="Mute audio"></button>
+    <button id="expand" class="square" data-art="expand" aria-label="Full screen" title="Full screen (F)"></button>
+    <button id="pause" class="square" data-art="pause" aria-label="Pause and view map" title="Pause and view map (Esc)" hidden></button>
+  </nav>
+  <div id="shade" hidden>
+    <section id="panel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="heading">
+      <button id="close" data-art="close" aria-label="Close" class="square"></button>
+      <h2 id="heading">Controls</h2>
+      <div id="guide">
+        <div class="row move"><kbd>WASD</kbd> or <kbd>Arrows</kbd><span>Move</span></div>
+        <div class="row"><kbd>Space</kbd> or <kbd>Click</kbd><span>Swing sword</span></div>
+        <div class="row"><kbd>E</kbd><span>Open chest</span></div>
+        <div class="row"><kbd>H</kbd><span>Use bandage</span></div>
+        <div class="row"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><span>Quick items: bandage, Haste, Might, Ward</span></div>
+        <div class="row"><kbd>M</kbd> or <kbd>Esc</kbd><span>Map &amp; pause</span></div>
+        <div class="guideTouch"><p>Drag the left stick to move. Hold the sword to attack a nearby enemy. Tap it beside a chest to open it.</p><p>Tap a quick-item slot (bandage, Haste, Might, Ward) to use it. Pause to check the map.</p></div>
+        <button id="switch">Use touch controls</button>
+        <p class="tip">Defeat all enemies and open every chest in each area to recruit companions and unlock Sigil's taverns.</p>
+      </div>
+      <div id="mapblock" hidden>
+        <canvas id="map" width="384" height="256" aria-label="Area map"></canvas>
+        <div class="legend"><span><i></i>You</span><span><i></i>Enemy</span><span><i></i>Chest</span><span><i></i>Bandage</span><span><i class="lg-door"></i>Tavern / camp</span><span><i class="lg-rift"></i>Planar rift</span></div>
+        <p class="mission"></p>
+        <div id="saveRow" hidden>
+          <button id="saveBtn" class="cloud-btn" type="button">Save progress</button>
+          <p id="saveStatus" aria-live="polite"></p>
+        </div>
+      </div>
+      <div id="result" hidden>
+        <div id="ratKingSpoils" hidden>
+          <div class="rk-prize"><i data-art="coin"></i>150 gold &nbsp; <i data-art="wrap"></i>3 bandages</div>
+          <div class="rk-relic"><i id="crownSpoilIcon"></i><div><b>Crown of Whispers</b><span>Equipped. Psychic damage is halved.</span></div></div>
+          <div class="rk-relic"><i id="keyArt"></i><div><b>Brass portal key</b><span>You recognize the handwriting on its tag.</span></div></div>
+          <p class="rk-inscription">“Meet at the Mortuary’s back gate at the third bell.”</p>
+        </div>
+        <p id="story"></p>
+        <div id="unlockNotices" hidden></div>
+        <div class="totals">
+          <span><i data-art="skull"></i><b></b></span>
+          <span><i data-art="chest"></i><b></b></span>
+          <span><i data-art="xp"></i><b></b></span>
+          <span><i data-art="coin"></i><b></b></span>
+        </div>
+        <p id="scoreStatus" aria-live="polite"></p>
+      </div>
+      <div id="tavernBlock" hidden>
+        <div id="tavernBody"></div>
+      </div>
+      <div id="accountBlock" hidden>
+        <div id="accountBody"></div>
+      </div>
+      <div id="rpgBlock" hidden><div id="rpgBody"></div></div>
+      <div id="boardBlock" hidden>
+        <div id="boardBody"></div>
+      </div>
+      <div id="panelFooter">
+        <button class="gold" id="primary">Resume</button>
+        <div id="secondary">
+          <button id="how">Controls</button>
+          <button id="endTavernBtn" type="button" hidden>Visit Tavern</button>
+          <button id="endBoardBtn" type="button" hidden>High Scores</button>
+          <button id="quit">Title screen</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="/assets/js/telemetry.js?v=mod22"></script>
+<script src="/assets/js/logo.js?v=mod9"></script>
+<script src="/assets/js/art.js?v=mod9"></script>
+<script src="/assets/js/art2.js?v=mod27"></script>
+<script src="/assets/js/jj_art.js?v=mod9"></script>
+<script src="/assets/js/audio.js?v=mod9"></script>
+<script src="/assets/js/levels.js?v=mod17"></script>
+<script src="/assets/js/rpg5e.js?v=mod23"></script>
+<script src="/assets/js/rpg_ui.js?v=mod9"></script>
+<script src="/assets/js/ward.js?v=mod27"></script>
+<script src="/assets/js/biome_art.js?v=mod27"></script>
+<script src="/assets/js/biome_props.js?v=mod9"></script>
+<script src="/assets/js/scene.js?v=mod27"></script>
+<script src="/assets/js/cloud.js?v=mod27"></script>
+<script src="/assets/js/ai_offline.js?v=mod9"></script>
+<script src="/assets/js/ai.js?v=mod16"></script>
+<script src="/assets/js/autosave.js?v=mod27"></script>
+<script src="/assets/js/main.js?v=mod27"></script>
+</body>
+</html>

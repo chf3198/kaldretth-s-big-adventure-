@@ -1,0 +1,544 @@
+{
+  "id": "09-rag-pickers-1",
+  "order": 9,
+  "region": "SIGIL · RAG PICKER'S SQUARE",
+  "title": "Rag Picker's Square: Lennik's Trail",
+  "subtitle": "The Priest of Moander and his rot cultists",
+  "introText": "Following Lennik's trail through Rag Picker's Square, the party meets the Priest of Moander and his rot cultists.",
+  "winTitle": "Trail followed",
+  "winStory": "The Priest of Moander trades Lennik's bundle for a bottle of strange green goo.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 140,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 304,
+    "y": 672,
+    "kind": "tavern",
+    "label": "Murge's Apothecary"
+  },
+  "tavern": {
+    "id": "murges-apothecary",
+    "name": "Murge's Apothecary",
+    "kind": "tavern",
+    "keeper": "Murge",
+    "flavor": "Shelves of bottles and bitter smells. Murge wants Razorvine Sap, Refined Dustman Ash, Condensed Portal Soot and fresh Hive Sludge Culture.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
+      "planar_ward",
+      "whetstone",
+      "ocosc_manual",
+      "cog_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "ragpickers",
+    "wallStyle": "shanty",
+    "bgColor": "#0b0806",
+    "ambientTint": "#120c0640",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#4c3b2a",
+    "wallTop": "#7e5c3a",
+    "wallTrim": "#b39d6c",
+    "lanternColor": "#ffb347",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 208,
+      "y": 312
+    },
+    "layout": "Junkyard Maze",
+    "walls": [
+      [
+        96,
+        128,
+        300,
+        260
+      ],
+      [
+        380,
+        128,
+        520,
+        330
+      ],
+      [
+        600,
+        128,
+        900,
+        230
+      ],
+      [
+        980,
+        128,
+        1120,
+        330
+      ],
+      [
+        1200,
+        128,
+        1440,
+        280
+      ],
+      [
+        96,
+        640,
+        260,
+        800
+      ],
+      [
+        350,
+        690,
+        560,
+        896
+      ],
+      [
+        650,
+        640,
+        820,
+        780
+      ],
+      [
+        920,
+        720,
+        1120,
+        896
+      ],
+      [
+        1200,
+        690,
+        1440,
+        830
+      ],
+      [
+        150,
+        360,
+        300,
+        520,
+        "junk"
+      ],
+      [
+        390,
+        430,
+        560,
+        590,
+        "junk"
+      ],
+      [
+        650,
+        330,
+        830,
+        470,
+        "junk"
+      ],
+      [
+        900,
+        420,
+        1100,
+        610,
+        "junk"
+      ],
+      [
+        1180,
+        380,
+        1330,
+        560,
+        "junk"
+      ]
+    ],
+    "circles": [
+      {
+        "x": 700,
+        "y": 560,
+        "rx": 30,
+        "ry": 16,
+        "kind": "shanty"
+      },
+      {
+        "x": 1010,
+        "y": 660,
+        "rx": 30,
+        "ry": 16,
+        "kind": "shanty"
+      },
+      {
+        "x": 850,
+        "y": 580,
+        "rx": 30,
+        "ry": 18,
+        "kind": "junkheap"
+      },
+      {
+        "x": 300,
+        "y": 610,
+        "rx": 28,
+        "ry": 16,
+        "kind": "junkheap"
+      },
+      {
+        "x": 1300,
+        "y": 620,
+        "rx": 28,
+        "ry": 14,
+        "kind": "shanty"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "cultist",
+      "name": "Rot Cultist",
+      "x": 736,
+      "y": 296
+    },
+    {
+      "type": "cultist",
+      "name": "Rot Cultist",
+      "x": 632,
+      "y": 520
+    },
+    {
+      "type": "cultist",
+      "name": "Rot Cultist",
+      "x": 488,
+      "y": 656
+    },
+    {
+      "type": "ooze",
+      "name": "Rot Slime",
+      "hp": 5,
+      "x": 872,
+      "y": 656
+    },
+    {
+      "type": "ooze",
+      "name": "Rot Slime",
+      "hp": 5,
+      "x": 1216,
+      "y": 344
+    },
+    {
+      "type": "cultist",
+      "name": "Priest of Moander",
+      "hp": 8,
+      "xp": 70,
+      "x": 1168,
+      "y": 656
+    },
+    {
+      "type": "rat",
+      "x": 1376,
+      "y": 344
+    },
+    {
+      "type": "rat",
+      "x": 1368,
+      "y": 568
+    },
+    {
+      "type": "cultist",
+      "name": "Rot Cultist",
+      "x": 1352,
+      "y": 864
+    }
+  ],
+  "chests": [
+    {
+      "x": 1128,
+      "y": 472,
+      "gold": 23,
+      "xp": 19,
+      "trinket": "moander_idol"
+    },
+    {
+      "x": 296,
+      "y": 856,
+      "gold": 25,
+      "xp": 19,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 560,
+      "y": 192,
+      "gold": 27,
+      "xp": 19,
+      "trinket": "moander_idol"
+    },
+    {
+      "x": 1216,
+      "y": 864,
+      "gold": 29,
+      "xp": 19,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 600,
+      "y": 400,
+      "gold": 31,
+      "xp": 19,
+      "trinket": "moander_idol"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 352,
+      "y": 584
+    },
+    {
+      "x": 600,
+      "y": 640
+    },
+    {
+      "x": 808,
+      "y": 832
+    },
+    {
+      "x": 1360,
+      "y": 448,
+      "item": "haste"
+    }
+  ],
+  "biome": "ragpickers",
+  "zones": [
+    {
+      "t": "road",
+      "r": [
+        96,
+        260,
+        1440,
+        360
+      ],
+      "style": "plank"
+    },
+    {
+      "t": "road",
+      "r": [
+        560,
+        330,
+        650,
+        700
+      ],
+      "style": "plank"
+    },
+    {
+      "t": "road",
+      "r": [
+        96,
+        590,
+        1440,
+        650
+      ],
+      "style": "plank"
+    },
+    {
+      "t": "road",
+      "r": [
+        1100,
+        330,
+        1200,
+        900
+      ],
+      "style": "plank"
+    }
+  ],
+  "props": [
+    {
+      "t": "hanglamp",
+      "x": 194,
+      "y": 840
+    },
+    {
+      "t": "hanglamp",
+      "x": 602,
+      "y": 744
+    },
+    {
+      "t": "hanglamp",
+      "x": 1076,
+      "y": 392
+    },
+    {
+      "t": "hanglamp",
+      "x": 217,
+      "y": 616
+    },
+    {
+      "t": "hanglamp",
+      "x": 1158,
+      "y": 192
+    },
+    {
+      "t": "hanglamp",
+      "x": 356,
+      "y": 280
+    },
+    {
+      "t": "hanglamp",
+      "x": 126,
+      "y": 400
+    },
+    {
+      "t": "puddle",
+      "x": 118,
+      "y": 512,
+      "color": "#3a2f22"
+    },
+    {
+      "t": "puddle",
+      "x": 440,
+      "y": 392,
+      "color": "#3a2f22"
+    },
+    {
+      "t": "puddle",
+      "x": 239,
+      "y": 872,
+      "color": "#3a2f22"
+    },
+    {
+      "t": "puddle",
+      "x": 154,
+      "y": 600,
+      "color": "#3a2f22"
+    },
+    {
+      "t": "puddle",
+      "x": 1354,
+      "y": 304,
+      "color": "#3a2f22"
+    },
+    {
+      "t": "puddle",
+      "x": 1229,
+      "y": 600,
+      "color": "#3a2f22"
+    },
+    {
+      "t": "rubble",
+      "x": 778,
+      "y": 584
+    },
+    {
+      "t": "rubble",
+      "x": 1156,
+      "y": 432
+    },
+    {
+      "t": "rubble",
+      "x": 362,
+      "y": 384
+    },
+    {
+      "t": "rubble",
+      "x": 854,
+      "y": 848
+    },
+    {
+      "t": "rubble",
+      "x": 702,
+      "y": 808
+    },
+    {
+      "t": "rubble",
+      "x": 344,
+      "y": 152
+    },
+    {
+      "t": "rubble",
+      "x": 870,
+      "y": 360
+    },
+    {
+      "t": "barrel",
+      "x": 872,
+      "y": 520
+    },
+    {
+      "t": "barrel",
+      "x": 1027,
+      "y": 696
+    },
+    {
+      "t": "barrel",
+      "x": 971,
+      "y": 384
+    },
+    {
+      "t": "barrel",
+      "x": 612,
+      "y": 848
+    },
+    {
+      "t": "crate",
+      "x": 828,
+      "y": 272
+    },
+    {
+      "t": "crate",
+      "x": 1149,
+      "y": 768
+    },
+    {
+      "t": "crate",
+      "x": 647,
+      "y": 256
+    },
+    {
+      "t": "crate",
+      "x": 873,
+      "y": 752
+    },
+    {
+      "t": "vine",
+      "x": 1411,
+      "y": 664
+    },
+    {
+      "t": "vine",
+      "x": 944,
+      "y": 208
+    },
+    {
+      "t": "vine",
+      "x": 340,
+      "y": 488
+    },
+    {
+      "t": "vine",
+      "x": 1293,
+      "y": 664
+    },
+    {
+      "t": "bones",
+      "x": 850,
+      "y": 800
+    },
+    {
+      "t": "bones",
+      "x": 881,
+      "y": 256
+    }
+  ],
+  "atmosphere": {
+    "kind": "soot",
+    "color": "#3a3430",
+    "count": 80
+  }
+}

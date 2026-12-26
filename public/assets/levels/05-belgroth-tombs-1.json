@@ -1,0 +1,566 @@
+{
+  "id": "05-belgroth-tombs-1",
+  "order": 5,
+  "region": "SIGIL · CATACOMBS",
+  "title": "Belgroth Tombs: Sealed Vaults",
+  "subtitle": "Krixx's missing-persons job beneath the Hive",
+  "introText": "Krixx of the Copper Ladle sent the party to find seven missing regulars, Needa among them, in the sealed Belgroth vaults.",
+  "winTitle": "Vaults searched",
+  "winStory": "The vaults are quiet, but something deeper in the tombs is trying to open a door.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 100,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 520,
+    "y": 384,
+    "kind": "camp",
+    "label": "Vault Keeper's Camp"
+  },
+  "tavern": {
+    "id": "vault-keepers-camp",
+    "name": "Vault Keeper's Camp",
+    "kind": "camp",
+    "keeper": "Old Vault Keeper",
+    "flavor": "A guttering campfire between sealed family vaults. Someone left supplies here long ago.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "whetstone",
+      "planar_ward",
+      "thorne_manual",
+      "cog_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "tombs",
+    "wallStyle": "crypt",
+    "bgColor": "#0a0a0c",
+    "ambientTint": "#0a0e1a40",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#5d5a51",
+    "wallTop": "#6e6a5d",
+    "wallTrim": "#948d78",
+    "lanternColor": "#ffa04a",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 160,
+      "y": 512
+    },
+    "layout": "Crypt Chambers and Sarcophagus Hall",
+    "walls": [
+      [
+        470,
+        128,
+        510,
+        330
+      ],
+      [
+        470,
+        430,
+        510,
+        640
+      ],
+      [
+        470,
+        740,
+        510,
+        896
+      ],
+      [
+        560,
+        128,
+        640,
+        210
+      ],
+      [
+        896,
+        128,
+        976,
+        210
+      ],
+      [
+        560,
+        812,
+        640,
+        896
+      ],
+      [
+        896,
+        812,
+        976,
+        896
+      ],
+      [
+        96,
+        128,
+        200,
+        196
+      ],
+      [
+        96,
+        828,
+        200,
+        896
+      ],
+      [
+        1250,
+        128,
+        1440,
+        250
+      ],
+      [
+        1250,
+        774,
+        1440,
+        896
+      ],
+      [
+        1026,
+        128,
+        1066,
+        352
+      ],
+      [
+        1026,
+        408,
+        1066,
+        896
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 376,
+        "rx": 62,
+        "ry": 24,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 768,
+        "y": 648,
+        "rx": 62,
+        "ry": 24,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 640,
+        "y": 512,
+        "rx": 16,
+        "ry": 10,
+        "kind": "pillar"
+      },
+      {
+        "x": 896,
+        "y": 512,
+        "rx": 16,
+        "ry": 10,
+        "kind": "pillar"
+      },
+      {
+        "x": 230,
+        "y": 260,
+        "rx": 46,
+        "ry": 20,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 230,
+        "y": 764,
+        "rx": 46,
+        "ry": 20,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 380,
+        "y": 512,
+        "rx": 14,
+        "ry": 9,
+        "kind": "brazier"
+      },
+      {
+        "x": 1300,
+        "y": 400,
+        "rx": 46,
+        "ry": 20,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 1300,
+        "y": 624,
+        "rx": 46,
+        "ry": 20,
+        "kind": "sarcophagus"
+      },
+      {
+        "x": 1200,
+        "y": 512,
+        "rx": 16,
+        "ry": 10,
+        "kind": "statue"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "shadow",
+      "x": 408,
+      "y": 760
+    },
+    {
+      "type": "shadow",
+      "x": 424,
+      "y": 624
+    },
+    {
+      "type": "shadow",
+      "x": 800,
+      "y": 432
+    },
+    {
+      "type": "vargouille",
+      "x": 608,
+      "y": 568
+    },
+    {
+      "type": "vargouille",
+      "x": 896,
+      "y": 568
+    },
+    {
+      "type": "cultist",
+      "name": "Tomb Robber",
+      "x": 1096,
+      "y": 488
+    },
+    {
+      "type": "cultist",
+      "name": "Tomb Robber",
+      "x": 1216,
+      "y": 296
+    },
+    {
+      "type": "shadow",
+      "x": 1384,
+      "y": 384
+    },
+    {
+      "type": "vargouille",
+      "x": 1312,
+      "y": 544
+    }
+  ],
+  "chests": [
+    {
+      "x": 1104,
+      "y": 840,
+      "gold": 19,
+      "xp": 17,
+      "trinket": "tomb_seal"
+    },
+    {
+      "x": 1280,
+      "y": 744,
+      "gold": 21,
+      "xp": 17,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 1400,
+      "y": 616,
+      "gold": 23,
+      "xp": 17,
+      "trinket": "tomb_seal"
+    },
+    {
+      "x": 688,
+      "y": 328,
+      "gold": 25,
+      "xp": 17,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 1112,
+      "y": 160,
+      "gold": 27,
+      "xp": 17,
+      "trinket": "tomb_seal"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 416,
+      "y": 432
+    },
+    {
+      "x": 408,
+      "y": 176
+    },
+    {
+      "x": 912,
+      "y": 672
+    },
+    {
+      "x": 1144,
+      "y": 648,
+      "item": "haste"
+    }
+  ],
+  "biome": "tombs",
+  "zones": [
+    {
+      "t": "rug",
+      "r": [
+        510,
+        470,
+        1026,
+        554
+      ],
+      "color": "#3a2630",
+      "trim": "#8a7a58"
+    },
+    {
+      "t": "rug",
+      "r": [
+        96,
+        488,
+        470,
+        536
+      ],
+      "color": "#2c2a34",
+      "trim": "#6a6050"
+    }
+  ],
+  "props": [
+    {
+      "t": "moss",
+      "x": 985,
+      "y": 776
+    },
+    {
+      "t": "moss",
+      "x": 557,
+      "y": 776
+    },
+    {
+      "t": "moss",
+      "x": 779,
+      "y": 160
+    },
+    {
+      "t": "moss",
+      "x": 131,
+      "y": 672
+    },
+    {
+      "t": "moss",
+      "x": 536,
+      "y": 256
+    },
+    {
+      "t": "moss",
+      "x": 745,
+      "y": 696
+    },
+    {
+      "t": "moss",
+      "x": 438,
+      "y": 856
+    },
+    {
+      "t": "moss",
+      "x": 1225,
+      "y": 152
+    },
+    {
+      "t": "brazier",
+      "x": 1226,
+      "y": 840
+    },
+    {
+      "t": "brazier",
+      "x": 1333,
+      "y": 272
+    },
+    {
+      "t": "brazier",
+      "x": 871,
+      "y": 176
+    },
+    {
+      "t": "brazier",
+      "x": 170,
+      "y": 216
+    },
+    {
+      "t": "brazier",
+      "x": 782,
+      "y": 600
+    },
+    {
+      "t": "skulls",
+      "x": 784,
+      "y": 872
+    },
+    {
+      "t": "skulls",
+      "x": 663,
+      "y": 184
+    },
+    {
+      "t": "skulls",
+      "x": 126,
+      "y": 320
+    },
+    {
+      "t": "skulls",
+      "x": 1416,
+      "y": 480
+    },
+    {
+      "t": "skulls",
+      "x": 979,
+      "y": 264
+    },
+    {
+      "t": "bones",
+      "x": 384,
+      "y": 368
+    },
+    {
+      "t": "bones",
+      "x": 543,
+      "y": 520
+    },
+    {
+      "t": "bones",
+      "x": 1111,
+      "y": 768
+    },
+    {
+      "t": "bones",
+      "x": 695,
+      "y": 496
+    },
+    {
+      "t": "crack",
+      "x": 1150,
+      "y": 464
+    },
+    {
+      "t": "crack",
+      "x": 966,
+      "y": 440
+    },
+    {
+      "t": "crack",
+      "x": 205,
+      "y": 616
+    },
+    {
+      "t": "crack",
+      "x": 177,
+      "y": 328
+    },
+    {
+      "t": "crack",
+      "x": 534,
+      "y": 864
+    },
+    {
+      "t": "crack",
+      "x": 430,
+      "y": 808
+    },
+    {
+      "t": "crack",
+      "x": 781,
+      "y": 736
+    },
+    {
+      "t": "crack",
+      "x": 323,
+      "y": 344
+    },
+    {
+      "t": "crack",
+      "x": 1350,
+      "y": 448
+    },
+    {
+      "t": "candles",
+      "x": 997,
+      "y": 568
+    },
+    {
+      "t": "candles",
+      "x": 161,
+      "y": 800
+    },
+    {
+      "t": "candles",
+      "x": 280,
+      "y": 872
+    },
+    {
+      "t": "candles",
+      "x": 1380,
+      "y": 744
+    },
+    {
+      "t": "urn",
+      "x": 436,
+      "y": 280
+    },
+    {
+      "t": "urn",
+      "x": 1099,
+      "y": 256
+    },
+    {
+      "t": "urn",
+      "x": 1002,
+      "y": 176
+    }
+  ],
+  "atmosphere": {
+    "kind": "dust",
+    "color": "#cfc8b0",
+    "count": 70
+  },
+  "sightDoors": [
+    {
+      "id": "belgroth1-east-vault",
+      "name": "Sealed Tomb Door",
+      "x": 1026,
+      "y": 352,
+      "w": 40,
+      "h": 56,
+      "orientation": "vertical",
+      "room": {
+        "x": 1066,
+        "y": 128,
+        "w": 374,
+        "h": 768
+      },
+      "dc": 11,
+      "clueTarget": "shadowy cultists and burial vaults"
+    }
+  ]
+}

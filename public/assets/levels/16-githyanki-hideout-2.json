@@ -1,0 +1,529 @@
+{
+  "id": "16-githyanki-hideout-2",
+  "order": 16,
+  "region": "SIGIL · GITHYANKI HIDEOUT",
+  "title": "Githyanki Hideout: Limbo Gate",
+  "subtitle": "Rescuing Larthreel and Zoomria",
+  "introText": "At the Limbo gate, githyanki guards surround Larthreel and her daughter Zoomria. A campaign boss waits here.",
+  "winTitle": "The Red Slaad defeated",
+  "winStory": "Larthreel and Zoomria escape through the portal toward Limbo. One of Many, a myconid druid, joins the party.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 210,
+  "recruitsCompanion": "one-of-many",
+  "door": {
+    "x": 472,
+    "y": 320,
+    "kind": "camp",
+    "label": "Rift Watch Camp"
+  },
+  "tavern": {
+    "id": "rift-watch-camp",
+    "name": "Rift Watch Camp",
+    "kind": "camp",
+    "keeper": "Larthreel's Guide",
+    "flavor": "A quiet camp near the Limbo gate, where the rift light flickers silver.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
+      "planar_ward",
+      "whetstone",
+      "kaedryn_manual",
+      "dargath_manual",
+      "ocosc_manual",
+      "cog_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "githyanki",
+    "wallStyle": "astral_steel",
+    "bgColor": "#08071a",
+    "ambientTint": "#140c3050",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#4c4a69",
+    "wallTop": "#6c688f",
+    "wallTrim": "#bcb7ea",
+    "lanternColor": "#9a5cff",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 176,
+      "y": 512
+    },
+    "layout": "Hideout Hall of the Red Slaad",
+    "walls": [
+      [
+        330,
+        128,
+        420,
+        400
+      ],
+      [
+        330,
+        624,
+        420,
+        896
+      ],
+      [
+        96,
+        128,
+        250,
+        260
+      ],
+      [
+        96,
+        764,
+        250,
+        896
+      ],
+      [
+        1180,
+        128,
+        1440,
+        230
+      ],
+      [
+        1180,
+        794,
+        1440,
+        896
+      ],
+      [
+        600,
+        128,
+        984,
+        224,
+        "rift"
+      ],
+      [
+        600,
+        800,
+        984,
+        896,
+        "rift"
+      ],
+      [
+        1180,
+        230,
+        1216,
+        484
+      ],
+      [
+        1180,
+        540,
+        1216,
+        794
+      ]
+    ],
+    "circles": [
+      {
+        "x": 1380,
+        "y": 330,
+        "rx": 40,
+        "ry": 12,
+        "kind": "portal"
+      },
+      {
+        "x": 560,
+        "y": 512,
+        "rx": 22,
+        "ry": 12,
+        "kind": "crystal"
+      },
+      {
+        "x": 1100,
+        "y": 300,
+        "rx": 22,
+        "ry": 12,
+        "kind": "crystal"
+      },
+      {
+        "x": 1100,
+        "y": 724,
+        "rx": 22,
+        "ry": 12,
+        "kind": "crystal"
+      },
+      {
+        "x": 700,
+        "y": 380,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 960,
+        "y": 640,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "cultist",
+      "name": "Githyanki Guard",
+      "hp": 5,
+      "x": 488,
+      "y": 640
+    },
+    {
+      "type": "cultist",
+      "name": "Githyanki Guard",
+      "hp": 5,
+      "x": 464,
+      "y": 784
+    },
+    {
+      "type": "tough",
+      "name": "Githyanki Knight",
+      "hp": 7,
+      "x": 728,
+      "y": 512
+    },
+    {
+      "type": "planar_imp",
+      "x": 592,
+      "y": 328
+    },
+    {
+      "type": "fiend",
+      "x": 1080,
+      "y": 488
+    },
+    {
+      "type": "cultist",
+      "name": "Githyanki Guard",
+      "x": 944,
+      "y": 688
+    },
+    {
+      "type": "shadow",
+      "x": 1264,
+      "y": 680
+    },
+    {
+      "type": "planar_imp",
+      "x": 1296,
+      "y": 312
+    },
+    {
+      "type": "cultist",
+      "name": "Githyanki Guard",
+      "x": 1344,
+      "y": 672
+    }
+  ],
+  "chests": [
+    {
+      "x": 280,
+      "y": 216,
+      "gold": 30,
+      "xp": 23,
+      "trinket": "astral_shard"
+    },
+    {
+      "x": 816,
+      "y": 256,
+      "gold": 32,
+      "xp": 23,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 1120,
+      "y": 240,
+      "gold": 34,
+      "xp": 23,
+      "trinket": "astral_shard"
+    },
+    {
+      "x": 600,
+      "y": 568,
+      "gold": 36,
+      "xp": 23,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 1088,
+      "y": 856,
+      "gold": 38,
+      "xp": 23,
+      "trinket": "astral_shard"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 464,
+      "y": 536
+    },
+    {
+      "x": 808,
+      "y": 392
+    },
+    {
+      "x": 688,
+      "y": 760
+    },
+    {
+      "x": 1096,
+      "y": 368,
+      "item": "might"
+    }
+  ],
+  "isBossMap": true,
+  "cutscene": {
+    "title": "The Red Slaad",
+    "subtitle": "Githyanki Hideout: Limbo Gate",
+    "source": "Journal, Jul 2 to Jul 23",
+    "backdrop": {
+      "top": "#3c1a2e",
+      "bottom": "#0a0509",
+      "accent": "#ff6a4a"
+    },
+    "lines": [
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "Jul 2-23. The party rescues Larthreel and her daughter Zoomria, a possible child of prophecy. Githyanki blood hunters and a knight attack."
+      },
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "Mother and child escape through a portal toward Limbo. A red slaad waits at the gate, and Kaldreth is infected with a slaad egg."
+      },
+      {
+        "speaker": "The Red Slaad",
+        "who": "boss",
+        "text": "The egg sings in your blood, mortal. Come closer. It wants to hatch."
+      }
+    ]
+  },
+  "boss": {
+    "id": "slaad",
+    "name": "The Red Slaad",
+    "title": "Egg-Bearer of Limbo",
+    "hp": 60,
+    "speed": 62,
+    "power": 3,
+    "r": 28,
+    "color": "#ff6a4a",
+    "keep": 70,
+    "xp": 420,
+    "worth": 140,
+    "phases": [
+      {
+        "from": 1,
+        "attacks": [
+          {
+            "kind": "charge",
+            "len": 260
+          },
+          {
+            "kind": "slam",
+            "radius": 96
+          },
+          {
+            "kind": "volley",
+            "count": 3,
+            "spread": 0.7
+          }
+        ]
+      },
+      {
+        "from": 0.5,
+        "banner": "Limbo seeps through the gate: chaos!",
+        "speedMult": 1.25,
+        "summon": {
+          "type": "imp",
+          "name": "Chaos Tadpole",
+          "count": 3,
+          "hp": 3,
+          "say": "Chaos spawn!"
+        },
+        "attacks": [
+          {
+            "kind": "storm",
+            "count": 4,
+            "radius": 40,
+            "color": "#c9a0ff"
+          },
+          {
+            "kind": "charge",
+            "len": 280
+          },
+          {
+            "kind": "nova",
+            "count": 12
+          },
+          {
+            "kind": "slam",
+            "radius": 104
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "coins": 110,
+      "xp": 300,
+      "items": {
+        "haste": 1,
+        "might": 1,
+        "ward": 1
+      },
+      "trinket": "astral_shard"
+    },
+    "x": 1310,
+    "y": 512
+  },
+  "biome": "githyanki",
+  "zones": [
+    {
+      "t": "rune",
+      "x": 830,
+      "y": 512,
+      "r": 200,
+      "color": "#9a5cff",
+      "points": 7,
+      "squash": 0.66
+    },
+    {
+      "t": "rune",
+      "x": 830,
+      "y": 512,
+      "r": 110,
+      "color": "#4fe6ff",
+      "points": 5,
+      "squash": 0.66
+    },
+    {
+      "t": "conduit",
+      "pts": [
+        [
+          560,
+          500
+        ],
+        [
+          830,
+          512
+        ],
+        [
+          1340,
+          360
+        ]
+      ],
+      "color": "#4fe6ff",
+      "w": 3,
+      "glow": "#4fe6ff"
+    }
+  ],
+  "props": [
+    {
+      "t": "crystal",
+      "x": 509,
+      "y": 872
+    },
+    {
+      "t": "crystal",
+      "x": 306,
+      "y": 792
+    },
+    {
+      "t": "crystal",
+      "x": 147,
+      "y": 736
+    },
+    {
+      "t": "crystal",
+      "x": 1408,
+      "y": 272
+    },
+    {
+      "t": "crystal",
+      "x": 304,
+      "y": 664
+    },
+    {
+      "t": "crystal",
+      "x": 511,
+      "y": 160
+    },
+    {
+      "t": "glowrune",
+      "x": 401,
+      "y": 488,
+      "rx": 28
+    },
+    {
+      "t": "glowrune",
+      "x": 211,
+      "y": 616,
+      "rx": 28
+    },
+    {
+      "t": "glowrune",
+      "x": 869,
+      "y": 360,
+      "rx": 28
+    },
+    {
+      "t": "banner",
+      "x": 452,
+      "y": 224,
+      "color": "#7a1c3a"
+    },
+    {
+      "t": "banner",
+      "x": 1034,
+      "y": 176,
+      "color": "#7a1c3a"
+    },
+    {
+      "t": "banner",
+      "x": 163,
+      "y": 280,
+      "color": "#7a1c3a"
+    }
+  ],
+  "atmosphere": {
+    "kind": "astral",
+    "color": "#c59cff",
+    "count": 80
+  },
+  "sightDoors": [
+    {
+      "id": "gith2-slaad-door",
+      "name": "Reinforced Vault Door",
+      "x": 1180,
+      "y": 484,
+      "w": 36,
+      "h": 56,
+      "orientation": "vertical",
+      "room": {
+        "x": 1216,
+        "y": 230,
+        "w": 224,
+        "h": 564
+      },
+      "dc": 13,
+      "clueTarget": "brimstone, heavy croaking, and the Red Slaad's lair"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "kaldreths-big-adventure",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Kaldreth's Big Adventure — Cloudflare Pages split build with OAuth sign-in, cloud saves, and high-score leaderboard",
+  "scripts": {
+    "dev": "wrangler pages dev public --d1=DB=kaldreth-preview-db --compatibility-date=2026-05-03",
+    "db:migrate:local": "wrangler d1 migrations apply kaldreth-preview-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply kaldreth-preview-db --remote",
+    "typecheck": "tsc --noEmit",
+    "deploy": "wrangler pages deploy public --project-name=kaldreth-preview"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250501.0",
+    "typescript": "^5.8.3",
+    "wrangler": "^4.14.0"
+  }
+}

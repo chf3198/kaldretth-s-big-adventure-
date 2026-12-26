@@ -1,0 +1,455 @@
+{
+  "id": "18-undersigil-2",
+  "order": 18,
+  "region": "UNDERSIGIL",
+  "title": "Undersigil: Wererat Warren",
+  "subtitle": "Wererats and Vex's lost crew",
+  "introText": "A trail of arrows leads to Vex Lemant's lost crew. Wererats killed them and took their bag of holding.",
+  "winTitle": "Warren cleared",
+  "winStory": "Vex's crew is avenged. The bag of holding is the party's payment.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 230,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 752,
+    "y": 184,
+    "kind": "camp",
+    "label": "Lost Crew's Camp"
+  },
+  "tavern": {
+    "id": "lost-crew-camp",
+    "name": "Lost Crew's Camp",
+    "kind": "camp",
+    "keeper": "Vex's Scout",
+    "flavor": "The abandoned camp of Vex's crew, arrows still scratched into the walls.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
+      "planar_ward",
+      "whetstone",
+      "kaedryn_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "undersigil",
+    "wallStyle": "cavern_rock",
+    "bgColor": "#07080d",
+    "ambientTint": "#041a2a50",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#2c303d",
+    "wallTop": "#4c5162",
+    "wallTrim": "#6c7388",
+    "lanternColor": "#3ef0c8",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 152,
+      "y": 512
+    },
+    "layout": "Fungal Grove Caverns",
+    "walls": [
+      [
+        96,
+        128,
+        330,
+        260,
+        "rock"
+      ],
+      [
+        96,
+        760,
+        380,
+        896,
+        "rock"
+      ],
+      [
+        1180,
+        128,
+        1440,
+        260,
+        "rock"
+      ],
+      [
+        1100,
+        760,
+        1440,
+        896,
+        "rock"
+      ],
+      [
+        480,
+        330,
+        640,
+        470,
+        "rock"
+      ],
+      [
+        900,
+        540,
+        1060,
+        690,
+        "rock"
+      ],
+      [
+        640,
+        700,
+        800,
+        820,
+        "rock"
+      ],
+      [
+        1000,
+        200,
+        1160,
+        330,
+        "rock"
+      ],
+      [
+        230,
+        330,
+        380,
+        440,
+        "pool"
+      ],
+      [
+        700,
+        230,
+        900,
+        330,
+        "pool"
+      ],
+      [
+        1180,
+        430,
+        1320,
+        540,
+        "pool"
+      ]
+    ],
+    "circles": [
+      {
+        "x": 440,
+        "y": 600,
+        "rx": 24,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 760,
+        "y": 430,
+        "rx": 26,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 1220,
+        "y": 640,
+        "rx": 24,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 300,
+        "y": 640,
+        "rx": 22,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 900,
+        "y": 800,
+        "rx": 22,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 560,
+        "y": 200,
+        "rx": 22,
+        "ry": 12,
+        "kind": "mushroom"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "wererat",
+      "x": 424,
+      "y": 672
+    },
+    {
+      "type": "wererat",
+      "x": 448,
+      "y": 192
+    },
+    {
+      "type": "wererat",
+      "x": 624,
+      "y": 616
+    },
+    {
+      "type": "wererat",
+      "name": "Wererat Brute",
+      "hp": 6,
+      "x": 744,
+      "y": 552
+    },
+    {
+      "type": "wererat",
+      "name": "Wererat Brute",
+      "hp": 6,
+      "x": 848,
+      "y": 416
+    },
+    {
+      "type": "rat",
+      "x": 1136,
+      "y": 464
+    },
+    {
+      "type": "rat",
+      "x": 840,
+      "y": 744
+    },
+    {
+      "type": "shadow",
+      "x": 1160,
+      "y": 576
+    },
+    {
+      "type": "wererat",
+      "x": 1320,
+      "y": 288
+    },
+    {
+      "type": "wererat",
+      "x": 1376,
+      "y": 704
+    }
+  ],
+  "chests": [
+    {
+      "x": 288,
+      "y": 720,
+      "gold": 32,
+      "xp": 24,
+      "trinket": "ledger_rubbing"
+    },
+    {
+      "x": 424,
+      "y": 384,
+      "gold": 34,
+      "xp": 24,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 576,
+      "y": 856,
+      "gold": 36,
+      "xp": 24,
+      "trinket": "ledger_rubbing"
+    },
+    {
+      "x": 1008,
+      "y": 728,
+      "gold": 38,
+      "xp": 24,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 872,
+      "y": 576,
+      "gold": 40,
+      "xp": 24,
+      "trinket": "ledger_rubbing"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 360,
+      "y": 248
+    },
+    {
+      "x": 960,
+      "y": 512
+    },
+    {
+      "x": 1032,
+      "y": 376
+    },
+    {
+      "x": 1272,
+      "y": 720,
+      "item": "haste"
+    }
+  ],
+  "biome": "undersigil",
+  "zones": [
+    {
+      "t": "patch",
+      "r": [
+        330,
+        560,
+        560,
+        720
+      ],
+      "color": "#2f6c5c"
+    },
+    {
+      "t": "patch",
+      "r": [
+        960,
+        300,
+        1160,
+        480
+      ],
+      "color": "#2f6c5c"
+    }
+  ],
+  "props": [
+    {
+      "t": "glowmoss",
+      "x": 921,
+      "y": 200
+    },
+    {
+      "t": "glowmoss",
+      "x": 1368,
+      "y": 560
+    },
+    {
+      "t": "glowmoss",
+      "x": 692,
+      "y": 856
+    },
+    {
+      "t": "glowmoss",
+      "x": 191,
+      "y": 672
+    },
+    {
+      "t": "glowmoss",
+      "x": 326,
+      "y": 600
+    },
+    {
+      "t": "glowmoss",
+      "x": 223,
+      "y": 576
+    },
+    {
+      "t": "glowmoss",
+      "x": 1258,
+      "y": 600
+    },
+    {
+      "t": "glowmoss",
+      "x": 276,
+      "y": 296
+    },
+    {
+      "t": "glowmoss",
+      "x": 214,
+      "y": 736
+    },
+    {
+      "t": "glowmoss",
+      "x": 1098,
+      "y": 664
+    },
+    {
+      "t": "mushroom",
+      "x": 775,
+      "y": 352,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 1115,
+      "y": 160,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 130,
+      "y": 400,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 1004,
+      "y": 872,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 601,
+      "y": 168,
+      "rx": 18
+    },
+    {
+      "t": "stalagmite",
+      "x": 691,
+      "y": 432
+    },
+    {
+      "t": "stalagmite",
+      "x": 751,
+      "y": 680
+    },
+    {
+      "t": "stalagmite",
+      "x": 658,
+      "y": 288
+    },
+    {
+      "t": "stalagmite",
+      "x": 270,
+      "y": 464
+    },
+    {
+      "t": "stalagmite",
+      "x": 434,
+      "y": 840
+    },
+    {
+      "t": "bones",
+      "x": 692,
+      "y": 608
+    },
+    {
+      "t": "bones",
+      "x": 126,
+      "y": 280
+    },
+    {
+      "t": "bones",
+      "x": 523,
+      "y": 680
+    }
+  ],
+  "atmosphere": {
+    "kind": "spores",
+    "color": "#5ef2d0",
+    "count": 80
+  }
+}

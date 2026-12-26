@@ -1,0 +1,572 @@
+{
+  "id": "04-hive-ward-4",
+  "order": 4,
+  "region": "SIGIL · HIVE WARD",
+  "title": "Hive Ward: Dabus Conduits",
+  "subtitle": "Pellas's escort through Terista's alleys",
+  "introText": "Escorting the witness Pellas Drovan through the Dabus conduits, the party walks into Terista's mercenaries. A campaign boss waits here.",
+  "winTitle": "Terista defeated",
+  "winStory": "Pellas is safe. Cog, a modron fixer, and SecUnit, its steel defender, offer their services — in exchange for 'doing violence' on their behalf.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 200,
+  "recruitsCompanion": "cog",
+  "door": {
+    "x": 448,
+    "y": 672,
+    "kind": "tavern",
+    "label": "Cinder & Cask"
+  },
+  "tavern": {
+    "id": "cinder-and-cask",
+    "name": "Cinder & Cask",
+    "kind": "tavern",
+    "keeper": "Bruscilla",
+    "flavor": "Warm hearthfire and spiced cider. Bruscilla keeps sharp blades and sturdy charms behind the bar.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "whetstone",
+      "planar_ward",
+      "kaedryn_manual",
+      "dargath_manual",
+      "thorne_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "hive",
+    "wallStyle": "tenement",
+    "bgColor": "#0b0c14",
+    "ambientTint": "#0a122a3a",
+    "rain": true,
+    "rainColor": "#9bbce8",
+    "floorBase": "#3f4152",
+    "wallTop": "#5a2f2c",
+    "wallTrim": "#9a7a58",
+    "lanternColor": "#ffb54a",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 176,
+      "y": 512
+    },
+    "layout": "Gate Plaza",
+    "walls": [
+      [
+        96,
+        128,
+        400,
+        440
+      ],
+      [
+        96,
+        584,
+        400,
+        896
+      ],
+      [
+        400,
+        128,
+        1120,
+        250
+      ],
+      [
+        400,
+        790,
+        1120,
+        896
+      ],
+      [
+        1120,
+        128,
+        1440,
+        300
+      ],
+      [
+        1120,
+        724,
+        1440,
+        896
+      ],
+      [
+        1210,
+        300,
+        1260,
+        330,
+        "vine"
+      ],
+      [
+        1210,
+        694,
+        1260,
+        724,
+        "vine"
+      ]
+    ],
+    "circles": [
+      {
+        "x": 560,
+        "y": 380,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 980,
+        "y": 380,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 560,
+        "y": 660,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 980,
+        "y": 660,
+        "rx": 17,
+        "ry": 11,
+        "kind": "pillar"
+      },
+      {
+        "x": 768,
+        "y": 520,
+        "rx": 44,
+        "ry": 30,
+        "kind": "cistern"
+      },
+      {
+        "x": 480,
+        "y": 520,
+        "rx": 30,
+        "ry": 18,
+        "kind": "stall"
+      },
+      {
+        "x": 1260,
+        "y": 320,
+        "rx": 12,
+        "ry": 9,
+        "kind": "crate"
+      },
+      {
+        "x": 1260,
+        "y": 704,
+        "rx": 12,
+        "ry": 9,
+        "kind": "crate"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "tough",
+      "name": "Terista's Mercenary",
+      "x": 560,
+      "y": 440
+    },
+    {
+      "type": "tough",
+      "name": "Terista's Mercenary",
+      "x": 640,
+      "y": 600
+    },
+    {
+      "type": "tough",
+      "name": "Terista's Mercenary",
+      "hp": 5,
+      "x": 456,
+      "y": 280
+    },
+    {
+      "type": "rat",
+      "x": 736,
+      "y": 328
+    },
+    {
+      "type": "imp",
+      "x": 1072,
+      "y": 488
+    },
+    {
+      "type": "cultist",
+      "name": "Fine-Print Thug",
+      "x": 952,
+      "y": 288
+    },
+    {
+      "type": "imp",
+      "name": "Terista's Lookout",
+      "x": 1200,
+      "y": 368
+    },
+    {
+      "type": "cultist",
+      "x": 1408,
+      "y": 352
+    }
+  ],
+  "chests": [
+    {
+      "x": 1064,
+      "y": 304,
+      "gold": 18,
+      "xp": 17,
+      "trinket": "sigil_token"
+    },
+    {
+      "x": 1176,
+      "y": 688,
+      "gold": 20,
+      "xp": 17,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 1400,
+      "y": 648,
+      "gold": 22,
+      "xp": 17,
+      "trinket": "sigil_token"
+    },
+    {
+      "x": 448,
+      "y": 400,
+      "gold": 24,
+      "xp": 17,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 888,
+      "y": 752,
+      "gold": 26,
+      "xp": 17,
+      "trinket": "sigil_token"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 520,
+      "y": 584
+    },
+    {
+      "x": 736,
+      "y": 432
+    },
+    {
+      "x": 784,
+      "y": 680
+    },
+    {
+      "x": 1072,
+      "y": 664,
+      "item": "haste"
+    }
+  ],
+  "isBossMap": true,
+  "cutscene": {
+    "title": "Terista, the Fading Blade",
+    "subtitle": "Hive Ward: Dabus Conduits",
+    "source": "Journal, Apr 1: Pellas Drovan's home",
+    "backdrop": {
+      "top": "#2a2540",
+      "bottom": "#0a0912",
+      "accent": "#ffe27a"
+    },
+    "lines": [
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "Apr 1. Pellas Drovan saw a human sign a contract for a robed figure who laughed about the fine print. Mercenaries guarded his home."
+      },
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "Their leader was Terista, a female aasimar assassin. When the fight turned, she escaped by fading away."
+      },
+      {
+        "speaker": "Terista",
+        "who": "boss",
+        "text": "Fine print, little blades. Everyone reads it too late."
+      },
+      {
+        "speaker": "Kaldreth",
+        "who": "party",
+        "text": "Then we read it with steel. Watch for that halo. She will not stay where you see her."
+      }
+    ]
+  },
+  "boss": {
+    "id": "terista",
+    "name": "Terista",
+    "title": "Aasimar Assassin of the Fine Print",
+    "hp": 34,
+    "speed": 70,
+    "power": 3,
+    "r": 22,
+    "color": "#ffe27a",
+    "keep": 90,
+    "cloak": true,
+    "xp": 220,
+    "worth": 90,
+    "phases": [
+      {
+        "from": 1,
+        "attacks": [
+          {
+            "kind": "blink",
+            "say": ""
+          },
+          {
+            "kind": "volley",
+            "count": 2,
+            "spread": 0.25,
+            "power": 2
+          },
+          {
+            "kind": "charge"
+          }
+        ]
+      },
+      {
+        "from": 0.5,
+        "banner": "Terista fades faster, and her mercenaries answer the whistle!",
+        "speedMult": 1.25,
+        "summon": {
+          "type": "tough",
+          "name": "Terista's Mercenary",
+          "count": 2,
+          "hp": 4,
+          "say": "Mercenaries!"
+        },
+        "attacks": [
+          {
+            "kind": "blink"
+          },
+          {
+            "kind": "charge"
+          },
+          {
+            "kind": "blink",
+            "windup": 0.7
+          },
+          {
+            "kind": "volley",
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "coins": 70,
+      "xp": 160,
+      "items": {
+        "haste": 1,
+        "ward": 1
+      },
+      "trinket": "sigil_token"
+    },
+    "x": 1296,
+    "y": 512
+  },
+  "biome": "hive",
+  "zones": [
+    {
+      "t": "road",
+      "r": [
+        96,
+        440,
+        420,
+        584
+      ]
+    },
+    {
+      "t": "plaza",
+      "r": [
+        400,
+        250,
+        1120,
+        790
+      ],
+      "style": "sunkcobble"
+    },
+    {
+      "t": "plaza",
+      "r": [
+        1120,
+        300,
+        1440,
+        724
+      ],
+      "style": "sunkcobble"
+    },
+    {
+      "t": "inlay",
+      "x": 768,
+      "y": 520,
+      "r": 130,
+      "color": "#6a5a42",
+      "squash": 0.74,
+      "points": 6
+    }
+  ],
+  "props": [
+    {
+      "t": "lamp",
+      "x": 822,
+      "y": 280
+    },
+    {
+      "t": "lamp",
+      "x": 253,
+      "y": 464
+    },
+    {
+      "t": "lamp",
+      "x": 1302,
+      "y": 680
+    },
+    {
+      "t": "lamp",
+      "x": 1297,
+      "y": 328
+    },
+    {
+      "t": "lamp",
+      "x": 1059,
+      "y": 768
+    },
+    {
+      "t": "lamp",
+      "x": 628,
+      "y": 768
+    },
+    {
+      "t": "puddle",
+      "x": 1229,
+      "y": 616
+    },
+    {
+      "t": "puddle",
+      "x": 1352,
+      "y": 560
+    },
+    {
+      "t": "puddle",
+      "x": 797,
+      "y": 376
+    },
+    {
+      "t": "puddle",
+      "x": 1199,
+      "y": 464
+    },
+    {
+      "t": "puddle",
+      "x": 676,
+      "y": 344
+    },
+    {
+      "t": "puddle",
+      "x": 706,
+      "y": 504
+    },
+    {
+      "t": "puddle",
+      "x": 456,
+      "y": 560
+    },
+    {
+      "t": "puddle",
+      "x": 919,
+      "y": 440
+    },
+    {
+      "t": "puddle",
+      "x": 584,
+      "y": 504
+    },
+    {
+      "t": "vine",
+      "x": 555,
+      "y": 280
+    },
+    {
+      "t": "vine",
+      "x": 746,
+      "y": 768
+    },
+    {
+      "t": "vine",
+      "x": 432,
+      "y": 768
+    },
+    {
+      "t": "vine",
+      "x": 1414,
+      "y": 488
+    },
+    {
+      "t": "vine",
+      "x": 323,
+      "y": 560
+    },
+    {
+      "t": "vine",
+      "x": 352,
+      "y": 464
+    },
+    {
+      "t": "vine",
+      "x": 531,
+      "y": 760
+    },
+    {
+      "t": "rubble",
+      "x": 1053,
+      "y": 384
+    },
+    {
+      "t": "rubble",
+      "x": 816,
+      "y": 480
+    },
+    {
+      "t": "rubble",
+      "x": 883,
+      "y": 696
+    },
+    {
+      "t": "rubble",
+      "x": 377,
+      "y": 544
+    },
+    {
+      "t": "rubble",
+      "x": 706,
+      "y": 608
+    }
+  ],
+  "atmosphere": {
+    "kind": "rain",
+    "color": "#9bbce8",
+    "count": 150
+  }
+}

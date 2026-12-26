@@ -1,0 +1,528 @@
+{
+  "id": "08-mortuary-2",
+  "order": 8,
+  "region": "SIGIL · MORTUARY",
+  "title": "The Mortuary: Vesper's Ledger & Furnace",
+  "subtitle": "The furnace portal to Oinos",
+  "introText": "Past the Mortuary furnace — a portal to Oinos in the plains of Hades — necrotic wardens guard Vesper's ledger.",
+  "winTitle": "Ledger recovered",
+  "winStory": "Vesper is expelled. Ocosc, an earth genasi, joins the party as they leave the Mortuary.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 130,
+  "recruitsCompanion": "ocosc",
+  "door": {
+    "x": 480,
+    "y": 176,
+    "kind": "camp",
+    "label": "Mortuary Alcove Camp"
+  },
+  "tavern": {
+    "id": "mortuary-alcove-camp",
+    "name": "Mortuary Alcove Camp",
+    "kind": "camp",
+    "keeper": "Bremner",
+    "flavor": "A hidden alcove behind the receiving shelves, where Bremner lets the party rest out of sight.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "planar_ward",
+      "kaedryn_manual",
+      "dargath_manual",
+      "thorne_manual",
+      "cog_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "mortuary",
+    "wallStyle": "iron_furnace",
+    "bgColor": "#08080b",
+    "ambientTint": "#14080a40",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#2e313d",
+    "wallTop": "#3d4151",
+    "wallTrim": "#6a7288",
+    "lanternColor": "#ff7a1c",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 160,
+      "y": 512
+    },
+    "layout": "Cross-Walk over the Crematory",
+    "walls": [
+      [
+        96,
+        128,
+        420,
+        330
+      ],
+      [
+        96,
+        694,
+        420,
+        896
+      ],
+      [
+        1116,
+        128,
+        1440,
+        330
+      ],
+      [
+        1116,
+        694,
+        1440,
+        896
+      ],
+      [
+        520,
+        300,
+        700,
+        430,
+        "pit"
+      ],
+      [
+        836,
+        300,
+        1016,
+        430,
+        "pit"
+      ],
+      [
+        520,
+        594,
+        700,
+        724,
+        "pit"
+      ],
+      [
+        836,
+        594,
+        1016,
+        724,
+        "pit"
+      ],
+      [
+        560,
+        128,
+        640,
+        230
+      ],
+      [
+        896,
+        128,
+        976,
+        230
+      ],
+      [
+        560,
+        794,
+        640,
+        896
+      ],
+      [
+        896,
+        794,
+        976,
+        896
+      ],
+      [
+        1116,
+        330,
+        1156,
+        484
+      ],
+      [
+        1116,
+        540,
+        1156,
+        694
+      ]
+    ],
+    "circles": [
+      {
+        "x": 330,
+        "y": 420,
+        "rx": 30,
+        "ry": 20,
+        "kind": "furnace"
+      },
+      {
+        "x": 330,
+        "y": 604,
+        "rx": 30,
+        "ry": 20,
+        "kind": "furnace"
+      },
+      {
+        "x": 1206,
+        "y": 420,
+        "rx": 30,
+        "ry": 20,
+        "kind": "furnace"
+      },
+      {
+        "x": 1206,
+        "y": 604,
+        "rx": 30,
+        "ry": 20,
+        "kind": "furnace"
+      },
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 18,
+        "ry": 12,
+        "kind": "pillar"
+      },
+      {
+        "x": 768,
+        "y": 350,
+        "rx": 30,
+        "ry": 14,
+        "kind": "slab"
+      },
+      {
+        "x": 768,
+        "y": 674,
+        "rx": 30,
+        "ry": 14,
+        "kind": "slab"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "dustman",
+      "x": 432,
+      "y": 464
+    },
+    {
+      "type": "dustman",
+      "x": 528,
+      "y": 560
+    },
+    {
+      "type": "bone",
+      "name": "Necrotic Warden",
+      "hp": 6,
+      "x": 760,
+      "y": 432
+    },
+    {
+      "type": "bone",
+      "name": "Necrotic Warden",
+      "hp": 6,
+      "x": 824,
+      "y": 544
+    },
+    {
+      "type": "bone",
+      "x": 712,
+      "y": 784
+    },
+    {
+      "type": "fiend",
+      "x": 1056,
+      "y": 448
+    },
+    {
+      "type": "fiend",
+      "x": 1088,
+      "y": 624
+    },
+    {
+      "type": "dustman",
+      "name": "Vesper's Guard",
+      "hp": 6,
+      "x": 1344,
+      "y": 520
+    },
+    {
+      "type": "bone",
+      "x": 1336,
+      "y": 648
+    },
+    {
+      "type": "fiend",
+      "x": 1080,
+      "y": 224
+    }
+  ],
+  "chests": [
+    {
+      "x": 952,
+      "y": 272,
+      "gold": 22,
+      "xp": 19,
+      "trinket": "dustman_badge"
+    },
+    {
+      "x": 360,
+      "y": 376,
+      "gold": 24,
+      "xp": 19,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 448,
+      "y": 768,
+      "gold": 26,
+      "xp": 19,
+      "trinket": "dustman_badge"
+    },
+    {
+      "x": 1240,
+      "y": 376,
+      "gold": 28,
+      "xp": 19,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 624,
+      "y": 480,
+      "gold": 30,
+      "xp": 19,
+      "trinket": "dustman_badge"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 232,
+      "y": 376
+    },
+    {
+      "x": 472,
+      "y": 648
+    },
+    {
+      "x": 824,
+      "y": 768
+    },
+    {
+      "x": 1384,
+      "y": 416,
+      "item": "haste"
+    }
+  ],
+  "biome": "mortuary",
+  "zones": [
+    {
+      "t": "conduit",
+      "pts": [
+        [
+          330,
+          440
+        ],
+        [
+          330,
+          512
+        ],
+        [
+          740,
+          512
+        ]
+      ],
+      "color": "#b06a3c",
+      "w": 4,
+      "glow": "#ff7a1c"
+    },
+    {
+      "t": "conduit",
+      "pts": [
+        [
+          1206,
+          440
+        ],
+        [
+          1206,
+          512
+        ],
+        [
+          796,
+          512
+        ]
+      ],
+      "color": "#b06a3c",
+      "w": 4,
+      "glow": "#ff7a1c"
+    }
+  ],
+  "props": [
+    {
+      "t": "banner",
+      "x": 768,
+      "y": 270
+    },
+    {
+      "t": "banner",
+      "x": 768,
+      "y": 830
+    },
+    {
+      "t": "grate",
+      "x": 960,
+      "y": 456
+    },
+    {
+      "t": "grate",
+      "x": 177,
+      "y": 424
+    },
+    {
+      "t": "grate",
+      "x": 675,
+      "y": 568
+    },
+    {
+      "t": "grate",
+      "x": 664,
+      "y": 768
+    },
+    {
+      "t": "banner",
+      "x": 1067,
+      "y": 352
+    },
+    {
+      "t": "banner",
+      "x": 855,
+      "y": 152
+    },
+    {
+      "t": "banner",
+      "x": 361,
+      "y": 648
+    },
+    {
+      "t": "banner",
+      "x": 942,
+      "y": 744
+    },
+    {
+      "t": "ash",
+      "x": 120,
+      "y": 624
+    },
+    {
+      "t": "ash",
+      "x": 272,
+      "y": 480
+    },
+    {
+      "t": "ash",
+      "x": 839,
+      "y": 272
+    },
+    {
+      "t": "ash",
+      "x": 1145,
+      "y": 376
+    },
+    {
+      "t": "ash",
+      "x": 1343,
+      "y": 440
+    },
+    {
+      "t": "ash",
+      "x": 1269,
+      "y": 448
+    },
+    {
+      "t": "ash",
+      "x": 1395,
+      "y": 600
+    },
+    {
+      "t": "skulls",
+      "x": 668,
+      "y": 872
+    },
+    {
+      "t": "skulls",
+      "x": 527,
+      "y": 864
+    },
+    {
+      "t": "urn",
+      "x": 752,
+      "y": 152
+    },
+    {
+      "t": "urn",
+      "x": 573,
+      "y": 272
+    },
+    {
+      "t": "urn",
+      "x": 220,
+      "y": 664
+    },
+    {
+      "t": "hanglamp",
+      "x": 1205,
+      "y": 656,
+      "color": "#ff9a3c"
+    },
+    {
+      "t": "hanglamp",
+      "x": 1067,
+      "y": 728,
+      "color": "#ff9a3c"
+    },
+    {
+      "t": "hanglamp",
+      "x": 447,
+      "y": 264,
+      "color": "#ff9a3c"
+    },
+    {
+      "t": "hanglamp",
+      "x": 1053,
+      "y": 848,
+      "color": "#ff9a3c"
+    }
+  ],
+  "atmosphere": {
+    "kind": "embers",
+    "color": "#ff9a3c",
+    "count": 90
+  },
+  "sightDoors": [
+    {
+      "id": "mortuary2-reliquary-door",
+      "name": "Iron Mortuary Door",
+      "x": 1116,
+      "y": 484,
+      "w": 40,
+      "h": 56,
+      "orientation": "vertical",
+      "room": {
+        "x": 1156,
+        "y": 330,
+        "w": 284,
+        "h": 364
+      },
+      "dc": 12,
+      "clueTarget": "grave dust, shuffling Dustmen, and a bone sentinel"
+    }
+  ]
+}

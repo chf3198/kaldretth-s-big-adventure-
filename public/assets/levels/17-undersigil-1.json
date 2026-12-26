@@ -1,0 +1,484 @@
+{
+  "id": "17-undersigil-1",
+  "order": 17,
+  "region": "UNDERSIGIL",
+  "title": "Undersigil: The Plea Statue",
+  "subtitle": "Necrotic webs and cave lurkers",
+  "introText": "Descending into Undersigil, the party passes the plea statue, where necrotic webs and cave lurkers wait in the dark.",
+  "winTitle": "Plea statue passed",
+  "winStory": "The webs burn away. Somewhere below, a planar rift may chime with a rare chance.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 220,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 680,
+    "y": 432,
+    "kind": "camp",
+    "label": "Plea Statue Camp"
+  },
+  "tavern": {
+    "id": "plea-statue-camp",
+    "name": "Plea Statue Camp",
+    "kind": "camp",
+    "keeper": "Undersigil Pilgrim",
+    "flavor": "A small camp at the foot of the plea statue. Someone carved 'Justice is punishment!' into the stone.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
+      "whetstone",
+      "planar_ward",
+      "ocosc_manual",
+      "many_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "undersigil",
+    "wallStyle": "cavern_rock",
+    "bgColor": "#07080d",
+    "ambientTint": "#041a2a50",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#2c303d",
+    "wallTop": "#4c5162",
+    "wallTrim": "#6c7388",
+    "lanternColor": "#3ef0c8",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 152,
+      "y": 512
+    },
+    "layout": "Chamber of the Plea Statue",
+    "walls": [
+      [
+        96,
+        128,
+        300,
+        300,
+        "rock"
+      ],
+      [
+        96,
+        724,
+        300,
+        896,
+        "rock"
+      ],
+      [
+        1240,
+        128,
+        1440,
+        300,
+        "rock"
+      ],
+      [
+        1240,
+        724,
+        1440,
+        896,
+        "rock"
+      ],
+      [
+        420,
+        128,
+        560,
+        240,
+        "rock"
+      ],
+      [
+        976,
+        128,
+        1116,
+        300,
+        "rock"
+      ],
+      [
+        420,
+        784,
+        560,
+        896,
+        "rock"
+      ],
+      [
+        976,
+        784,
+        1116,
+        896,
+        "rock"
+      ],
+      [
+        480,
+        560,
+        700,
+        680,
+        "pool"
+      ],
+      [
+        836,
+        560,
+        1056,
+        680,
+        "pool"
+      ],
+      [
+        560,
+        330,
+        660,
+        380,
+        "rock"
+      ],
+      [
+        876,
+        330,
+        976,
+        380,
+        "rock"
+      ],
+      [
+        1116,
+        264,
+        1150,
+        300,
+        "rock"
+      ],
+      [
+        1206,
+        264,
+        1240,
+        300,
+        "rock"
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 440,
+        "rx": 34,
+        "ry": 14,
+        "kind": "plea_statue"
+      },
+      {
+        "x": 420,
+        "y": 420,
+        "rx": 22,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 1110,
+        "y": 420,
+        "rx": 22,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 768,
+        "y": 760,
+        "rx": 24,
+        "ry": 12,
+        "kind": "mushroom"
+      },
+      {
+        "x": 380,
+        "y": 640,
+        "rx": 14,
+        "ry": 8,
+        "kind": "stalagmite"
+      },
+      {
+        "x": 1160,
+        "y": 640,
+        "rx": 14,
+        "ry": 8,
+        "kind": "stalagmite"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "shadow",
+      "name": "Necrotic Web",
+      "x": 432,
+      "y": 480
+    },
+    {
+      "type": "shadow",
+      "name": "Necrotic Web",
+      "x": 456,
+      "y": 288
+    },
+    {
+      "type": "shadow",
+      "name": "Necrotic Web",
+      "x": 640,
+      "y": 720
+    },
+    {
+      "type": "wererat",
+      "name": "Cave Lurker",
+      "hp": 5,
+      "x": 600,
+      "y": 256
+    },
+    {
+      "type": "wererat",
+      "name": "Cave Lurker",
+      "hp": 5,
+      "x": 840,
+      "y": 384
+    },
+    {
+      "type": "vargouille",
+      "x": 936,
+      "y": 216
+    },
+    {
+      "type": "fiend",
+      "x": 1096,
+      "y": 640
+    },
+    {
+      "type": "wererat",
+      "name": "Cave Lurker",
+      "x": 1272,
+      "y": 480
+    },
+    {
+      "type": "shadow",
+      "name": "Necrotic Web",
+      "x": 1156,
+      "y": 204
+    }
+  ],
+  "chests": [
+    {
+      "x": 928,
+      "y": 864,
+      "gold": 31,
+      "xp": 23,
+      "trinket": "ledger_rubbing"
+    },
+    {
+      "x": 368,
+      "y": 200,
+      "gold": 33,
+      "xp": 23,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 480,
+      "y": 752,
+      "gold": 35,
+      "xp": 23,
+      "trinket": "ledger_rubbing"
+    },
+    {
+      "x": 1196,
+      "y": 184,
+      "gold": 37,
+      "xp": 23,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 800,
+      "y": 632,
+      "gold": 39,
+      "xp": 23,
+      "trinket": "ledger_rubbing"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 536,
+      "y": 456
+    },
+    {
+      "x": 592,
+      "y": 832
+    },
+    {
+      "x": 1000,
+      "y": 432
+    },
+    {
+      "x": 1376,
+      "y": 448,
+      "item": "ward"
+    }
+  ],
+  "biome": "undersigil",
+  "zones": [
+    {
+      "t": "rune",
+      "x": 768,
+      "y": 470,
+      "r": 100,
+      "color": "#a8b8ff",
+      "points": 7,
+      "squash": 0.55
+    }
+  ],
+  "props": [
+    {
+      "t": "glowmoss",
+      "x": 1197,
+      "y": 728
+    },
+    {
+      "t": "glowmoss",
+      "x": 367,
+      "y": 432
+    },
+    {
+      "t": "glowmoss",
+      "x": 1276,
+      "y": 632
+    },
+    {
+      "t": "glowmoss",
+      "x": 1047,
+      "y": 472
+    },
+    {
+      "t": "glowmoss",
+      "x": 751,
+      "y": 520
+    },
+    {
+      "t": "glowmoss",
+      "x": 645,
+      "y": 824
+    },
+    {
+      "t": "glowmoss",
+      "x": 710,
+      "y": 288
+    },
+    {
+      "t": "glowmoss",
+      "x": 233,
+      "y": 520
+    },
+    {
+      "t": "glowmoss",
+      "x": 813,
+      "y": 496
+    },
+    {
+      "t": "glowmoss",
+      "x": 935,
+      "y": 768
+    },
+    {
+      "t": "mushroom",
+      "x": 741,
+      "y": 152,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 1153,
+      "y": 864,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 581,
+      "y": 160,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 790,
+      "y": 872,
+      "rx": 18
+    },
+    {
+      "t": "mushroom",
+      "x": 206,
+      "y": 696,
+      "rx": 18
+    },
+    {
+      "t": "stalagmite",
+      "x": 137,
+      "y": 328
+    },
+    {
+      "t": "stalagmite",
+      "x": 1343,
+      "y": 320
+    },
+    {
+      "t": "stalagmite",
+      "x": 1416,
+      "y": 552
+    },
+    {
+      "t": "stalagmite",
+      "x": 1138,
+      "y": 160
+    },
+    {
+      "t": "stalagmite",
+      "x": 128,
+      "y": 608
+    },
+    {
+      "t": "bones",
+      "x": 1415,
+      "y": 352
+    },
+    {
+      "t": "bones",
+      "x": 1084,
+      "y": 736
+    },
+    {
+      "t": "bones",
+      "x": 705,
+      "y": 344
+    }
+  ],
+  "atmosphere": {
+    "kind": "spores",
+    "color": "#5ef2d0",
+    "count": 80
+  },
+  "sightDoors": [
+    {
+      "id": "undersigil1-north-alcove",
+      "name": "Barred Cavern Gate",
+      "x": 1150,
+      "y": 264,
+      "w": 56,
+      "h": 36,
+      "orientation": "horizontal",
+      "room": {
+        "x": 1116,
+        "y": 128,
+        "w": 124,
+        "h": 136
+      },
+      "dc": 13,
+      "clueTarget": "damp stone, whispering shadow, and a hidden cache"
+    }
+  ]
+}

@@ -1,0 +1,464 @@
+{
+  "id": "03-hive-ward-3",
+  "order": 3,
+  "region": "SIGIL · HIVE WARD",
+  "title": "Hive Ward: Lantern Market",
+  "subtitle": "Lantern light over the Copper Ladle district",
+  "introText": "Lanterns sway over the market lanes near the Copper Ladle Soup Kitchen. A glowing door leads to The Last Cup.",
+  "winTitle": "Market secured",
+  "winStory": "The market falls quiet. Thorne Thunderhoof, a bariaur bard, trots up with a song and joins the party.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 80,
+  "recruitsCompanion": "thorne",
+  "door": {
+    "x": 1056,
+    "y": 584,
+    "kind": "tavern",
+    "label": "The Last Cup"
+  },
+  "tavern": {
+    "id": "the-last-cup",
+    "name": "The Last Cup",
+    "kind": "tavern",
+    "keeper": "Bramwell",
+    "flavor": "The party's early home in the Hive: cheap ale, lantern oil, and a rented room (left, left, right — don't open the other door).",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "whetstone",
+      "kaedryn_manual",
+      "dargath_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "hive",
+    "wallStyle": "tenement",
+    "bgColor": "#0b0c14",
+    "ambientTint": "#0a122a3a",
+    "rain": true,
+    "rainColor": "#9bbce8",
+    "floorBase": "#3f4152",
+    "wallTop": "#5a2f2c",
+    "wallTrim": "#9a7a58",
+    "lanternColor": "#ffb54a",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 152,
+      "y": 344
+    },
+    "layout": "Back-Alley Courtyards",
+    "walls": [
+      [
+        96,
+        128,
+        1180,
+        290
+      ],
+      [
+        330,
+        390,
+        1440,
+        540
+      ],
+      [
+        96,
+        640,
+        1120,
+        780
+      ],
+      [
+        700,
+        780,
+        860,
+        806,
+        "vine"
+      ],
+      [
+        560,
+        290,
+        720,
+        318,
+        "vine"
+      ]
+    ],
+    "circles": [
+      {
+        "x": 1310,
+        "y": 236,
+        "rx": 38,
+        "ry": 26,
+        "kind": "cistern"
+      },
+      {
+        "x": 1370,
+        "y": 170,
+        "rx": 12,
+        "ry": 9,
+        "kind": "crate"
+      },
+      {
+        "x": 1230,
+        "y": 170,
+        "rx": 10,
+        "ry": 7,
+        "kind": "barrel"
+      },
+      {
+        "x": 210,
+        "y": 590,
+        "rx": 30,
+        "ry": 16,
+        "kind": "stall"
+      },
+      {
+        "x": 300,
+        "y": 420,
+        "rx": 12,
+        "ry": 9,
+        "kind": "crate"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "tough",
+      "x": 1016,
+      "y": 328
+    },
+    {
+      "type": "tough",
+      "x": 656,
+      "y": 568
+    },
+    {
+      "type": "rat",
+      "x": 1208,
+      "y": 328
+    },
+    {
+      "type": "rat",
+      "x": 1112,
+      "y": 824
+    },
+    {
+      "type": "imp",
+      "x": 1352,
+      "y": 800
+    },
+    {
+      "type": "imp",
+      "x": 552,
+      "y": 864
+    },
+    {
+      "type": "cultist",
+      "name": "Alley Bravo",
+      "x": 432,
+      "y": 864
+    },
+    {
+      "type": "tough",
+      "name": "Market Enforcer",
+      "hp": 5,
+      "x": 160,
+      "y": 824
+    }
+  ],
+  "chests": [
+    {
+      "x": 776,
+      "y": 320,
+      "gold": 17,
+      "xp": 16,
+      "trinket": "sigil_token"
+    },
+    {
+      "x": 840,
+      "y": 848,
+      "gold": 19,
+      "xp": 16,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 848,
+      "y": 592,
+      "gold": 21,
+      "xp": 16,
+      "trinket": "sigil_token"
+    },
+    {
+      "x": 1368,
+      "y": 360,
+      "gold": 23,
+      "xp": 16,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 1312,
+      "y": 568,
+      "gold": 25,
+      "xp": 16,
+      "trinket": "sigil_token"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 296,
+      "y": 536
+    },
+    {
+      "x": 1288,
+      "y": 184
+    },
+    {
+      "x": 1160,
+      "y": 680
+    },
+    {
+      "x": 280,
+      "y": 832
+    }
+  ],
+  "biome": "hive",
+  "zones": [
+    {
+      "t": "road",
+      "r": [
+        96,
+        290,
+        1180,
+        390
+      ]
+    },
+    {
+      "t": "road",
+      "r": [
+        96,
+        540,
+        1440,
+        640
+      ]
+    },
+    {
+      "t": "road",
+      "r": [
+        1120,
+        640,
+        1440,
+        896
+      ]
+    },
+    {
+      "t": "road",
+      "r": [
+        96,
+        780,
+        1440,
+        896
+      ]
+    },
+    {
+      "t": "plaza",
+      "r": [
+        1180,
+        128,
+        1440,
+        390
+      ],
+      "style": "sunkcobble"
+    }
+  ],
+  "props": [
+    {
+      "t": "cart",
+      "x": 210,
+      "y": 500
+    },
+    {
+      "t": "lamp",
+      "x": 500,
+      "y": 320
+    },
+    {
+      "t": "lamp",
+      "x": 366,
+      "y": 800
+    },
+    {
+      "t": "lamp",
+      "x": 385,
+      "y": 344
+    },
+    {
+      "t": "lamp",
+      "x": 1405,
+      "y": 560
+    },
+    {
+      "t": "lamp",
+      "x": 1204,
+      "y": 568
+    },
+    {
+      "t": "lamp",
+      "x": 743,
+      "y": 600
+    },
+    {
+      "t": "puddle",
+      "x": 186,
+      "y": 472
+    },
+    {
+      "t": "puddle",
+      "x": 1242,
+      "y": 624
+    },
+    {
+      "t": "puddle",
+      "x": 305,
+      "y": 616
+    },
+    {
+      "t": "puddle",
+      "x": 1256,
+      "y": 344
+    },
+    {
+      "t": "puddle",
+      "x": 119,
+      "y": 456
+    },
+    {
+      "t": "puddle",
+      "x": 237,
+      "y": 336
+    },
+    {
+      "t": "puddle",
+      "x": 209,
+      "y": 552
+    },
+    {
+      "t": "puddle",
+      "x": 664,
+      "y": 832
+    },
+    {
+      "t": "puddle",
+      "x": 984,
+      "y": 584
+    },
+    {
+      "t": "vine",
+      "x": 525,
+      "y": 616
+    },
+    {
+      "t": "vine",
+      "x": 1108,
+      "y": 352
+    },
+    {
+      "t": "vine",
+      "x": 920,
+      "y": 368
+    },
+    {
+      "t": "vine",
+      "x": 1007,
+      "y": 808
+    },
+    {
+      "t": "vine",
+      "x": 1414,
+      "y": 264
+    },
+    {
+      "t": "vine",
+      "x": 1294,
+      "y": 872
+    },
+    {
+      "t": "vine",
+      "x": 622,
+      "y": 352
+    },
+    {
+      "t": "crate",
+      "x": 418,
+      "y": 560
+    },
+    {
+      "t": "crate",
+      "x": 133,
+      "y": 608
+    },
+    {
+      "t": "crate",
+      "x": 1414,
+      "y": 160
+    },
+    {
+      "t": "barrel",
+      "x": 752,
+      "y": 872
+    },
+    {
+      "t": "barrel",
+      "x": 1418,
+      "y": 696
+    },
+    {
+      "t": "barrel",
+      "x": 1201,
+      "y": 872
+    },
+    {
+      "t": "rubble",
+      "x": 946,
+      "y": 840
+    },
+    {
+      "t": "rubble",
+      "x": 1304,
+      "y": 632
+    },
+    {
+      "t": "rubble",
+      "x": 1341,
+      "y": 856
+    },
+    {
+      "t": "rubble",
+      "x": 338,
+      "y": 864
+    },
+    {
+      "t": "rubble",
+      "x": 163,
+      "y": 544
+    }
+  ],
+  "atmosphere": {
+    "kind": "rain",
+    "color": "#9bbce8",
+    "count": 150
+  }
+}

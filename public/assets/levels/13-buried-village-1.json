@@ -1,0 +1,455 @@
+{
+  "id": "13-buried-village-1",
+  "order": 13,
+  "region": "SIGIL · BURIED VILLAGE",
+  "title": "Buried Village: Sunken Lanes",
+  "subtitle": "Vex Lemant's turf — password: 'Down below'",
+  "introText": "Down the sunken lanes of the Buried Village, on Vex Lemant's turf, alley cutthroats test every newcomer.",
+  "winTitle": "Lanes cleared",
+  "winStory": "Vex Lemant offers a job: find his lost crew somewhere down in Undersigil.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 180,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 504,
+    "y": 176,
+    "kind": "tavern",
+    "label": "Hearth and the Howl Inn"
+  },
+  "tavern": {
+    "id": "hearth-and-howl",
+    "name": "Hearth and the Howl Inn",
+    "kind": "tavern",
+    "keeper": "Rindra",
+    "flavor": "Rindra, a guardinal, keeps a warm inn at the edge of the Buried Village.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
+      "whetstone",
+      "planar_ward",
+      "kaedryn_manual",
+      "ocosc_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "buried",
+    "wallStyle": "sunken_tenement",
+    "bgColor": "#0b0705",
+    "ambientTint": "#1a0c0440",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#4b3b2d",
+    "wallTop": "#4f3a30",
+    "wallTrim": "#7e6446",
+    "lanternColor": "#ff9a3c",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 176,
+      "y": 512
+    },
+    "layout": "Sunken Plaza around the Bonfire",
+    "walls": [
+      [
+        96,
+        128,
+        460,
+        300
+      ],
+      [
+        1076,
+        128,
+        1440,
+        300
+      ],
+      [
+        96,
+        724,
+        460,
+        896
+      ],
+      [
+        1076,
+        724,
+        1440,
+        896
+      ],
+      [
+        560,
+        128,
+        600,
+        250
+      ],
+      [
+        936,
+        128,
+        976,
+        250
+      ],
+      [
+        560,
+        774,
+        600,
+        896
+      ],
+      [
+        936,
+        774,
+        976,
+        896
+      ],
+      [
+        240,
+        340,
+        330,
+        416,
+        "rock"
+      ],
+      [
+        240,
+        608,
+        330,
+        684,
+        "rock"
+      ],
+      [
+        1180,
+        430,
+        1300,
+        470,
+        "rock"
+      ],
+      [
+        1180,
+        554,
+        1300,
+        594,
+        "rock"
+      ]
+    ],
+    "circles": [
+      {
+        "x": 768,
+        "y": 512,
+        "rx": 30,
+        "ry": 16,
+        "kind": "bonfire"
+      },
+      {
+        "x": 640,
+        "y": 620,
+        "rx": 26,
+        "ry": 12,
+        "kind": "tent"
+      },
+      {
+        "x": 900,
+        "y": 420,
+        "rx": 26,
+        "ry": 12,
+        "kind": "tent"
+      },
+      {
+        "x": 640,
+        "y": 420,
+        "rx": 12,
+        "ry": 9,
+        "kind": "crate"
+      },
+      {
+        "x": 900,
+        "y": 620,
+        "rx": 10,
+        "ry": 7,
+        "kind": "barrel"
+      },
+      {
+        "x": 1190,
+        "y": 512,
+        "rx": 30,
+        "ry": 18,
+        "kind": "stall"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "tough",
+      "name": "Alley Cutthroat",
+      "x": 488,
+      "y": 656
+    },
+    {
+      "type": "tough",
+      "name": "Alley Cutthroat",
+      "x": 600,
+      "y": 360
+    },
+    {
+      "type": "tough",
+      "name": "Alley Cutthroat",
+      "x": 616,
+      "y": 560
+    },
+    {
+      "type": "cultist",
+      "name": "Alley Cutthroat",
+      "x": 776,
+      "y": 344
+    },
+    {
+      "type": "wererat",
+      "x": 768,
+      "y": 760
+    },
+    {
+      "type": "rat",
+      "x": 880,
+      "y": 168
+    },
+    {
+      "type": "imp",
+      "x": 1064,
+      "y": 600
+    },
+    {
+      "type": "tough",
+      "name": "Alley Cutthroat",
+      "hp": 5,
+      "x": 1160,
+      "y": 672
+    },
+    {
+      "type": "wererat",
+      "x": 1040,
+      "y": 168
+    }
+  ],
+  "chests": [
+    {
+      "x": 920,
+      "y": 744,
+      "gold": 27,
+      "xp": 21,
+      "trinket": "sigil_token"
+    },
+    {
+      "x": 1304,
+      "y": 624,
+      "gold": 29,
+      "xp": 21,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 680,
+      "y": 160,
+      "gold": 31,
+      "xp": 21,
+      "trinket": "sigil_token"
+    },
+    {
+      "x": 1048,
+      "y": 296,
+      "gold": 33,
+      "xp": 21,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 1224,
+      "y": 344,
+      "gold": 35,
+      "xp": 21,
+      "trinket": "sigil_token"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 368,
+      "y": 552
+    },
+    {
+      "x": 664,
+      "y": 744
+    },
+    {
+      "x": 1120,
+      "y": 400
+    },
+    {
+      "x": 1368,
+      "y": 480,
+      "item": "might"
+    }
+  ],
+  "biome": "buried",
+  "zones": [
+    {
+      "t": "plaza",
+      "r": [
+        470,
+        320,
+        1066,
+        704
+      ],
+      "style": "sunkcobble"
+    },
+    {
+      "t": "inlay",
+      "x": 768,
+      "y": 512,
+      "r": 150,
+      "color": "#7e6446",
+      "squash": 0.7,
+      "points": 8
+    }
+  ],
+  "props": [
+    {
+      "t": "hanglamp",
+      "x": 122,
+      "y": 624
+    },
+    {
+      "t": "hanglamp",
+      "x": 1057,
+      "y": 848
+    },
+    {
+      "t": "hanglamp",
+      "x": 512,
+      "y": 768
+    },
+    {
+      "t": "hanglamp",
+      "x": 1397,
+      "y": 352
+    },
+    {
+      "t": "hanglamp",
+      "x": 376,
+      "y": 320
+    },
+    {
+      "t": "crate",
+      "x": 295,
+      "y": 440
+    },
+    {
+      "t": "crate",
+      "x": 160,
+      "y": 328
+    },
+    {
+      "t": "crate",
+      "x": 913,
+      "y": 848
+    },
+    {
+      "t": "barrel",
+      "x": 269,
+      "y": 704
+    },
+    {
+      "t": "barrel",
+      "x": 117,
+      "y": 432
+    },
+    {
+      "t": "barrel",
+      "x": 361,
+      "y": 664
+    },
+    {
+      "t": "beam",
+      "x": 1025,
+      "y": 760
+    },
+    {
+      "t": "beam",
+      "x": 621,
+      "y": 872
+    },
+    {
+      "t": "beam",
+      "x": 1256,
+      "y": 496
+    },
+    {
+      "t": "beam",
+      "x": 1388,
+      "y": 672
+    },
+    {
+      "t": "beam",
+      "x": 261,
+      "y": 320
+    },
+    {
+      "t": "rubble",
+      "x": 877,
+      "y": 784
+    },
+    {
+      "t": "rubble",
+      "x": 653,
+      "y": 800
+    },
+    {
+      "t": "rubble",
+      "x": 495,
+      "y": 480
+    },
+    {
+      "t": "rubble",
+      "x": 926,
+      "y": 392
+    },
+    {
+      "t": "rubble",
+      "x": 635,
+      "y": 304
+    },
+    {
+      "t": "rubble",
+      "x": 888,
+      "y": 504
+    },
+    {
+      "t": "rubble",
+      "x": 1087,
+      "y": 640
+    },
+    {
+      "t": "bones",
+      "x": 1098,
+      "y": 448
+    },
+    {
+      "t": "bones",
+      "x": 483,
+      "y": 400
+    }
+  ],
+  "atmosphere": {
+    "kind": "sparks",
+    "color": "#ffb347",
+    "count": 60
+  }
+}

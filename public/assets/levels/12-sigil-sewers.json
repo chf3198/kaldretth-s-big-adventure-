@@ -1,0 +1,594 @@
+{
+  "id": "12-sigil-sewers",
+  "order": 12,
+  "region": "SIGIL · SEWERS",
+  "title": "Sigil Sewers: The Cleansifier",
+  "subtitle": "Otyugh, water elemental and sewer rats",
+  "introText": "Below the streets, Cog repairs the Dabus cleansifier while an otyugh, a water elemental and swarms of sewer rats close in. A campaign boss waits here.",
+  "winTitle": "The Sewer Otyugh defeated",
+  "winStory": "The cleansifier churns again. A silent Dabus gives Cog the Medallion of the Silent Mason.",
+  "loseTitle": "Kaldreth fell",
+  "loseStory": "Sigil is unforgiving. Step aside when an enemy winds up to strike, and let your companion draw attention.",
+  "clearBonusXp": 200,
+  "recruitsCompanion": null,
+  "door": {
+    "x": 752,
+    "y": 384,
+    "kind": "camp",
+    "label": "Dabus Maintenance Alcove"
+  },
+  "tavern": {
+    "id": "dabus-alcove",
+    "name": "Dabus Maintenance Alcove",
+    "kind": "camp",
+    "keeper": "Silent Dabus",
+    "flavor": "A dry alcove beside the cleansifier, where floating Dabus words only Cog can see drift overhead.",
+    "stock": [
+      "bandage",
+      "haste_tonic",
+      "might_elixir",
+      "stoneskin_salve",
+      "planar_ward",
+      "whetstone",
+      "thorne_manual",
+      "ocosc_manual"
+    ]
+  },
+  "theme": {
+    "backdrop": null,
+    "style": "sewers",
+    "wallStyle": "sewer_brick",
+    "bgColor": "#07110e",
+    "ambientTint": "#04201a50",
+    "rain": false,
+    "rainColor": "#9bbce8",
+    "floorBase": "#35544a",
+    "wallTop": "#40604f",
+    "wallTrim": "#7d9d6c",
+    "lanternColor": "#8fe8b8",
+    "lanterns": []
+  },
+  "map": {
+    "width": 1536,
+    "height": 1024,
+    "bounds": [
+      96,
+      128,
+      1440,
+      896
+    ],
+    "spawn": {
+      "x": 152,
+      "y": 312
+    },
+    "layout": "Central Canal, Three Bridges",
+    "walls": [
+      [
+        96,
+        430,
+        272,
+        560,
+        "canal"
+      ],
+      [
+        352,
+        430,
+        704,
+        560,
+        "canal"
+      ],
+      [
+        784,
+        430,
+        1112,
+        560,
+        "canal"
+      ],
+      [
+        1192,
+        430,
+        1440,
+        560,
+        "canal"
+      ],
+      [
+        330,
+        128,
+        370,
+        290
+      ],
+      [
+        780,
+        128,
+        820,
+        330
+      ],
+      [
+        1130,
+        128,
+        1170,
+        290
+      ],
+      [
+        430,
+        690,
+        470,
+        896
+      ],
+      [
+        900,
+        630,
+        940,
+        800
+      ],
+      [
+        1180,
+        630,
+        1220,
+        780
+      ],
+      [
+        520,
+        170,
+        700,
+        250,
+        "pool"
+      ],
+      [
+        1000,
+        780,
+        1180,
+        860,
+        "pool"
+      ],
+      [
+        1260,
+        170,
+        1400,
+        240,
+        "pool"
+      ]
+    ],
+    "circles": [
+      {
+        "x": 230,
+        "y": 420,
+        "rx": 10,
+        "ry": 7,
+        "kind": "barrel"
+      },
+      {
+        "x": 1380,
+        "y": 610,
+        "rx": 10,
+        "ry": 7,
+        "kind": "barrel"
+      },
+      {
+        "x": 620,
+        "y": 700,
+        "rx": 16,
+        "ry": 10,
+        "kind": "pillar"
+      },
+      {
+        "x": 1030,
+        "y": 300,
+        "rx": 16,
+        "ry": 10,
+        "kind": "pillar"
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "type": "rat",
+      "name": "Sewer Rat",
+      "x": 432,
+      "y": 624
+    },
+    {
+      "type": "rat",
+      "name": "Sewer Rat",
+      "x": 392,
+      "y": 840
+    },
+    {
+      "type": "rat",
+      "name": "Sewer Rat",
+      "x": 912,
+      "y": 216
+    },
+    {
+      "type": "wererat",
+      "x": 784,
+      "y": 648
+    },
+    {
+      "type": "ooze",
+      "x": 784,
+      "y": 824
+    },
+    {
+      "type": "planar_imp",
+      "x": 1088,
+      "y": 680
+    },
+    {
+      "type": "rat",
+      "name": "Sewer Rat",
+      "x": 1328,
+      "y": 624
+    }
+  ],
+  "chests": [
+    {
+      "x": 192,
+      "y": 608,
+      "gold": 26,
+      "xp": 21,
+      "trinket": "silverite_shard"
+    },
+    {
+      "x": 752,
+      "y": 160,
+      "gold": 28,
+      "xp": 21,
+      "items": {
+        "haste": 1
+      }
+    },
+    {
+      "x": 584,
+      "y": 304,
+      "gold": 30,
+      "xp": 21,
+      "trinket": "silverite_shard"
+    },
+    {
+      "x": 240,
+      "y": 856,
+      "gold": 32,
+      "xp": 21,
+      "items": {
+        "might": 1
+      }
+    },
+    {
+      "x": 928,
+      "y": 400,
+      "gold": 34,
+      "xp": 21,
+      "trinket": "silverite_shard"
+    }
+  ],
+  "supplies": [
+    {
+      "x": 296,
+      "y": 160
+    },
+    {
+      "x": 136,
+      "y": 832
+    },
+    {
+      "x": 1400,
+      "y": 352
+    },
+    {
+      "x": 1200,
+      "y": 600,
+      "item": "haste"
+    }
+  ],
+  "isBossMap": true,
+  "cutscene": {
+    "title": "The Sewer Otyugh",
+    "subtitle": "Sigil Sewers: The Cleansifier",
+    "source": "Journal, Apr 1, Apr 9 and Jul 2",
+    "backdrop": {
+      "top": "#203a34",
+      "bottom": "#050b09",
+      "accent": "#b8d07a"
+    },
+    "lines": [
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "Jul 2. A Dabus watches as Cog repairs the sewer cleansifier. Below, an Otyugh that once nearly carried Cog away still lurks."
+      },
+      {
+        "speaker": "Journal",
+        "who": "narrator",
+        "text": "SecUnit was crushed by an Otyugh on Apr 9, and engulfed by a water elemental on Apr 1."
+      },
+      {
+        "speaker": "Cog",
+        "who": "party",
+        "text": "SecUnit has prior damage reports from this species. SecUnit remembers."
+      }
+    ]
+  },
+  "boss": {
+    "id": "otyugh",
+    "name": "The Sewer Otyugh",
+    "title": "Terror of the Cleansifier",
+    "hp": 52,
+    "speed": 52,
+    "power": 3,
+    "r": 28,
+    "color": "#b8d07a",
+    "keep": 60,
+    "xp": 360,
+    "worth": 120,
+    "phases": [
+      {
+        "from": 1,
+        "attacks": [
+          {
+            "kind": "charge",
+            "len": 250
+          },
+          {
+            "kind": "slam",
+            "radius": 100
+          },
+          {
+            "kind": "pool",
+            "count": 2,
+            "radius": 46,
+            "color": "#9ac058"
+          }
+        ]
+      },
+      {
+        "from": 0.5,
+        "banner": "The Cleansifier surges: a water elemental rises!",
+        "speedMult": 1.25,
+        "summon": {
+          "type": "ooze",
+          "name": "Water Elemental",
+          "count": 2,
+          "hp": 4,
+          "say": "Water Elemental!"
+        },
+        "attacks": [
+          {
+            "kind": "charge",
+            "len": 280
+          },
+          {
+            "kind": "pool",
+            "count": 3,
+            "radius": 48,
+            "color": "#5ab8e8"
+          },
+          {
+            "kind": "slam",
+            "radius": 110
+          },
+          {
+            "kind": "summon",
+            "type": "ooze",
+            "name": "Water Elemental",
+            "count": 1,
+            "hp": 4
+          }
+        ]
+      }
+    ],
+    "rewards": {
+      "coins": 100,
+      "xp": 260,
+      "items": {
+        "haste": 1,
+        "might": 1,
+        "ward": 1
+      },
+      "trinket": "silverite_shard"
+    },
+    "x": 1312,
+    "y": 824
+  },
+  "biome": "sewers",
+  "zones": [
+    {
+      "t": "bridge",
+      "r": [
+        272,
+        424,
+        352,
+        566
+      ],
+      "dir": "v",
+      "style": "wood"
+    },
+    {
+      "t": "bridge",
+      "r": [
+        704,
+        424,
+        784,
+        566
+      ],
+      "dir": "v",
+      "style": "wood"
+    },
+    {
+      "t": "bridge",
+      "r": [
+        1112,
+        424,
+        1192,
+        566
+      ],
+      "dir": "v",
+      "style": "wood"
+    }
+  ],
+  "props": [
+    {
+      "t": "sluice",
+      "x": 520,
+      "y": 300,
+      "w": 64
+    },
+    {
+      "t": "sluice",
+      "x": 1000,
+      "y": 860,
+      "w": 64
+    },
+    {
+      "t": "sluice",
+      "x": 210,
+      "y": 880,
+      "w": 64
+    },
+    {
+      "t": "drain",
+      "x": 634,
+      "y": 784
+    },
+    {
+      "t": "drain",
+      "x": 833,
+      "y": 680
+    },
+    {
+      "t": "drain",
+      "x": 686,
+      "y": 632
+    },
+    {
+      "t": "drain",
+      "x": 556,
+      "y": 664
+    },
+    {
+      "t": "slime",
+      "x": 1079,
+      "y": 328
+    },
+    {
+      "t": "slime",
+      "x": 970,
+      "y": 296
+    },
+    {
+      "t": "slime",
+      "x": 260,
+      "y": 640
+    },
+    {
+      "t": "slime",
+      "x": 759,
+      "y": 432
+    },
+    {
+      "t": "slime",
+      "x": 225,
+      "y": 680
+    },
+    {
+      "t": "slime",
+      "x": 255,
+      "y": 232
+    },
+    {
+      "t": "slime",
+      "x": 317,
+      "y": 808
+    },
+    {
+      "t": "slime",
+      "x": 934,
+      "y": 848
+    },
+    {
+      "t": "slime",
+      "x": 509,
+      "y": 848
+    },
+    {
+      "t": "barrel",
+      "x": 120,
+      "y": 720
+    },
+    {
+      "t": "barrel",
+      "x": 610,
+      "y": 400
+    },
+    {
+      "t": "barrel",
+      "x": 1190,
+      "y": 168
+    },
+    {
+      "t": "hanglamp",
+      "x": 1249,
+      "y": 704,
+      "color": "#8fe8b8"
+    },
+    {
+      "t": "hanglamp",
+      "x": 1151,
+      "y": 480,
+      "color": "#8fe8b8"
+    },
+    {
+      "t": "hanglamp",
+      "x": 124,
+      "y": 408,
+      "color": "#8fe8b8"
+    },
+    {
+      "t": "hanglamp",
+      "x": 1062,
+      "y": 584,
+      "color": "#8fe8b8"
+    },
+    {
+      "t": "hanglamp",
+      "x": 309,
+      "y": 480,
+      "color": "#8fe8b8"
+    },
+    {
+      "t": "sluice",
+      "x": 388,
+      "y": 208
+    },
+    {
+      "t": "sluice",
+      "x": 700,
+      "y": 872
+    },
+    {
+      "t": "rubble",
+      "x": 404,
+      "y": 312
+    },
+    {
+      "t": "rubble",
+      "x": 1296,
+      "y": 304
+    },
+    {
+      "t": "rubble",
+      "x": 847,
+      "y": 392
+    },
+    {
+      "t": "rubble",
+      "x": 843,
+      "y": 264
+    }
+  ],
+  "atmosphere": {
+    "kind": "bubbles",
+    "color": "#8fe8b8",
+    "count": 70
+  }
+}

@@ -354,3 +354,9 @@ kbd{font:inherit;color:#ffcd7a;font-size:.92em;border:2px solid #626379;box-shad
   .diff-badge{padding:1px 4px;font-size:.82em}
   .char-btn{padding:1px 5px;font-size:.84em}
 }
+
+/* ---------- mod27: subtle autosave "Saved" pill ---------- */
+#autosavePill{position:absolute;right:calc(var(--right, 8px) + 2px);bottom:calc(var(--bottom, 8px) + 4px);z-index:4;display:flex;align-items:center;gap:5px;padding:2px 8px 2px 6px;border-radius:999px;background:rgba(10,12,20,.62);border:1px solid rgba(140,243,255,.28);color:#bfefff;font:bold 10px monospace;letter-spacing:.04em;pointer-events:none;opacity:0;transition:opacity .35s ease}
+#autosavePill i{width:6px;height:6px;border-radius:50%;background:#74ec9a;box-shadow:0 0 6px #74ec9a}
+#autosavePill.show{opacity:.9;transition:opacity .15s ease}
+.mobile #autosavePill{font-size:9px;bottom:calc(var(--bottom, 8px) + 2px)}

@@ -688,12 +688,19 @@ const scene=(()=>{
         shadow(sx,sy,15,5,.55);
         light(sx,sy-12,28,'#5ce1e6',u.fx>0?.5:.22);
         c.save();
-        draw(sx-10,sy-16+bob,20,12,'#36495e');
-        draw(sx-8,sy-14+bob,16,8,'#6889a8');
-        draw(sx-4,sy-12+bob,8,4,'#5ce1e6'); // glowing arcane core
-        draw(sx+(u.face>0?7:-13),sy-20+bob,6,7,'#52718f'); // mastiff head
-        draw(sx+(u.face>0?10:-12),sy-18+bob,2,2,'#9ffcff'); // eye
-        draw(sx-9,sy-4,4,4,'#253342');draw(sx+5,sy-4,4,4,'#253342'); // legs
+        // mod27: dedicated steel-grey / glowing-blue Steel Defender mastiff sprite (faces right; mirrored when facing left)
+        const suImg=pics['secunit'+(u.moving?(Math.floor(u.step)%2):0)];
+        if(suImg){
+          const m=Art.meta.secunit||{scale:1.55,feet:21};
+          feetSprite(suImg,m,sx,sy+round(bob*.6),u.face<0);
+        }else{
+          draw(sx-10,sy-16+bob,20,12,'#36495e');
+          draw(sx-8,sy-14+bob,16,8,'#6889a8');
+          draw(sx-4,sy-12+bob,8,4,'#5ce1e6');
+          draw(sx+(u.face>0?7:-13),sy-20+bob,6,7,'#52718f');
+          draw(sx+(u.face>0?10:-12),sy-18+bob,2,2,'#9ffcff');
+          draw(sx-9,sy-4,4,4,'#253342');draw(sx+5,sy-4,4,4,'#253342');
+        }
         if(u.rendFx>0){
           c.strokeStyle='#72f3ff';c.lineWidth=3;
           c.beginPath();c.arc(sx,sy-10,22,u.rendAngle-.9,u.rendAngle+.9);c.stroke();

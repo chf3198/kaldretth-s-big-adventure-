@@ -642,6 +642,7 @@
  }
  function leaveMidTavern(){
    midTavern=null;tavernReturnTo='title';
+   if(typeof Autosave!=='undefined')setTimeout(()=>Autosave.saveNow('tavern-exit'),0);
    if(ward){
      ward.p.gold=campaign.coins;ward.p.cloth=campaign.cloth;
      ward.p.xp=campaign.xp;ward.p.partyLevel=campaign.partyLevel;
@@ -666,6 +667,8 @@
  }
 
  function home(){
+   // mod27: keep the latest run state when leaving to the title screen.
+   if(typeof Autosave!=='undefined'&&ward&&mode!=='title')Autosave.saveNow('quit');
    mode='title';overlay('');ward=null;cs=null;$('cutscene').hidden=true;$('bossBar').hidden=true;game.classList.add('title');
    $('home').hidden=$('backdrop').hidden=false;$('pause').hidden=$('hud').hidden=true;
    syncTitleTavernBtn();
@@ -729,6 +732,7 @@
    campaign=Levels.createFreshCampaign();
    campaign.difficulty=diff;
    Levels.saveLocalCampaign(campaign,null);
+   if(typeof Autosave!=='undefined')Autosave.clear();   // mod27: a new game abandons the old autosave
    syncTitleTavernBtn();
    if(typeof RPGUI!=='undefined')RPGUI.renderTitleDifficulty(campaign,(id)=>switchDifficulty(id,false));
    startLevel(0,null);
@@ -960,5 +964,6 @@
    secUnit:ward&&ward.secUnit?(ward.secUnit.offline?'SCRAP':ward.secUnit.hp+'/'+ward.secUnit.maxHp):null,
    enemiesAlive:ward&&ward.enemies?ward.enemies.filter(e=>e.hp>0).length:0,
  }));
+ if(typeof Autosave!=='undefined')Autosave.init({getWard:()=>ward,getMode:()=>mode,getCampaign:()=>campaign});
  if(typeof RPGUI!=='undefined')RPGUI.renderTitleDifficulty(campaign,(id)=>switchDifficulty(id,false));audioState();imageFit();requestAnimationFrame(frame);
 })();

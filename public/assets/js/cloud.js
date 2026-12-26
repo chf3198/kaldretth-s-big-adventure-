@@ -10,6 +10,7 @@ const Cloud = (() => {
     resumeHandler: null,
     openDialogHandler: null,
     onSaveLoaded: null,
+    autosave: null,
   };
 
   function fmtTime(sec) {
@@ -67,7 +68,11 @@ const Cloud = (() => {
       pill.title = 'Sign in for cloud saves and high scores';
     }
 
-    if (resumeBtn) {
+    const latest = typeof Autosave !== 'undefined' && Autosave.pickLatest ? Autosave.pickLatest() : null;
+    if (resumeBtn && latest) {
+      resumeBtn.hidden = false;
+      if (resumeMeta) resumeMeta.textContent = formatSaveSummary({ snapshot: latest.snap, summary: {} });
+    } else if (resumeBtn) {
       if (state.authenticated && state.save && state.save.snapshot) {
         resumeBtn.hidden = false;
         if (resumeMeta) resumeMeta.textContent = formatSaveSummary(state.save);
@@ -404,8 +409,15 @@ const Cloud = (() => {
       if (state.authenticated) {
         const s = await api('/api/save');
         state.save = s.ok ? s.data.save : null;
+        try {
+          const a = await api('/api/autosave');
+          state.autosave = a.ok ? a.data.autosave : null;
+        } catch {
+          state.autosave = null;
+        }
       } else {
         state.save = null;
+        state.autosave = null;
       }
     } catch {
       state.authenticated = false;
@@ -529,7 +541,11 @@ const Cloud = (() => {
     const resumeBtn = $('resumeBtn');
     if (resumeBtn) {
       resumeBtn.onclick = () => {
-        if (state.authenticated && state.save && state.save.snapshot && state.resumeHandler) {
+        // mod27: continue from the newest save (local/cloud autosave or manual save).
+        const latest = typeof Autosave !== 'undefined' && Autosave.pickLatest ? Autosave.pickLatest() : null;
+        if (latest && latest.snap && state.resumeHandler) {
+          state.resumeHandler(latest.snap);
+        } else if (state.authenticated && state.save && state.save.snapshot && state.resumeHandler) {
           state.resumeHandler(state.save.snapshot);
         } else {
           const local = typeof Levels !== 'undefined' ? Levels.loadLocalCampaign() : null;
@@ -568,5 +584,9 @@ const Cloud = (() => {
     updatePauseSaveUI,
     saveCampaignSnapshot,
     onRunEnd,
+    isSignedIn: () => Boolean(state.authenticated),
+    getAutosave: () => state.autosave,
+    setAutosave: (a) => { state.autosave = a; },
+    getManualSave: () => state.save,
   };
 })();

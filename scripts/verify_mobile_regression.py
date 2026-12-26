@@ -8,6 +8,8 @@ Covers:
   4. Hidden/optional stashes never block level completion (all 28 maps, 4/5 save reload, bonus stash, last sneaky mob)
   5. Zero console errors, zero page errors, zero failed network requests
   6. SecUnit independent movement: separates from Cog in exploration & combat, engages on its own, respects closed sight doors
+  7. Cog sprite has no baked-in SecUnit (single independent SecUnit)
+  8. Autosave writes automatically and restores the exact run after a full reload
 """
 import json
 import os
@@ -569,6 +571,90 @@ def run_viewport(p, name, vp, is_mobile, take_shots=False):
     assert sec["minFoeDist"] <= 70, f"[{name}] SecUnit never closed to melee range on its own: {sec}"
     assert not sec["enteredClosed"], f"[{name}] SecUnit entered a shrouded chamber behind a closed door: {sec}"
     results["checks"]["secunit_independent"] = sec
+
+    # ------------------------------------------------------------------
+    # CHECK 7 (mod27): Cog sprite has no baked-in SecUnit; exactly one (independent) SecUnit entity
+    # ------------------------------------------------------------------
+    dup = page.evaluate("""async () => {
+        await window.__qa.start(2, null);
+        if (window.__qa.mode === 'cutscene') window.__qa.skip();
+        const w = window.__qa.ward;
+        w.campaign.recruitedCompanions = ['dargath','cog'];
+        w.campaign.activeCompanions = ['cog'];
+        w.syncCompanions();
+        const img = Art.pics.comp_cog0, m = Art.meta.comp_cog;
+        // Count opaque pixels in the left third vs the rest: the old 46px-wide sprite had the grey mastiff on the left.
+        const g = img.getContext('2d');
+        const d = g.getImageData(0, 0, img.width, img.height).data;
+        let minX = img.width, maxX = -1;
+        for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
+            if (d[(y * img.width + x) * 4 + 3] > 0) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); }
+        }
+        // Steel-grey mastiff colours that belonged to the baked-in SecUnit
+        let greyDogPx = 0;
+        for (let i = 0; i < d.length; i += 4) {
+            const [r, gg, b, a] = [d[i], d[i+1], d[i+2], d[i+3]];
+            if (a > 0 && Math.abs(r - 0x9a) < 6 && Math.abs(gg - 0xa9) < 6 && Math.abs(b - 0xbc) < 6) greyDogPx++;
+        }
+        return { cogSpriteW: img.width, metaW: m.w, contentW: maxX - minX + 1, greyDogPx,
+                 secUnitEntities: w.secUnit ? 1 : 0, secUnitSprite: Boolean(Art.pics.secunit0 && Art.pics.secunit1),
+                 cogActive: w.companions.some(c => c.id === 'cog') };
+    }""")
+    assert dup["cogActive"] and dup["secUnitEntities"] == 1, f"[{name}] Cog/SecUnit not both present: {dup}"
+    assert dup["cogSpriteW"] <= 34 and dup["contentW"] <= 30, f"[{name}] Cog sprite still carries a baked-in SecUnit: {dup}"
+    assert dup["greyDogPx"] == 0, f"[{name}] Cog sprite still contains the grey SecUnit mastiff pixels: {dup}"
+    assert dup["secUnitSprite"], f"[{name}] independent SecUnit sprite missing: {dup}"
+    if take_shots:
+        page.evaluate("""() => { const w = window.__qa.ward; const cog = w.companions.find(c => c.id === 'cog');
+            if (cog && w.secUnit) { w.secUnit.x = cog.x - 64; w.secUnit.y = cog.y + 6; w.secUnit.face = 1; } }""")
+        page.wait_for_timeout(500)
+        page.screenshot(path=f"{OUT_DIR}/single_secunit.png")
+    results["checks"]["single_secunit"] = dup
+
+    # ------------------------------------------------------------------
+    # CHECK 8 (mod27): autosave happens automatically and restores the exact run after a full reload
+    # ------------------------------------------------------------------
+    page.evaluate("() => { try { localStorage.removeItem(Autosave.KEY); } catch {} }")
+    page.evaluate("""async () => {
+        await window.__qa.start(4, null);
+        if (window.__qa.mode === 'cutscene') window.__qa.skip();
+        const w = window.__qa.ward;
+        for (let i = 0; i < 45; i++) w.update(1 / 30, { dx: 1, dy: 0 });
+        // Open a chest if one exists so loot state is part of the restore check.
+        if (w.boxes && w.boxes.length) { w.boxes[0].opened = true; w.p.looted = Math.max(w.p.looted, 1); }
+    }""")
+    page.wait_for_timeout(2600)   # no manual Save click: debounce + poll must write on their own
+    auto = page.evaluate("""() => {
+        const o = Autosave.readLocal();
+        const w = window.__qa.ward;
+        return { wrote: Boolean(o), writes: Autosave.stats.localWrites, reason: o && o.reason,
+                 snap: o && { lvl: o.snapshot.levelId, x: o.snapshot.p.x, y: o.snapshot.p.y, hp: o.snapshot.p.hp,
+                              gold: o.snapshot.p.gold, xp: o.snapshot.p.xp, boxes: o.snapshot.boxes.map(b => b.opened),
+                              doors: o.snapshot.openedDoors || [] },
+                 live: { lvl: w.level.id, x: Math.round(w.p.x * 100) / 100, y: Math.round(w.p.y * 100) / 100 } };
+    }""")
+    assert auto["wrote"] and auto["writes"] >= 1, f"[{name}] autosave did not write during gameplay: {auto}"
+    page.evaluate("() => window.dispatchEvent(new Event('pagehide'))")
+    auto["snap"] = page.evaluate("""() => { const s = Autosave.readLocal().snapshot; return { lvl: s.levelId, x: s.p.x, y: s.p.y, hp: s.p.hp,
+        gold: s.p.gold, xp: s.p.xp, boxes: s.boxes.map(b => b.opened), doors: s.openedDoors || [] }; }""")
+    page.reload(wait_until="networkidle")
+    page.wait_for_function("() => Boolean(window.__qa && typeof Autosave !== 'undefined')")
+    page.wait_for_timeout(1200)
+    btn = page.evaluate("() => ({ hidden: document.getElementById('resumeBtn').hidden, src: (Autosave.pickLatest() || {}).src })")
+    assert not btn["hidden"], f"[{name}] Continue button missing after reload: {btn}"
+    assert btn["src"] == "local-autosave", f"[{name}] Continue did not pick the autosave: {btn}"
+    page.click("#resumeBtn")
+    page.wait_for_function("() => window.__qa.ward && window.__qa.mode !== 'title'")
+    restored = page.evaluate("""() => { const w = window.__qa.ward; return { lvl: w.level.id, x: w.p.x, y: w.p.y, hp: w.p.hp,
+        gold: w.p.gold, xp: w.p.xp, boxes: w.boxes.map(b => b.opened), doors: w.sightDoors.filter(d => d.opened).map(d => d.id) }; }""")
+    exp = auto["snap"]
+    same = (restored["lvl"] == exp["lvl"] and abs(restored["x"] - exp["x"]) < 0.01 and abs(restored["y"] - exp["y"]) < 0.01
+            and restored["hp"] == exp["hp"] and restored["gold"] == exp["gold"] and restored["xp"] == exp["xp"]
+            and restored["boxes"] == exp["boxes"] and restored["doors"] == exp["doors"])
+    assert same, f"[{name}] reload did not restore the autosaved run: expected {exp}, got {restored}"
+    if take_shots:
+        page.screenshot(path=f"{OUT_DIR}/autosave_restored.png")
+    results["checks"]["autosave"] = {"auto": auto, "continue": btn, "restored": restored}
 
     results["console_errors"] = console_errors
     results["page_errors"] = page_errors

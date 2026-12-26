@@ -126,22 +126,12 @@
     note(31,3+n);note(36,22-n);P(30,9-n,'#ffe066');P(38,15+n,'#fff0b0');
   })}
 
-  /* ---------- Cog (Modron fixer) with SecUnit (Steel Defender mastiff) ---------- */
-  function cog(f){return build(46,32,({P,R,E,SE,L})=>{
+  /* ---------- Cog (Modron fixer) — mod27: drawn alone; SecUnit is its own independent entity (secunit0/1) ---------- */
+  function cog(f){return build(32,32,({P,R,E,SE,L})=>{
     const br='#cf9440',brL='#f0c878',brD='#8a5a22',brDD='#5e3d16',steel='#c5cbd6',steelD='#7d8798',cy='#5ce1e6',cyD='#1c8fa0';
     const bob=f?1:0;
-    // ===== SecUnit (left): steel blue-grey mastiff, side view facing right =====
-    const sb='#9aa9bc',sL='#c5d1e0',sD='#566478';
-    const lg=[[3,f?-1:0],[6,f?0:-1],[11,f?0:-1],[14,f?-1:0]];
-    lg.forEach(([x,l],i)=>{R(x,22,2,6+l,i%2?sD:sb);R(x,28+l,3,1,'#33405a')});
-    R(2,15+bob,14,7,sb);R(2,15+bob,14,2,sL);R(2,20+bob,14,2,sD);
-    for(let x=4;x<15;x+=3)P(x,18+bob,sD);
-    R(12,13+bob,7,6,sb);R(12,13+bob,7,2,sL);R(17,16+bob,4,3,sD);R(18,12+bob,2,2,sD);
-    P(16,15+bob,'#ff4a3a');P(17,15+bob,'#ffb09a');P(19,18+bob,'#1b2230');
-    R(7,12+bob,3,3,'#c98f3a');P(8,10+bob-bob,cy);P(9,9+(f?1:0),'#fff');P(6,11+bob,cy);
-    L(2,16+bob,0,10+bob,steelD);P(0,9+bob,cy);
-    // ===== Cog (right): Modron — cubic brass body, big lens eye, stubby clockwork wings =====
-    const ox=24;
+    // Modron — cubic brass body, big lens eye, stubby clockwork wings
+    const ox=7;
     // wings (back)
     R(ox-3,10+bob,4,7,brD);R(ox-3,11+bob,4,1,brL);R(ox-3,13+bob,4,1,brDD);R(ox-3,15+bob,4,1,brDD);P(ox-2,12+bob,steel);
     R(ox+18,10+bob,4,7,brD);R(ox+18,11+bob,4,1,brL);R(ox+18,13+bob,4,1,brDD);R(ox+18,15+bob,4,1,brDD);P(ox+20,12+bob,steel);
@@ -164,6 +154,31 @@
     R(ox+20,5+bob,2,12,steel);R(ox+20,5+bob,1,12,'#e9edf5');
     R(ox+19,2+bob,4,3,steel);P(ox+20,2+bob,'#00000000');R(ox+20,2+bob,2,2,'#0b0a14');P(ox+19,2+bob,steelD);P(ox+22,2+bob,steelD);
     P(ox+20,0+bob+(f?1:0),cy);P(ox+22,1+bob,'#fff');
+  })}
+
+  /* ---------- SecUnit (Battle Smith Steel Defender): steel-grey construct mastiff, side view facing right ---------- */
+  function secunit(f){return build(26,22,({P,R,L})=>{
+    const sb='#8fa3ba',sL='#c9d8e8',sD='#52637a',sDD='#33405a',cy='#5ce1e6',cyL='#d8ffff',brass='#c98f3a';
+    const bob=f?1:0;
+    // legs: diagonal pairs alternate between frames
+    const lg=[[5,f?-1:0,0],[8,f?0:-1,1],[15,f?0:-1,1],[18,f?-1:0,0]];
+    lg.forEach(([x,l,back])=>{R(x,14,2,6+l,back?sD:sb);R(x,20+l,3,1,sDD);if(!back)P(x,15,sL)});
+    // tail with glowing tip
+    L(4,10+bob,2,6+bob,'#7d8798');L(2,6+bob,1,4+bob,'#7d8798');P(1,3+bob,cy);P(0,3+bob,cyL);
+    // body plates
+    R(3,9+bob,16,7,sb);R(3,9+bob,16,2,sL);R(3,14+bob,16,2,sD);
+    R(4,11+bob,14,1,sD);
+    for(let x=5;x<18;x+=3)P(x,12+bob,sDD);
+    // glowing arcane core in the chest
+    R(9,11+bob,4,3,cy);P(10,12+bob,cyL);P(11,11+bob,'#fff');R(8,10+bob,6,1,sDD);
+    // brass collar with antenna crystal
+    R(16,7+bob,3,4,brass);P(17,7+bob,'#f0c878');P(17,4+bob,cy);P(18,3+(f?1:0),cyL);P(16,5+bob,cy);
+    // mastiff head, heavy brow, muzzle
+    R(17,6+bob,7,7,sb);R(17,6+bob,7,2,sL);R(17,6+bob,2,7,sL);
+    R(19,4+bob,3,2,sD);P(20,4+bob,sDD);
+    R(22,10+bob,4,3,sD);R(22,10+bob,4,1,sb);P(25,10+bob,'#1b2230');
+    P(21,8+bob,'#ff4a3a');P(22,8+bob,'#ffd0c4');
+    R(22,13+bob,3,1,sDD);
   })}
 
   /* ---------- Ocosc: Earth Genasi, craggy slate body with glowing amber mineral veins ---------- */
@@ -228,11 +243,15 @@
     P(15,0+m,tealL);P(22,1,teal);
   })}
 
-  const companions={comp_kaedryn:[kaedryn,32,32,1.65,29],comp_dargath:[dargath,32,32,1.65,29],comp_thorne:[thorne,40,32,1.55,29],comp_cog:[cog,46,32,1.45,29],comp_ocosc:[ocosc,34,32,1.6,30],comp_many:[many,32,32,1.65,29]};
+  const companions={comp_kaedryn:[kaedryn,32,32,1.65,29],comp_dargath:[dargath,32,32,1.65,29],comp_thorne:[thorne,40,32,1.55,29],comp_cog:[cog,32,32,1.45,29],comp_ocosc:[ocosc,34,32,1.6,30],comp_many:[many,32,32,1.65,29]};
   for(const [name,[fn,w,h,scale,feet]] of Object.entries(companions)){
     for(const f of [0,1]){pics[name+f]=fn(f)}
     meta[name]={scale,feet,w,h};meta[name+'0']=meta[name+'1']=meta[name];
   }
+
+  // mod27: independent SecUnit sprite (2 walk frames)
+  for(const f of [0,1])pics['secunit'+f]=secunit(f);
+  meta.secunit={scale:1.55,feet:21,w:26,h:22};meta.secunit0=meta.secunit1=meta.secunit;
 
   /* ---------- consumable icons (16x16) ---------- */
   const potion=(liq,liqL,glass,cork,mark)=>({rows:[
